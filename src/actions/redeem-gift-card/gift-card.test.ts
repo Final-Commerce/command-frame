@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MOCK_CART, MOCK_GIFT_CARDS } from '../../demo/database';
+import { mockGetGiftCard } from '../get-gift-card/mock';
+import { mockRedeemGiftCard } from './mock';
+
+// The mocks answer the way the host does, so a flow built against them handles the real register.
+describe('gift-card mocks', () => {
+  const balances = MOCK_GIFT_CARDS.map((card) => card.balance);
+  const cart = { ...MOCK_CART, products: [...MOCK_CART.products] };
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    // A cart with one line and 30.00 due.
+    MOCK_CART.products = [{ id: 'line-1' } as (typeof MOCK_CART.products)[number]];
+    MOCK_CART.total = 3000;
+    MOCK_CART.amountToBeCharged = 3000;
+  });
+
+  afterEach(() => {
+    MOCK_GIFT_CARDS.forEach((card, index) => (card.balance = balances[index]));
+    Object.assign(MOCK_CART, cart);
+    vi.restoreAllMocks();
+  });
+
+  describe('getGiftCard', () => {
+    it('answers with the balance, matching the trimmed number', async () => {
+      await expect(mockGetGiftCard({ cardNumber: '  GC-1000 ' })).resolves.toMatchObject({
+        success: true,
+        card: { cardNumber: 'GC-1000', balance: 5000 },
+      });
+    });
+
+    it('an empty card is a card with a zero balance, not "not found"', async () => {
+      await expect(mockGetGiftCard({ cardNumber: 'GC-EMPTY' })).resolves.toMatchObject({
+        success: true,
+        card: { balance: 0 },
+      });
+    });
+
+    it('says not-found for an unknown number, never a zero balance', async () => {
+      const answer = await mockGetGiftCard({ cardNumber: 'gc-1000' });
+      expect(answer).toMatchObject({ success: false, code: 'not-found' });
+      expect(answer).not.toHaveProperty('card');
+    });
+
+    it('refuses what cannot be a card number', async () => {
+      for (const cardNumber of ['', '   ', 'x'.repeat(65), JSON.parse('1000'), undefined]) {
+        await expect(mockGetGiftCard({ cardNumber })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-card-number',
+        });
+      }
+      await expect(mockGetGiftCard()).resolves.toMatchObject({ success: false, code: 'invalid-card-number' });
+    });
+  });
+
+  describe('redeemGiftCard', () => {
+    it('pays the amount due when no amount is given, and takes it from the card', async () => {
+      const answer = await mockRedeemGiftCard({ cardNumber: 'GC-1000' });
+      expect(answer).toMatchObject({
+        success: true,
+        amount: 3000,
+        card: { cardNumber: 'GC-1000', balance: 2000 },
+        saleFinalized: true,
+        remainingBalance: 0,
+      });
+      expect(MOCK_GIFT_CARDS[0].balance).toBe(2000);
+    });
+
+    it('takes a smaller amount as a partial payment', async () => {
+      await expect(mockRedeemGiftCard({ cardNumber: 'GC-2000', amount: 1000 })).resolves.toMatchObject({
+        success: true,
+        amount: 1000,
+        card: { balance: 250 },
+      });
+    });
+
+    it('refuses with the balance when the card holds less, and leaves the card alone', async () => {
+      const answer = await mockRedeemGiftCard({ cardNumber: 'GC-2000' });
+      expect(answer).toMatchObject({ success: false, code: 'insufficient-balance', balance: 1250 });
+      expect(MOCK_GIFT_CARDS[1].balance).toBe(1250);
+    });
+
+    it('refuses an amount above what is due, zero, negative or not whole', async () => {
+      for (const amount of [3001, 0, -5, 10.5, JSON.parse('"1000"')]) {
+        await expect(mockRedeemGiftCard({ cardNumber: 'GC-1000', amount })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-amount',
+        });
+      }
+      expect(MOCK_GIFT_CARDS[0].balance).toBe(5000);
+    });
+
+    it('refuses an unknown card, a bad number and an empty cart', async () => {
+      await expect(mockRedeemGiftCard({ cardNumber: 'NOPE' })).resolves.toMatchObject({ code: 'not-found' });
+      await expect(mockRedeemGiftCard({ cardNumber: ' ' })).resolves.toMatchObject({ code: 'invalid-card-number' });
+      MOCK_CART.products = [];
+      await expect(mockRedeemGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({
+        success: false,
+        code: 'no-cart',
+      });
+    });
+  });
+});
