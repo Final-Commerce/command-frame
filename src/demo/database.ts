@@ -1923,3 +1923,10 @@ export const buildCartLineModifiers = (
   }
   return rows;
 };
+
+// Demo of `getGiftCard` / `redeemGiftCard`: three cards, one of them empty. Balances are integer minor units.
+export const MOCK_GIFT_CARDS: { cardNumber: string; balance: number }[] = [
+  { cardNumber: 'GC-1000', balance: 5000 },
+  { cardNumber: 'GC-2000', balance: 1250 },
+  { cardNumber: 'GC-EMPTY', balance: 0 },
+];
