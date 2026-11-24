@@ -29,6 +29,7 @@ export type SectionId =
   | 'custom-extensions'
   | 'custom-tables'
   | 'secrets'
+  | 'gift-cards'
   | 'print'
   | 'receipts'
   | 'users'
@@ -81,6 +82,7 @@ const sections: Section[] = [
   { id: 'custom-extensions', label: 'Custom Extensions' },
   { id: 'custom-tables', label: 'Custom Tables' },
   { id: 'secrets', label: 'Secrets' },
+  { id: 'gift-cards', label: 'Gift Cards' },
   { id: 'print', label: 'Print' },
   { id: 'receipts', label: 'Receipts' },
   { id: 'users', label: 'Users' },
