@@ -27,6 +27,7 @@ import { ExamplesSection } from './components/sections/ExamplesSection';
 import { CustomExtensions } from './components/sections/CustomExtensions';
 import { CustomTables } from './components/sections/CustomTables';
 import { SecretsSection } from './components/sections/SecretsSection';
+import { GiftCardsSection } from './components/sections/GiftCardsSection';
 import { PrintSection } from './components/sections/PrintSection';
 import { ReceiptsSection } from './components/sections/ReceiptsSection';
 import { UsersSection } from './components/sections/UsersSection';
@@ -104,6 +105,8 @@ function App() {
         return <CustomTables isInIframe={isInIframe} />;
       case 'secrets':
         return <SecretsSection isInIframe={isInIframe} />;
+      case 'gift-cards':
+        return <GiftCardsSection isInIframe={isInIframe} />;
       case 'print':
         return <PrintSection isInIframe={isInIframe} />;
       case 'receipts':
