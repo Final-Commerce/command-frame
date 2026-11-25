@@ -1930,3 +1930,10 @@ export const MOCK_GIFT_CARDS: { cardNumber: string; balance: number }[] = [
   { cardNumber: 'GC-2000', balance: 1250 },
   { cardNumber: 'GC-EMPTY', balance: 0 },
 ];
+
+// Demo of `getGiftCardSettings`: what the demo company sells cards for. Integer minor units.
+export const MOCK_GIFT_CARD_SETTINGS: { presetAmounts: number[]; allowCustomAmount: boolean; maxAmount: number } = {
+  presetAmounts: [2500, 5000, 10000],
+  allowCustomAmount: true,
+  maxAmount: 1_000_000,
+};

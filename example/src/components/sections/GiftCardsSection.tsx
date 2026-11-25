@@ -28,6 +28,9 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
   const [loadLoading, setLoadLoading] = useState(false);
   const [loadResponse, setLoadResponse] = useState('');
 
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [settingsResponse, setSettingsResponse] = useState('');
+
   const [redeemNumber, setRedeemNumber] = useState('');
   const [redeemAmount, setRedeemAmount] = useState('');
   const [redeemLabel, setRedeemLabel] = useState('');
@@ -126,6 +129,37 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
           {lookupLoading ? 'Loading...' : 'Get Gift Card'}
         </button>
         {lookupResponse && <JsonViewer data={lookupResponse} title={failed(lookupResponse) ? 'Refused' : 'Success'} />}
+      </CommandSection>
+
+      <CommandSection title="Get Gift Card Settings">
+        <p className="section-description">
+          What the company sells gift cards for: the preset amounts, whether another amount may be typed, and the most a
+          card can be loaded with. Read from this till's copy of the company, so it works offline.
+        </p>
+        <button
+          onClick={async () => {
+            if (!isInIframe) {
+              setSettingsResponse('Error: Not running in iframe');
+              return;
+            }
+            setSettingsLoading(true);
+            setSettingsResponse('');
+            try {
+              setSettingsResponse(JSON.stringify(await command.getGiftCardSettings(), null, 2));
+            } catch (error) {
+              setSettingsResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+            } finally {
+              setSettingsLoading(false);
+            }
+          }}
+          disabled={settingsLoading}
+          className="btn btn--primary"
+        >
+          {settingsLoading ? 'Loading...' : 'Get Gift Card Settings'}
+        </button>
+        {settingsResponse && (
+          <JsonViewer data={settingsResponse} title={settingsResponse.startsWith('Error') ? 'Error' : 'Success'} />
+        )}
       </CommandSection>
 
       <CommandSection title="Add Gift Card Load (sell or reload)">

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MOCK_CART, MOCK_GIFT_CARDS } from '../../demo/database';
+import { MOCK_CART, MOCK_GIFT_CARDS, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
 import { mockGetGiftCard } from '../get-gift-card/mock';
 import { mockRedeemGiftCard } from './mock';
 import { mockAddGiftCardLoad } from '../add-gift-card-load/mock';
+import { mockGetGiftCardSettings } from '../get-gift-card-settings/mock';
 
 // The mocks answer the way the host does, so a flow built against them handles the real register.
 describe('gift-card mocks', () => {
@@ -133,6 +134,32 @@ describe('gift-card mocks', () => {
         });
       }
       expect(MOCK_CART.nonRevenueItems).toHaveLength(1);
+    });
+  });
+
+  describe('getGiftCardSettings', () => {
+    it("answers the demo company's presets, whether an amount may be typed, and the most a card takes", async () => {
+      await expect(mockGetGiftCardSettings()).resolves.toMatchObject({
+        success: true,
+        presetAmounts: [2500, 5000, 10000],
+        allowCustomAmount: true,
+        maxAmount: 1_000_000,
+      });
+    });
+
+    it('is what addGiftCardLoad holds an amount to', async () => {
+      MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = false;
+      try {
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-P1', amount: 1234 })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-amount',
+        });
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-P1', amount: 2500 })).resolves.toMatchObject({
+          success: true,
+        });
+      } finally {
+        MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = true;
+      }
     });
   });
 });
