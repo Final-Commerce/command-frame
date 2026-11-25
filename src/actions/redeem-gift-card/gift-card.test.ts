@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MOCK_CART, MOCK_GIFT_CARDS } from '../../demo/database';
 import { mockGetGiftCard } from '../get-gift-card/mock';
 import { mockRedeemGiftCard } from './mock';
+import { mockAddGiftCardLoad } from '../add-gift-card-load/mock';
 
 // The mocks answer the way the host does, so a flow built against them handles the real register.
 describe('gift-card mocks', () => {
   const balances = MOCK_GIFT_CARDS.map((card) => card.balance);
-  const cart = { ...MOCK_CART, products: [...MOCK_CART.products] };
+  const cart = { ...MOCK_CART, products: [...MOCK_CART.products], nonRevenueItems: [] };
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -19,6 +20,8 @@ describe('gift-card mocks', () => {
   afterEach(() => {
     MOCK_GIFT_CARDS.forEach((card, index) => (card.balance = balances[index]));
     Object.assign(MOCK_CART, cart);
+    // A fresh list each time: the mock adds to whatever list the cart holds.
+    MOCK_CART.nonRevenueItems = [];
     vi.restoreAllMocks();
   });
 
@@ -99,6 +102,37 @@ describe('gift-card mocks', () => {
         success: false,
         code: 'no-cart',
       });
+    });
+  });
+
+  describe('addGiftCardLoad', () => {
+    it('adds a line naming the card to the cart and credits nothing', async () => {
+      const answer = await mockAddGiftCardLoad({ cardNumber: ' GC-NEW ', amount: 5000 });
+      expect(answer).toMatchObject({ success: true, cardNumber: 'GC-NEW', amount: 5000, label: 'Gift card GC-NEW' });
+      expect(MOCK_CART.nonRevenueItems).toEqual([
+        expect.objectContaining({ amount: 5000, giftCardNumber: 'GC-NEW', label: 'Gift card GC-NEW' }),
+      ]);
+      expect(MOCK_CART.total).toBe(8000);
+      // The card does not exist until the paid order reaches the server.
+      await expect(mockGetGiftCard({ cardNumber: 'GC-NEW' })).resolves.toMatchObject({ code: 'not-found' });
+    });
+
+    it('refuses a second line for the same card, a bad number and a bad amount', async () => {
+      await mockAddGiftCardLoad({ cardNumber: 'GC-1000', amount: 2500, label: 'Top up' });
+      await expect(mockAddGiftCardLoad({ cardNumber: 'GC-1000', amount: 1000 })).resolves.toMatchObject({
+        success: false,
+        code: 'already-in-cart',
+      });
+      await expect(mockAddGiftCardLoad({ cardNumber: '  ', amount: 1000 })).resolves.toMatchObject({
+        code: 'invalid-card-number',
+      });
+      for (const amount of [0, -100, 12.5, 1_000_000_001, JSON.parse('"5000"')]) {
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-2000', amount })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-amount',
+        });
+      }
+      expect(MOCK_CART.nonRevenueItems).toHaveLength(1);
     });
   });
 });

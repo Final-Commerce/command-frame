@@ -79,6 +79,13 @@ export interface ProcessPartialRefundParams {
      * of all `giftCard` legs before calling; on any throw nothing was
      * recorded and the caller must reverse that credit. `referenceId` is
      * required when `giftCard` is present.
+     *
+     * EXCEPT a leg drawn from a gift card taken with `redeemGiftCard`
+     * (`hostCredits` on its source in `getRefundPlan`): the POS credits the
+     * card itself once the refund is recorded, so do NOT credit it first and
+     * there is nothing to reverse. Omit `giftCard` on such a leg to return the
+     * money to the card that paid; set `referenceId` to land it on another
+     * card, which is created when the number is new.
      */
     giftCard?: {
       /** Card/account id the flow already credited (stored raw). */

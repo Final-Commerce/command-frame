@@ -23,8 +23,14 @@ export interface RedeemGiftCardSuccess {
   amount: number;
   /** The card after the redemption. */
   card: GiftCardBalance;
-  /** The server's id of the ledger row for this redemption. */
-  transactionId: string;
+  /** The server's id of the ledger row for this redemption. Null when it was taken offline. */
+  transactionId: string | null;
+  /**
+   * False: the server debited the card before the payment was added. True: the server could not
+   * be reached, so the till checked its own copy of the card and took the payment; the server
+   * applies the redemption when the order syncs.
+   */
+  offline: boolean;
   /** The order when this payment completed the sale; null for a partial payment. */
   order: CFOrder | null;
   /** True when this payment settled the cart's remaining balance. */
@@ -35,7 +41,7 @@ export interface RedeemGiftCardSuccess {
 }
 
 export interface RedeemGiftCardRefusal extends GiftCardRefusal {
-  /** With `insufficient-balance`: what the card holds, in integer MINOR currency units. */
+  /** With `insufficient-balance`: what the card holds (the till's copy when offline), in integer MINOR currency units. */
   balance?: number;
   /** With `payment-failed`: true when the debit was handed back to the card. */
   reversed?: boolean;
