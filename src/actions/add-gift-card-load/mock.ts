@@ -1,0 +1,32 @@
+import { MOCK_CART } from '../../demo/database';
+import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
+import type { AddGiftCardLoad, AddGiftCardLoadParams, AddGiftCardLoadResponse } from './types';
+
+const AMOUNT_MAX = 1_000_000;
+
+// Same checks and answers as the host: the line goes on the demo cart and nothing is credited.
+export const mockAddGiftCardLoad: AddGiftCardLoad = async (
+  params?: AddGiftCardLoadParams,
+): Promise<AddGiftCardLoadResponse> => {
+  console.log('[Mock] addGiftCardLoad called', params);
+  const cardNumber = mockGiftCardNumber(params?.cardNumber);
+  if (!cardNumber) return mockGiftCardRefusal('invalid-card-number', 'A card number is 1 to 64 characters.');
+  const amount = params?.amount;
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > AMOUNT_MAX) {
+    return mockGiftCardRefusal(
+      'invalid-amount',
+      'The amount must be a whole number of minor units, greater than zero.',
+    );
+  }
+  const lines = (MOCK_CART.nonRevenueItems ??= []);
+  if (lines.some((line) => (line as { giftCardNumber?: string }).giftCardNumber === cardNumber)) {
+    return mockGiftCardRefusal('already-in-cart', 'This card is already on the cart. Remove that line to change it.');
+  }
+
+  const externalId = `mock-gift-card-line-${Date.now()}`;
+  const label = params?.label?.trim() || `Gift card ${cardNumber}`;
+  lines.push({ externalId, amount, label, giftCardNumber: cardNumber } as (typeof lines)[number]);
+  MOCK_CART.total += amount;
+  MOCK_CART.amountToBeCharged = (MOCK_CART.amountToBeCharged ?? 0) + amount;
+  return { success: true, externalId, cardNumber, amount, label, timestamp: new Date().toISOString() };
+};

@@ -141,6 +141,7 @@ import { mockExtensionPayment } from '../../actions/extension-payment/mock';
 import { mockRedeemPayment } from '../../actions/redeem-payment/mock';
 import { mockGetGiftCard } from '../../actions/get-gift-card/mock';
 import { mockRedeemGiftCard } from '../../actions/redeem-gift-card/mock';
+import { mockAddGiftCardLoad } from '../../actions/add-gift-card-load/mock';
 import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
 import { mockAddNonRevenueItem } from '../../actions/add-non-revenue-item/mock';
 import { mockGetFinalContext } from '../../actions/get-final-context/mock';
@@ -319,6 +320,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   redeemPayment: mockRedeemPayment,
   getGiftCard: mockGetGiftCard,
   redeemGiftCard: mockRedeemGiftCard,
+  addGiftCardLoad: mockAddGiftCardLoad,
   integrationPayment: mockIntegrationPayment,
   addNonRevenueItem: mockAddNonRevenueItem,
   getFinalContext: mockGetFinalContext,

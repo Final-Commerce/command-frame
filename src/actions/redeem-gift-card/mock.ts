@@ -50,6 +50,7 @@ export const mockRedeemGiftCard: RedeemGiftCard = async (
     amount,
     card: { cardNumber: card.cardNumber, balance: card.balance },
     transactionId: `mock-gift-card-transaction-${Date.now()}`,
+    offline: false,
     order: payment.order,
     saleFinalized: payment.saleFinalized,
     remainingBalance: payment.remainingBalance,

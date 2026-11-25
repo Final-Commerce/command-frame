@@ -101,11 +101,32 @@ You can also simply omit `legs`: with `openUI: false` the engine runs that same
 allocation itself. Pass them when you want to _show_ the split first, so what
 the cashier saw is exactly what commits.
 
-### B. Gift cards involved (`redeem` sources) — credit-first, per card
+### B. Gift cards taken with `redeemGiftCard` — nothing to credit
 
-A `redeem` leg can't return to itself: the POS cannot push money onto a card, so
-each one needs a `giftCard` destination and the flow must credit that card
-**before** calling. Two rules people get wrong:
+A gift card taken with `redeemGiftCard` is held by the server, so the POS pays it
+back itself. `getRefundPlan` marks such a source `hostCredits: true` and
+`refundableToSource: true`, with the paying card in `cardNumber`.
+
+- Leave `giftCard` off its leg (or omit `legs`) and the money returns to the
+  card that paid.
+- Set `giftCard.referenceId` on its leg to land the money on another card. A
+  number that is not a card yet becomes one, so confirm an unknown number with
+  the cashier before submitting.
+- **Do not credit the card first, and reverse nothing.** The POS records the
+  refund and then credits the card. If the till is offline the refund carries the
+  credit to the server, which applies it when the refund syncs.
+- This money always lands on a gift card. It cannot be paid out as cash or to a
+  bank card.
+
+`voidOrder` on a part-paid order returns a gift-card deposit to its card the same
+way.
+
+### C. Gift cards an extension owns (`redeem` sources) — credit-first, per card
+
+A `redeem` leg whose source is not marked `hostCredits` can't return to itself:
+the POS cannot push money onto that card, so each one needs a `giftCard`
+destination and the flow must credit that card **before** calling. Two rules
+people get wrong:
 
 1. **Each leg names its OWN card.** `giftCard.referenceId` is per leg — an order
    paid with three gift cards refunds three cards, each getting back what it
@@ -216,7 +237,7 @@ remaining refundable capacity)`. On a **full** selection this is the captured
   cashier put all the money on one tender and leave the other row at 0. A
   negative `amount` throws.
 - **Each `transactionId` must match a payment on the order.**
-- **A leg drawing from a gift-card / store-credit (`redeem`) source must carry a `giftCard` destination.** The engine can't push money onto a card without the flow's credit-first cooperation — a `redeem`-source leg without `giftCard` throws (`REDEEM_REFUND_UNSUPPORTED`).
+- **A leg drawing from an extension's gift-card / store-credit (`redeem`) source must carry a `giftCard` destination.** The engine can't push money onto that card without the flow's credit-first cooperation — such a leg without `giftCard` throws (`REDEEM_REFUND_UNSUPPORTED`). A gift card taken with `redeemGiftCard` (`hostCredits` on its source) is the exception: its leg needs no destination, see recipe B.
 
 Cash legs receive the same drawer-rounding and residue handling the modal
 applied, so the engine's refund invariants hold. Omit `legs` (with

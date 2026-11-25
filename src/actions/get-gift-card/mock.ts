@@ -30,6 +30,7 @@ export const mockGetGiftCard: GetGiftCard = async (params?: GetGiftCardParams): 
   return {
     success: true,
     card: { cardNumber: card.cardNumber, balance: card.balance },
+    offline: false,
     timestamp: new Date().toISOString(),
   };
 };

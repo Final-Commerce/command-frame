@@ -23,6 +23,11 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResponse, setLookupResponse] = useState('');
 
+  const [loadNumber, setLoadNumber] = useState('');
+  const [loadAmount, setLoadAmount] = useState('');
+  const [loadLoading, setLoadLoading] = useState(false);
+  const [loadResponse, setLoadResponse] = useState('');
+
   const [redeemNumber, setRedeemNumber] = useState('');
   const [redeemAmount, setRedeemAmount] = useState('');
   const [redeemLabel, setRedeemLabel] = useState('');
@@ -47,6 +52,28 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
       setLookupResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setLookupLoading(false);
+    }
+  };
+
+  const handleLoad = async () => {
+    if (!isInIframe) {
+      setLoadResponse('Error: Not running in iframe');
+      return;
+    }
+    const amount = minorUnitsOf(loadAmount);
+    if (amount === undefined || Number.isNaN(amount)) {
+      setLoadResponse('Error: Amount is whole minor units (5000 = $50.00)');
+      return;
+    }
+    setLoadLoading(true);
+    setLoadResponse('');
+    try {
+      const result = await command.addGiftCardLoad({ cardNumber: loadNumber, amount });
+      setLoadResponse(JSON.stringify(result, null, 2));
+    } catch (error) {
+      setLoadResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setLoadLoading(false);
     }
   };
 
@@ -80,8 +107,9 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
     <div className="section-content">
       <CommandSection title="Get Gift Card">
         <p className="section-description">
-          Looks a card up on the server and returns its balance in minor units. Needs a connection. An unknown number
-          answers <code>not-found</code>, never a zero balance.
+          Asks the server for the card and its balance in minor units. With no connection it answers from this till's
+          own copy and says <code>offline: true</code>. An unknown number answers <code>not-found</code>, never a zero
+          balance.
         </p>
         <div className="form-group">
           <div className="form-field">
@@ -100,11 +128,44 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
         {lookupResponse && <JsonViewer data={lookupResponse} title={failed(lookupResponse) ? 'Refused' : 'Success'} />}
       </CommandSection>
 
+      <CommandSection title="Add Gift Card Load (sell or reload)">
+        <p className="section-description">
+          Adds a line to the cart that loads a card. Nothing is credited yet: the server credits the card when the paid
+          order reaches it. Works offline; a card sold offline can be spent on this till straight away.
+        </p>
+        <div className="form-group">
+          <div className="form-field">
+            <label>Card number:</label>
+            <input
+              type="text"
+              value={loadNumber}
+              onChange={(e) => setLoadNumber(e.target.value)}
+              placeholder="As typed or scanned"
+            />
+          </div>
+          <div className="form-field">
+            <label>Amount (minor units):</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={loadAmount}
+              onChange={(e) => setLoadAmount(e.target.value)}
+              placeholder="e.g. 5000 = $50.00"
+            />
+          </div>
+        </div>
+        <button onClick={handleLoad} disabled={loadLoading} className="btn btn--primary">
+          {loadLoading ? 'Adding...' : 'Add Gift Card Load'}
+        </button>
+        {loadResponse && <JsonViewer data={loadResponse} title={failed(loadResponse) ? 'Refused' : 'Success'} />}
+      </CommandSection>
+
       <CommandSection title="Redeem Gift Card">
         <p className="section-description">
-          Pays for the cart with a card: the server debits the card, then a redeem tender goes on the order. Leave the
-          amount empty to pay what is due. A card that holds less is refused with <code>insufficient-balance</code> and
-          its balance. Needs something on the cart.
+          Pays for the cart with a card. Connected, the server debits the card first. With no connection the till checks
+          its own copy, takes the payment and answers <code>offline: true</code>; the server applies it when the order
+          syncs. Leave the amount empty to pay what is due. A card that holds less is refused with{' '}
+          <code>insufficient-balance</code> and its balance. Needs something on the cart.
         </p>
         <div className="form-group">
           <div className="form-field">

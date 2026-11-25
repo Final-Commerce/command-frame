@@ -60,6 +60,7 @@ import type {
   RedeemPayment,
   GetGiftCard,
   RedeemGiftCard,
+  AddGiftCardLoad,
   AddNonRevenueItem,
   AddCustomerNote,
   RemoveCustomerNote,
@@ -265,6 +266,7 @@ export interface RenderProviderActions {
   redeemPayment: RedeemPayment;
   getGiftCard: GetGiftCard;
   redeemGiftCard: RedeemGiftCard;
+  addGiftCardLoad: AddGiftCardLoad;
   integrationPayment: IntegrationPayment;
   createPaymentLink: CreatePaymentLink;
   chargeMoto: ChargeMoto;

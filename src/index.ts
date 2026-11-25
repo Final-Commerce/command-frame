@@ -69,6 +69,7 @@ import { extensionPayment } from './actions/extension-payment/action';
 import { redeemPayment } from './actions/redeem-payment/action';
 import { getGiftCard } from './actions/get-gift-card/action';
 import { redeemGiftCard } from './actions/redeem-gift-card/action';
+import { addGiftCardLoad } from './actions/add-gift-card-load/action';
 import { integrationPayment } from './actions/integration-payment/action';
 import { createPaymentLink } from './actions/create-payment-link/action';
 import { chargeMoto } from './actions/charge-moto/action';
@@ -299,6 +300,7 @@ export const command = {
   redeemPayment,
   getGiftCard,
   redeemGiftCard,
+  addGiftCardLoad,
   integrationPayment,
   createPaymentLink,
   chargeMoto,
@@ -832,10 +834,18 @@ export type {
   GetGiftCard,
   GetGiftCardParams,
   GetGiftCardResponse,
+  GetGiftCardSuccess,
   GiftCardBalance,
   GiftCardRefusal,
   GiftCardRefusalCode,
 } from './actions/get-gift-card/types';
+export type {
+  AddGiftCardLoad,
+  AddGiftCardLoadParams,
+  AddGiftCardLoadRefusal,
+  AddGiftCardLoadResponse,
+  AddGiftCardLoadSuccess,
+} from './actions/add-gift-card-load/types';
 export type {
   RedeemGiftCard,
   RedeemGiftCardParams,
