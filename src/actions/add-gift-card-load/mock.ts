@@ -1,8 +1,6 @@
-import { MOCK_CART } from '../../demo/database';
+import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
 import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
 import type { AddGiftCardLoad, AddGiftCardLoadParams, AddGiftCardLoadResponse } from './types';
-
-const AMOUNT_MAX = 1_000_000;
 
 // Same checks and answers as the host: the line goes on the demo cart and nothing is credited.
 export const mockAddGiftCardLoad: AddGiftCardLoad = async (
@@ -12,11 +10,19 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
   const cardNumber = mockGiftCardNumber(params?.cardNumber);
   if (!cardNumber) return mockGiftCardRefusal('invalid-card-number', 'A card number is 1 to 64 characters.');
   const amount = params?.amount;
-  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0 || amount > AMOUNT_MAX) {
+  if (
+    typeof amount !== 'number' ||
+    !Number.isInteger(amount) ||
+    amount <= 0 ||
+    amount > MOCK_GIFT_CARD_SETTINGS.maxAmount
+  ) {
     return mockGiftCardRefusal(
       'invalid-amount',
       'The amount must be a whole number of minor units, greater than zero.',
     );
+  }
+  if (!MOCK_GIFT_CARD_SETTINGS.allowCustomAmount && !MOCK_GIFT_CARD_SETTINGS.presetAmounts.includes(amount)) {
+    return mockGiftCardRefusal('invalid-amount', 'Gift cards are sold for the preset amounts only.');
   }
   const lines = (MOCK_CART.nonRevenueItems ??= []);
   if (lines.some((line) => (line as { giftCardNumber?: string }).giftCardNumber === cardNumber)) {
