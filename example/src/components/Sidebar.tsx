@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './Sidebar.css';
 
 export type SectionId =
@@ -99,6 +100,8 @@ const sections: Section[] = [
 
 export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   // Update document body attribute for CSS targeting
   useEffect(() => {
@@ -122,6 +125,13 @@ export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
         </button>
       </div>
       <nav className="sidebar__nav">
+        {/* A small register built on the gift-card commands, for trying them end to end. */}
+        <button
+          className="sidebar__item"
+          onClick={() => navigate({ pathname: '/gift-card-flow', search: location.search })}
+        >
+          <span className="sidebar__item-label">Gift card test flow →</span>
+        </button>
         {sections.map((section) => (
           <button
             key={section.id}
