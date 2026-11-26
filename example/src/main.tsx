@@ -8,6 +8,7 @@ import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-ro
 import { renderClient, manageClient } from '@final-commerce/command-frame';
 import App from './App';
 import { ManageApp } from './manage/ManageApp';
+import { GiftCardFlow } from './gift-card-flow/GiftCardFlow';
 import './index.css';
 
 const AutoRouter = () => {
@@ -19,6 +20,14 @@ const AutoRouter = () => {
     const detectEnvironment = async () => {
       // Only auto-detect if we're at root
       if (location.pathname !== '/') {
+        setIsDetecting(false);
+        return;
+      }
+
+      // `?flow=gift-cards` opens the gift card test flow instead of the command list, so a
+      // station can be pointed straight at it (`/?kaching=1&flow=gift-cards`).
+      if (new URLSearchParams(location.search).get('flow') === 'gift-cards') {
+        navigate({ pathname: '/gift-card-flow', search: location.search }, { replace: true });
         setIsDetecting(false);
         return;
       }
@@ -71,6 +80,7 @@ const AutoRouter = () => {
     <Routes>
       <Route path="/" element={<App />} />
       <Route path="/manage" element={<ManageApp />} />
+      <Route path="/gift-card-flow" element={<GiftCardFlow />} />
     </Routes>
   );
 };
