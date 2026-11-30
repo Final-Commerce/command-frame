@@ -33,6 +33,8 @@ The library provides a `command` namespace object containing all available comma
 - **[getProducts](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-products/README.md)** - Retrieve a list of products from the parent application
 - **[getCategories](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-categories/README.md)** - Retrieve a list of categories from the parent application
 - **[getOrders](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-orders/README.md)** - Retrieve a list of orders from the system with optional filtering, sorting, and pagination
+- **[getShipments](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipments/README.md)** - The company's carrier shipments, newest first, a page at a time (till only)
+- **[getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)** - Short-lived links to print a shipment's labels and customs form (till only)
 - **[getCurrentCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-current-cart/README.md)** - Retrieve the current cart object with all its contents
 - **[getActiveOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-active-order/README.md)** - Retrieve the currently active order from the POS session
 - **[getActiveCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-active-customer/README.md)** - Retrieve the active customer on the session/cart
@@ -278,6 +280,14 @@ Retrieves a list of categories from the parent application's local database. Sup
 ### [getOrders](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-orders/README.md)
 
 Retrieves a list of orders from the system with optional filtering, sorting, and pagination. Supports filtering by status, customer ID, session ID, and text search.
+
+### [getShipments](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipments/README.md)
+
+The company's carrier shipments, newest first, a page at a time, filtered by `status` or `orderId`. Each says its carrier, service, status, tracking numbers, parcels and whether a label is ready to print. Read only; refusals (`offline`, `failed`) come back as `success: false`, never thrown. Till only: a published website refuses it.
+
+### [getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)
+
+Links to print a shipment's labels, one per parcel (`pdf` or `zpl`), plus the customs form when there is one. The links expire after about five minutes, so ask right before printing. Refusals (`offline`, `not_found`, `no_label`, `failed`) come back as `success: false`, never thrown. Till only.
 
 ### [getCurrentCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-current-cart/README.md)
 
@@ -786,6 +796,12 @@ import type {
   GetOrdersParams,
   GetOrdersResponse,
   GetOrders,
+  GetShipmentsParams,
+  GetShipmentsResponse,
+  GetShipments,
+  GetShipmentLabelsParams,
+  GetShipmentLabelsResponse,
+  GetShipmentLabels,
   GetContext,
   GetContextResponse,
   GetFinalContext,

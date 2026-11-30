@@ -46,6 +46,8 @@ import { mockGetAddressOptions } from '../../actions/get-address-options/mock';
 import { mockSetOrderAddress } from '../../actions/set-order-address/mock';
 import { mockGetShippingOptions } from '../../actions/get-shipping-options/mock';
 import { mockSelectShippingOption } from '../../actions/select-shipping-option/mock';
+import { mockGetShipments } from '../../actions/get-shipments/mock';
+import { mockGetShipmentLabels } from '../../actions/get-shipment-labels/mock';
 import { mockGetOutlets } from '../../actions/get-outlets/mock';
 import { mockSetOutlet } from '../../actions/set-outlet/mock';
 import { mockResumeCheckout } from '../../actions/resume-checkout/mock';
@@ -198,6 +200,8 @@ export const RENDER_MOCKS: RenderProviderActions = {
   setOrderAddress: mockSetOrderAddress,
   getShippingOptions: mockGetShippingOptions,
   selectShippingOption: mockSelectShippingOption,
+  getShipments: mockGetShipments,
+  getShipmentLabels: mockGetShipmentLabels,
   getOutlets: mockGetOutlets,
   setOutlet: mockSetOutlet,
   resumeCheckout: mockResumeCheckout,
