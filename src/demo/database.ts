@@ -1089,6 +1089,11 @@ export function mockCompositeAtOutlet(
       : mockBookableWindow(item.choices[0].productId, slot.startAt).free >= item.quantity
         ? null
         : ('fully_booked' as const);
+  // BOM 1.7: a bookable inside an inner composite asks for a date too.
+  const holdsBooking = (parts: CFComposite['parts']): boolean =>
+    parts.some((part) =>
+      part.items.some((item) => bookable(item) || (!!item.composite && holdsBooking(item.composite.parts))),
+    );
   const offered = (item: { unavailable: CFComposite['parts'][number]['items'][number]['unavailable'] }) =>
     !item.unavailable || item.unavailable === 'by_date';
   // B35: a tracked variant without `quantity` on the demo shelf here (and no backorder) is sold out.
@@ -1142,7 +1147,7 @@ export function mockCompositeAtOutlet(
   return {
     ...composite,
     available: composite.available && parts.every((part) => part.min === 0 || part.items.some(offered)),
-    needsDate: parts.some((part) => part.items.some(bookable)),
+    needsDate: holdsBooking(parts),
     fromPrice: composite.basePrice === null || cheapest === undefined ? null : composite.basePrice + cheapest,
     parts,
   };

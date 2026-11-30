@@ -1,5 +1,5 @@
 import { GetCompositeAvailability, GetCompositeAvailabilityParams, GetCompositeAvailabilityResponse } from './types';
-import type { CFCompositePick } from '../../CommonTypes';
+import type { CFComposite, CFCompositePick } from '../../CommonTypes';
 import { MOCK_PRODUCTS, mockBookingAvailability, mockCompositeAtOutlet, mockIsBookable } from '../../demo/database';
 
 // The host's answer (kaching `getCompositeAvailability`): the starts at which every bookable the picks name has the seats
@@ -19,13 +19,20 @@ export const mockGetCompositeAvailability: GetCompositeAvailability = async (
     params.composite ??
     composite.parts.flatMap((part): CFCompositePick[] => (part.defaultPick ? [part.defaultPick] : []));
   const seats = new Map<string, { seats: number; resourceId?: string }>();
-  for (const pick of picks) {
-    const item = composite.parts.flatMap((part) => part.items).find((candidate) => candidate._id === pick.itemId);
-    const productId = item?.choices.find((choice) => choice.variantId === pick.variantId)?.productId;
-    if (!item || !productId || !mockIsBookable(productId)) continue;
-    const entry = seats.get(productId) ?? { seats: 0, resourceId: pick.resourceId };
-    seats.set(productId, { ...entry, seats: entry.seats + item.quantity * (pick.quantity ?? 1) });
-  }
+  // BOM 1.7: an inner composite's units each bring their own picks (kaching `bookableSeatsNeeded`).
+  const addSeats = (parts: CFComposite['parts'], unitPicks: CFCompositePick[]) => {
+    for (const pick of unitPicks) {
+      const item = parts.flatMap((part) => part.items).find((candidate) => candidate._id === pick.itemId);
+      const productId = item?.choices.find((choice) => choice.variantId === pick.variantId)?.productId;
+      if (!item || !productId) continue;
+      if (item.composite) for (const inner of pick.picks ?? []) addSeats(item.composite.parts, inner);
+      else if (mockIsBookable(productId)) {
+        const entry = seats.get(productId) ?? { seats: 0, resourceId: pick.resourceId };
+        seats.set(productId, { ...entry, seats: entry.seats + item.quantity * (pick.quantity ?? 1) });
+      }
+    }
+  };
+  addSeats(composite.parts, picks);
   if (!seats.size) return refuse(`${product.name}: none of these picks is booked for a date`);
   const from = params.fromDay ? new Date(`${params.fromDay}T00:00:00`) : new Date();
   const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + Math.max(1, params.days ?? 1));

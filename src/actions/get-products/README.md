@@ -1,6 +1,6 @@
 # getProducts
 
-Retrieves a list of products from the parent application's local database. A composite whose `composite.needsDate` is true holds a bookable item: show "By date" instead of a ready Add button and route Add through a date and time picker (`getCompositeAvailability`); its items reading `unavailable: 'by_date'` stay pickable.
+Retrieves a list of products from the parent application's local database. A composite whose `composite.needsDate` is true holds a bookable item, at any depth: show "By date" instead of a ready Add button and route Add through a date and time picker (`getCompositeAvailability`); its items reading `unavailable: 'by_date'` stay pickable.
 
 > **Bookable services are excluded unless you ask for them.** A service is not catalogue stock:
 > it is sold by claiming a time with `addBookingToCart`, and `addProductToCart` refuses it
@@ -138,8 +138,9 @@ from each shelf (pick × item × line, plain lines on the same pool included) an
 move arrives as `products` / `inventory-changed` — refetch.
 
 _Bookable items_ (B41): an item whose product is bookable is judged by seats, never stock. `composite.needsDate` is
-true when the composite offers one: show "By date" instead of a ready-to-add state. Until a date and time is chosen
-such an item reads `unavailable: 'by_date'` — it still has its `choices` and does NOT make the composite unavailable.
+true when the composite offers one, inside an inner composite too (BOM 1.7): show "By date" instead of a ready-to-add
+state. Until a date and time is chosen such an item reads `unavailable: 'by_date'` — it still has its `choices` and
+does NOT make the composite unavailable.
 Ask `getCompositeAvailability` for the start times free for all of them, then `getCompositePrice` /
 `addProductToCart` with `compositeSlot: { startAt }`; there an item without enough seats reads `'fully_booked'`.
 A category item never hands out bookables.
