@@ -76,6 +76,8 @@ import { getAddressDetails } from './actions/get-address-details/action';
 import { setOrderAddress } from './actions/set-order-address/action';
 import { getShippingOptions } from './actions/get-shipping-options/action';
 import { selectShippingOption } from './actions/select-shipping-option/action';
+import { getShipments } from './actions/get-shipments/action';
+import { getShipmentLabels } from './actions/get-shipment-labels/action';
 import { setOutlet } from './actions/set-outlet/action';
 import { resumeCheckout } from './actions/resume-checkout/action';
 import { getCheckoutStatus } from './actions/get-checkout-status/action';
@@ -270,6 +272,8 @@ export const command = {
   setOrderAddress,
   getShippingOptions,
   selectShippingOption,
+  getShipments,
+  getShipmentLabels,
   setOutlet,
   resumeCheckout,
   getCheckoutStatus,
@@ -734,6 +738,21 @@ export type {
   SelectShippingOptionParams,
   SelectShippingOptionResponse,
 } from './actions/select-shipping-option/types';
+export type {
+  GetShipments,
+  GetShipmentsParams,
+  GetShipmentsResponse,
+  ShipmentView,
+  ShipmentParcelView,
+  ShipmentsRefusal,
+} from './actions/get-shipments/types';
+export type {
+  GetShipmentLabels,
+  GetShipmentLabelsParams,
+  GetShipmentLabelsResponse,
+  ShipmentLabelLink,
+  ShipmentLabelsRefusal,
+} from './actions/get-shipment-labels/types';
 export type { SetOutlet, SetOutletParams, SetOutletResponse } from './actions/set-outlet/types';
 export type {
   ResumeCheckout,
