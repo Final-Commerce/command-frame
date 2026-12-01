@@ -16,12 +16,12 @@ The line keeps its catalogue product, variant and tax group — it is never swap
 
 ### One line or the whole sale
 
-| Call                                               | Result                                                                                                                                                                                                          |
-| :------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{ internalId, taxOff: true }`                     | That line (with its modifiers, fees and components) is untaxed.                                                                                                                                                 |
-| `{ taxOff: true }`                                 | Whole sale: every product, booking, custom sale, cart fee and the shipping are untaxed, and **lines added afterwards come in untaxed**. Each line also carries its own `taxOverride`; the cart carries one too. |
-| `{ taxOff: false }`                                | Clears every override in the sale.                                                                                                                                                                              |
-| `{ internalId, taxOff: false }` in whole-sale mode | That line is taxed again and the sale leaves whole-sale mode; the other lines stay untaxed.                                                                                                                     |
+| Call                                               | Result                                                                                                                                                                                                                                                            |
+| :------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ internalId, taxOff: true }`                     | That line (with its modifiers, fees and components) is untaxed.                                                                                                                                                                                                   |
+| `{ taxOff: true }`                                 | Whole sale: every product, booking, custom sale, cart fee and the shipping are untaxed, and **lines added afterwards come in untaxed**. Each line also carries its own `taxOverride` (a line already untaxed keeps its earlier record); the cart carries one too. |
+| `{ taxOff: false }`                                | Clears every override in the sale.                                                                                                                                                                                                                                |
+| `{ internalId, taxOff: false }` in whole-sale mode | **Refused.** Turn the whole sale back on first (`{ taxOff: false }`), then turn tax off on the lines that should stay untaxed. Taxing one line alone would silently tax the cart fees, the shipping and later lines again.                                        |
 
 ### Tax-inclusive prices
 
@@ -74,7 +74,8 @@ Throws when:
 - **The order already has a payment on it** — the same refusal every value-changing cart command gives (`setTaxOverride: this order already has a payment on it, so its items, amounts and customer can no longer be changed. …`). Check `itemsLocked` from `getCurrentCart` to disable the control up front. After payment, tax can only change through a recorded refund.
 - `taxOff` is not a boolean.
 - `taxOff` is `true` and no one is signed in on the till: the record always names who turned tax off. Turning tax back on needs no user.
-- `internalId` matches no line in the cart.
+- `internalId` matches no line in the cart, or is passed but empty (`null`, `undefined`, `''`) — omit the key for the whole sale.
+- `{ internalId, taxOff: false }` while tax is off for the whole sale: turn the whole sale back on first.
 - Turning tax off with a `note` that is not text, or longer than 500 characters (`TAX_OVERRIDE_NOTE_MAX`). The note is ignored when turning tax on.
 
 ## Notes
