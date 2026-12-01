@@ -50,6 +50,8 @@ import type {
   CashPayment,
   RecordExternalPayment,
   GetCashRoundingAmount,
+  GetCashChange,
+  GetOrdersSummary,
   TapToPayPayment,
   TerminalPayment,
   ExtensionPayment,
@@ -117,6 +119,7 @@ import type {
   SendSms,
   GetBookingResources,
   GetBookingAvailability,
+  GetBookingRentalEnds,
   GetBookings,
   HoldBooking,
   AddBookingToCart,
@@ -134,7 +137,22 @@ import type {
   SetOutlet,
   ResumeCheckout,
   GetCheckoutStatus,
+  GetShopperAccount,
+  RequestShopperCode,
+  SignInShopper,
+  SignOutShopper,
+  GetShopperOrders,
+  GetShopperOrder,
+  SearchAddresses,
+  GetAddressDetails,
   GetMotoConfig,
+  GetLoyalty,
+  FindLoyaltyMember,
+  StartLoyaltyCheck,
+  ConfirmLoyaltyCheck,
+  JoinLoyalty,
+  ApplyLoyaltyReward,
+  RemoveLoyaltyReward,
   GetTimeClockStatus,
 } from '../../index';
 
@@ -147,6 +165,7 @@ export interface RenderProviderActions {
   // same window, and the shop resolves it afterwards like any other double booking.
   getBookingResources: GetBookingResources;
   getBookingAvailability: GetBookingAvailability;
+  getBookingRentalEnds: GetBookingRentalEnds;
   getBookings: GetBookings;
   holdBooking: HoldBooking;
   addBookingToCart: AddBookingToCart;
@@ -201,6 +220,8 @@ export interface RenderProviderActions {
   cashPayment: CashPayment;
   recordExternalPayment: RecordExternalPayment;
   getCashRoundingAmount: GetCashRoundingAmount;
+  getCashChange: GetCashChange;
+  getOrdersSummary: GetOrdersSummary;
   tapToPayPayment: TapToPayPayment;
   terminalPayment: TerminalPayment;
   extensionPayment: ExtensionPayment;
@@ -217,6 +238,8 @@ export interface RenderProviderActions {
   attachCheckoutContact: AttachCheckoutContact;
   /** Shipping, on the till (ship-to) and the website alike. The runtime prices; the flow renders. */
   getAddressOptions: GetAddressOptions;
+  searchAddresses: SearchAddresses;
+  getAddressDetails: GetAddressDetails;
   setOrderAddress: SetOrderAddress;
   getShippingOptions: GetShippingOptions;
   selectShippingOption: SelectShippingOption;
@@ -230,7 +253,23 @@ export interface RenderProviderActions {
   resumeCheckout: ResumeCheckout;
   /** Where an online order stands now, by its order password. Storefront-only. */
   getCheckoutStatus: GetCheckoutStatus;
+  /** The shopper account on a store's website (sign in, this store's orders). Storefront-only. */
+  getShopperAccount: GetShopperAccount;
+  requestShopperCode: RequestShopperCode;
+  signInShopper: SignInShopper;
+  signOutShopper: SignOutShopper;
+  getShopperOrders: GetShopperOrders;
+  getShopperOrder: GetShopperOrder;
   getMotoConfig: GetMotoConfig;
+  // Loyalty (Engage): the host asks Engage with its own sign-in and puts what it answers on the
+  // cart itself; a flow never handles a token, a hold's label or a customer's email or phone.
+  getLoyalty: GetLoyalty;
+  findLoyaltyMember: FindLoyaltyMember;
+  startLoyaltyCheck: StartLoyaltyCheck;
+  confirmLoyaltyCheck: ConfirmLoyaltyCheck;
+  joinLoyalty: JoinLoyalty;
+  applyLoyaltyReward: ApplyLoyaltyReward;
+  removeLoyaltyReward: RemoveLoyaltyReward;
   addNonRevenueItem: AddNonRevenueItem;
   addCustomerNote: AddCustomerNote;
   removeCustomerNote: RemoveCustomerNote;
