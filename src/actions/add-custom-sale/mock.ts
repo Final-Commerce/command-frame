@@ -2,6 +2,7 @@ import { CFActiveCustomSales } from '../../CommonTypes';
 import { MOCK_CART, mockPublishEvent } from '../../demo/database';
 import { AddCustomSale, AddCustomSaleParams, AddCustomSaleResponse } from './types';
 import { requireMinorUnitsInteger } from '../../demo/units';
+import { stampWholeSaleTaxOverride } from '../set-tax-override/mock';
 
 export const mockAddCustomSale: AddCustomSale = async (
   params?: AddCustomSaleParams,
@@ -31,6 +32,7 @@ export const mockAddCustomSale: AddCustomSale = async (
   }
 
   MOCK_CART.customSales.push(customSale);
+  stampWholeSaleTaxOverride();
 
   // Update Cart Totals
   MOCK_CART.subtotal += price * quantity;

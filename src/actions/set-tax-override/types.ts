@@ -1,8 +1,5 @@
 import type { CFTaxOverride } from '../../CommonTypes';
 
-/** Longest note accepted (common's `TAX_OVERRIDE_NOTE_MAX`). */
-export const SET_TAX_OVERRIDE_NOTE_MAX = 500;
-
 export interface SetTaxOverrideParams {
   /**
    * The cart line to change: a product's or a booking's `internalId`, or a custom sale's `id` (as

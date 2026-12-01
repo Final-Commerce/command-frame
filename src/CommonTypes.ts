@@ -91,6 +91,9 @@ import type { TaxOverride } from '@final-commerce/common';
 // (same value `'owner'`).
 export { CurrencyCode, ProductType as CFProductType, UserTypes as CFUserTypes } from '@final-commerce/common';
 
+// Longest `setTaxOverride` note accepted — common's limit, which the host and the order schema enforce.
+export { TAX_OVERRIDE_NOTE_MAX } from '@final-commerce/common';
+
 // ---------------------------------------------------------------------------
 // Domain types — all aliases of @final-commerce/common/pos-types.
 // ---------------------------------------------------------------------------

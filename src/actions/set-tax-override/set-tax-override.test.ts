@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setTaxOverride } from './action';
 import { mockSetTaxOverride } from './mock';
+import { mockAddCustomSale } from '../add-custom-sale/mock';
 import { mockGetCurrentCart } from '../get-current-cart/mock';
 import { MOCK_CART, MOCK_STATION, MOCK_USER, resetMockCart } from '../../demo/database';
 
@@ -101,13 +102,34 @@ describe('setTaxOverride mock', () => {
     expect(MOCK_CART.products[0].taxOverride?.treatment).toBe('not_charged');
   });
 
-  it('drops a blank note and refuses one over 500 characters', async () => {
+  it('drops a blank note and, when turning tax off, refuses one over 500 characters or one that is not text', async () => {
     const blank = await mockSetTaxOverride({ internalId: 'line-cut', taxOff: true, note: '   ' });
     expect(blank.taxOverride).not.toHaveProperty('note');
 
     await expect(mockSetTaxOverride({ internalId: 'line-cut', taxOff: true, note: 'x'.repeat(501) })).rejects.toThrow(
       'longer than 500 characters',
     );
+    await expect(mockSetTaxOverride({ internalId: 'line-cut', taxOff: true, note: 42 as never })).rejects.toThrow(
+      'note must be text',
+    );
+  });
+
+  it('ignores the note when turning tax back on, as the host does', async () => {
+    await mockSetTaxOverride({ internalId: 'line-cut', taxOff: true });
+    const on = await mockSetTaxOverride({ internalId: 'line-cut', taxOff: false, note: 'x'.repeat(501) });
+    expect(on).toMatchObject({ success: true, taxOverride: null });
+    expect(MOCK_CART.products[0].taxOverride).toBeUndefined();
+  });
+
+  it('in whole-sale mode stamps a line added afterwards, and leaves new lines alone otherwise', async () => {
+    await mockSetTaxOverride({ taxOff: true });
+    const added = await mockAddCustomSale({ label: 'Gift wrap', price: 300 });
+    const sale = MOCK_CART.customSales!.find((line) => line.id === added.customSaleId);
+    expect(sale?.taxOverride).toEqual(MOCK_CART.taxOverride);
+
+    await mockSetTaxOverride({ taxOff: false });
+    const later = await mockAddCustomSale({ label: 'Card', price: 200 });
+    expect(MOCK_CART.customSales!.find((line) => line.id === later.customSaleId)?.taxOverride).toBeUndefined();
   });
 
   it('refuses an unknown line and a missing taxOff', async () => {

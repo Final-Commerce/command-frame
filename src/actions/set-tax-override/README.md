@@ -75,10 +75,10 @@ Throws when:
 - `taxOff` is not a boolean.
 - `taxOff` is `true` and no one is signed in on the till: the record always names who turned tax off. Turning tax back on needs no user.
 - `internalId` matches no line in the cart.
-- `note` is longer than 500 characters.
+- Turning tax off with a `note` that is not text, or longer than 500 characters (`TAX_OVERRIDE_NOTE_MAX`). The note is ignored when turning tax on.
 
 ## Notes
 
 - **No permission or reason is required** in this version: anyone on the till can use it, and the record says who did.
 - **Offline:** works offline like every other cart change; the record syncs with the order.
-- **Demo mock:** records the override where the host does (lines and cart) but, like every mock, computes no tax.
+- **Demo mock:** records the override where the host does (lines and cart, and in whole-sale mode on lines added afterwards) but, like every mock, computes no tax.
