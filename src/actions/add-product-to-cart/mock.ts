@@ -14,6 +14,7 @@ import {
 } from '../../demo/database';
 import { mockHoldBooking } from '../hold-booking/mock';
 import { mockCancelBooking } from '../cancel-booking/mock';
+import { stampWholeSaleTaxOverride } from '../set-tax-override/mock';
 import {
   CFActiveProduct,
   CFCartReservation,
@@ -197,6 +198,7 @@ export const mockAddProductToCart: AddProductToCart = async (
   if (booked?.length) MOCK_CART.reservations = [...(MOCK_CART.reservations ?? []), ...booked];
 
   MOCK_CART.products.push(activeProduct);
+  stampWholeSaleTaxOverride();
 
   // Recalculate totals. extendPrice, not a raw multiply: a fractional quantity times an
   // integer-minor price leaves fractional cents, which no order may carry.

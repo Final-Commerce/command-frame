@@ -1,6 +1,5 @@
 import type { SetTaxOverride, SetTaxOverrideParams, SetTaxOverrideResponse } from './types';
-import { SET_TAX_OVERRIDE_NOTE_MAX } from './types';
-import type { CFTaxOverride } from '../../CommonTypes';
+import { TAX_OVERRIDE_NOTE_MAX, type CFTaxOverride } from '../../CommonTypes';
 import { MOCK_CART, MOCK_STATION, MOCK_USER, mockPublishEvent, safeSerialize } from '../../demo/database';
 
 type OverridableLine = { taxOverride?: CFTaxOverride };
@@ -11,6 +10,30 @@ const cartLines = (): { key: string; line: OverridableLine }[] => [
   ...(MOCK_CART.reservations ?? []).map((line) => ({ key: line.internalId, line })),
   ...(MOCK_CART.customSales ?? []).map((line) => ({ key: line.id, line })),
 ];
+
+/**
+ * Whole-sale mode: a line added while tax is off for the whole sale comes in untaxed, as on the host.
+ * Called by the mock add-product, add-custom-sale and add-booking paths. Copies the record only; the
+ * mock computes no tax.
+ */
+export function stampWholeSaleTaxOverride(): void {
+  const record = MOCK_CART.taxOverride;
+  if (!record) return;
+  for (const { line } of cartLines()) {
+    if (!line.taxOverride) line.taxOverride = { ...record };
+  }
+}
+
+/** The note as the host takes it: trimmed, undefined when blank, refused when not text or too long. */
+function noteOf(note: unknown): string | undefined {
+  if (note === undefined || note === null) return undefined;
+  if (typeof note !== 'string') throw new Error('setTaxOverride: note must be text');
+  const trimmed = note.trim();
+  if (trimmed.length > TAX_OVERRIDE_NOTE_MAX) {
+    throw new Error(`setTaxOverride: note is longer than ${TAX_OVERRIDE_NOTE_MAX} characters`);
+  }
+  return trimmed || undefined;
+}
 
 /**
  * The demo host records the override exactly where the real host does (each line, and the cart in
@@ -24,10 +47,8 @@ export const mockSetTaxOverride: SetTaxOverride = async (
   if (!params || typeof params.taxOff !== 'boolean') {
     throw new Error('setTaxOverride: taxOff must be true (turn tax off) or false (turn it back on)');
   }
-  const note = typeof params.note === 'string' ? params.note.trim() : '';
-  if (note.length > SET_TAX_OVERRIDE_NOTE_MAX) {
-    throw new Error(`setTaxOverride: note is longer than ${SET_TAX_OVERRIDE_NOTE_MAX} characters`);
-  }
+  // Only a tax-off records a note, so only a tax-off checks it (as the host does).
+  const note = params.taxOff ? noteOf(params.note) : undefined;
 
   if (params.taxOff && !MOCK_USER?.id) {
     throw new Error(
