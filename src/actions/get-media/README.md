@@ -15,8 +15,8 @@ interface GetMediaParams {
   folder?: string;
   page?: number;
   pageSize?: number;
-  sortBy?: "createdAt" | "filename" | "size" | "title";
-  sortDir?: "asc" | "desc";
+  sortBy?: 'createdAt' | 'filename' | 'size' | 'title';
+  sortDir?: 'asc' | 'desc';
 }
 ```
 
