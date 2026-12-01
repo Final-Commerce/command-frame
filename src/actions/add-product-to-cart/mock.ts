@@ -282,6 +282,8 @@ function mockInnerPicksRefusal(
     return `${item.name}: send its picks for each of its ${units} (got ${unitPicks?.length ?? 0})`;
   for (const [unit, picks] of unitPicks.entries()) {
     const which = units > 1 ? `${item.name} ${unit + 1} of ${units}` : item.name;
+    if (picks.some((pick) => (pick as CFCompositePick).resourceId))
+      return `${which}: a resource is chosen on the line's own picks only`;
     const reason = compositePicksRefusal({ ...item.composite, needsDate: false }, picks);
     if (reason) return `${which}: ${reason}`;
   }
