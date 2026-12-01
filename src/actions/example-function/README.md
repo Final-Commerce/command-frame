@@ -2,9 +2,12 @@
 
 **Note:** This is an example/template function for demonstration purposes. It shows the basic structure of how actions work in the command-frame library.
 
+**Action label:** a control whose press calls `exampleFunction` carries `data-final-action="example-function"`.
+
 ## Overview
 
 This function serves as a reference implementation for creating new actions. It demonstrates:
+
 - Parameter definition
 - Response structure
 - Type safety
@@ -16,9 +19,9 @@ This function serves as a reference implementation for creating new actions. It 
 
 ```typescript
 interface ExampleFunctionParams {
-    param1?: string;
-    param2?: string;
-    param3?: string;
+  param1?: string;
+  param2?: string;
+  param3?: string;
 }
 ```
 
@@ -30,14 +33,14 @@ All parameters are optional. This is just an example structure.
 
 ```typescript
 interface ExampleFunctionResponse {
-    receivedParams: ExampleFunctionParams;
-    responsePayload: {
-        field1: string;
-        field2: string;
-        field3: string;
-    };
-    timestamp: string;
-    processed: boolean;
+  receivedParams: ExampleFunctionParams;
+  responsePayload: {
+    field1: string;
+    field2: string;
+    field3: string;
+  };
+  timestamp: string;
+  processed: boolean;
 }
 ```
 
@@ -51,9 +54,9 @@ import { command } from '@final-commerce/command-frame';
 
 ```typescript
 const result = await command.exampleFunction({
-    param1: 'value1',
-    param2: 'value2',
-    param3: 'value3'
+  param1: 'value1',
+  param2: 'value2',
+  param3: 'value3',
 });
 
 console.log(result.responsePayload);
@@ -68,4 +71,3 @@ console.log(result.responsePayload);
   2. Implement action in `action.ts`
   3. Export from `index.ts`
   4. Create documentation in `README.md`
-
