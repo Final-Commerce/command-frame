@@ -647,7 +647,6 @@ export type {
   SetScheduledForResponse,
 } from './actions/set-scheduled-for/types';
 export type { SetTaxOverride, SetTaxOverrideParams, SetTaxOverrideResponse } from './actions/set-tax-override/types';
-export { SET_TAX_OVERRIDE_NOTE_MAX } from './actions/set-tax-override/types';
 export type { SetOrderStatus, SetOrderStatusParams, SetOrderStatusResponse } from './actions/set-order-status/types';
 export type { GetOrderStatuses, GetOrderStatusesResponse } from './actions/get-order-statuses/types';
 export type {
@@ -1160,6 +1159,7 @@ export type {
   ProductFeeRemovedPayload,
   ProductNoteAddedPayload,
   ProductNoteRemovedPayload,
+  CartTaxOverrideChangedPayload,
   CartCreatedEvent,
   CartCustomerAssignedEvent,
   ProductAddedEvent,
@@ -1174,6 +1174,7 @@ export type {
   ProductFeeRemovedEvent,
   ProductNoteAddedEvent,
   ProductNoteRemovedEvent,
+  CartTaxOverrideChangedEvent,
   CartEventType,
   CartEventPayload,
 } from './pubsub/topics/cart/types';

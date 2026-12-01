@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { renderClient as command } from '@final-commerce/command-frame';
+import { renderClient as command, TAX_OVERRIDE_NOTE_MAX } from '@final-commerce/command-frame';
 import { CommandSection } from '../CommandSection';
 import { JsonViewer } from '../JsonViewer';
 import './Sections.css';
@@ -402,7 +402,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
               value={taxNote}
               onChange={(e) => setTaxNote(e.target.value)}
               placeholder="Status card"
-              maxLength={500}
+              maxLength={TAX_OVERRIDE_NOTE_MAX}
             />
           </div>
         </div>

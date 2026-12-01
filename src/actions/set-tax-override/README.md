@@ -16,12 +16,12 @@ The line keeps its catalogue product, variant and tax group — it is never swap
 
 ### One line or the whole sale
 
-| Call                                               | Result                                                                                                                                                                                                          |
-| :------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{ internalId, taxOff: true }`                     | That line (with its modifiers, fees and components) is untaxed.                                                                                                                                                 |
-| `{ taxOff: true }`                                 | Whole sale: every product, booking, custom sale, cart fee and the shipping are untaxed, and **lines added afterwards come in untaxed**. Each line also carries its own `taxOverride`; the cart carries one too. |
-| `{ taxOff: false }`                                | Clears every override in the sale.                                                                                                                                                                              |
-| `{ internalId, taxOff: false }` in whole-sale mode | That line is taxed again and the sale leaves whole-sale mode; the other lines stay untaxed.                                                                                                                     |
+| Call                                               | Result                                                                                                                                                                                                                                                            |
+| :------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ internalId, taxOff: true }`                     | That line (with its modifiers, fees and components) is untaxed.                                                                                                                                                                                                   |
+| `{ taxOff: true }`                                 | Whole sale: every product, booking, custom sale, cart fee and the shipping are untaxed, and **lines added afterwards come in untaxed**. Each line also carries its own `taxOverride` (a line already untaxed keeps its earlier record); the cart carries one too. |
+| `{ taxOff: false }`                                | Clears every override in the sale.                                                                                                                                                                                                                                |
+| `{ internalId, taxOff: false }` in whole-sale mode | **Refused.** Turn the whole sale back on first (`{ taxOff: false }`), then turn tax off on the lines that should stay untaxed. Taxing one line alone would silently tax the cart fees, the shipping and later lines again.                                        |
 
 ### Tax-inclusive prices
 
@@ -39,7 +39,7 @@ With tax-inclusive prices the **price paid does not change** — the shop absorb
 | `taxOverride` | `CFTaxOverride \| null` | The record now on the line or the sale, or `null` when tax is back on. |
 | `timestamp`   | `string`                | ISO date string of when the action occurred.                           |
 
-`CFTaxOverride`: `{ type: 'not_charged' | 'exempt' | 'zero_rated', source: 'staff' | 'rule' | 'customer', userId?: string | null, at: string, stationId?: string | null, note?: string }`. This command always writes `not_charged` / `staff`; the other values are reserved for later triggers (tax rules, exempt customers), which report differently on a GST/HST return.
+`CFTaxOverride`: `{ treatment: 'not_charged' | 'exempt' | 'zero_rated', source: 'staff' | 'rule' | 'customer', userId: string, at: string, stationId?: string | null, note?: string }`. `treatment` is the tax treatment of the untaxed sale (not "type", which already means a product's tax class). This command always writes `not_charged` / `staff`, with the signed-in user; the other values are reserved for later triggers (tax rules, exempt customers), which tax returns tell apart.
 
 ## Reading it back
 
@@ -73,11 +73,13 @@ Throws when:
 
 - **The order already has a payment on it** — the same refusal every value-changing cart command gives (`setTaxOverride: this order already has a payment on it, so its items, amounts and customer can no longer be changed. …`). Check `itemsLocked` from `getCurrentCart` to disable the control up front. After payment, tax can only change through a recorded refund.
 - `taxOff` is not a boolean.
-- `internalId` matches no line in the cart.
-- `note` is longer than 500 characters.
+- `taxOff` is `true` and no one is signed in on the till: the record always names who turned tax off. Turning tax back on needs no user.
+- `internalId` matches no line in the cart, or is passed but empty (`null`, `undefined`, `''`) — omit the key for the whole sale.
+- `{ internalId, taxOff: false }` while tax is off for the whole sale: turn the whole sale back on first.
+- Turning tax off with a `note` that is not text, or longer than 500 characters (`TAX_OVERRIDE_NOTE_MAX`). The note is ignored when turning tax on.
 
 ## Notes
 
 - **No permission or reason is required** in this version: anyone on the till can use it, and the record says who did.
 - **Offline:** works offline like every other cart change; the record syncs with the order.
-- **Demo mock:** records the override where the host does (lines and cart) but, like every mock, computes no tax.
+- **Demo mock:** records the override where the host does (lines and cart, and in whole-sale mode on lines added afterwards) but, like every mock, computes no tax.

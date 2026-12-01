@@ -1,12 +1,10 @@
 import type { CFTaxOverride } from '../../CommonTypes';
 
-/** Longest note accepted (common's `TAX_OVERRIDE_NOTE_MAX`). */
-export const SET_TAX_OVERRIDE_NOTE_MAX = 500;
-
 export interface SetTaxOverrideParams {
   /**
    * The cart line to change: a product's or a booking's `internalId`, or a custom sale's `id` (as
-   * `getCurrentCart` returns them). Omit to change the whole sale.
+   * `getCurrentCart` returns them). Omit the key to change the whole sale; a key that is present but
+   * empty is refused.
    */
   internalId?: string;
   /**
@@ -16,8 +14,8 @@ export interface SetTaxOverrideParams {
    * - Whole sale off: every line, booking, custom sale, cart fee and the shipping are untaxed, and lines
    *   added afterwards come in untaxed too.
    * - Whole sale on: clears every override in the sale.
-   * - One line on while the whole sale is off: that line is taxed again and the sale leaves whole-sale
-   *   mode; the other lines stay untaxed.
+   * - One line on while the whole sale is off: refused — turn the whole sale back on first, then turn
+   *   tax off on the lines that should stay untaxed.
    *
    * With tax-inclusive prices the price paid does not change (the shop absorbs the tax); with
    * tax-exclusive prices the total drops by the tax.
