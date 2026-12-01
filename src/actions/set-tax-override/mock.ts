@@ -68,14 +68,24 @@ export const mockSetTaxOverride: SetTaxOverride = async (
       }
     : null;
 
+  if ('internalId' in params && (typeof params.internalId !== 'string' || !params.internalId)) {
+    throw new Error("setTaxOverride: internalId must be a cart line's id; omit the key to change the whole sale");
+  }
   const internalId = params.internalId ?? null;
+  if (internalId !== null && !params.taxOff && MOCK_CART.taxOverride) {
+    throw new Error(
+      'setTaxOverride: tax is off for the whole sale. Turn the whole sale back on first (omit internalId), ' +
+        'then turn tax off on the lines that should stay untaxed.',
+    );
+  }
   const lines = cartLines();
 
   if (internalId === null) {
     if (record) MOCK_CART.taxOverride = record;
     else delete MOCK_CART.taxOverride;
     for (const { line } of lines) {
-      if (record) line.taxOverride = { ...record };
+      // A line already untaxed keeps its own record (who, when, note); turning the sale on clears them all.
+      if (record) line.taxOverride ??= { ...record };
       else delete line.taxOverride;
     }
   } else {
@@ -86,13 +96,8 @@ export const mockSetTaxOverride: SetTaxOverride = async (
           `or a custom sale's id, as getCurrentCart returns them; omit internalId for the whole sale.`,
       );
     }
-    if (record) {
-      target.line.taxOverride = record;
-    } else {
-      delete target.line.taxOverride;
-      // A line taxed again means the sale is no longer untaxed as a whole.
-      delete MOCK_CART.taxOverride;
-    }
+    if (record) target.line.taxOverride = record;
+    else delete target.line.taxOverride;
   }
 
   mockPublishEvent('cart', 'tax-override-changed', {
