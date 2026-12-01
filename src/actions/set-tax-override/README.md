@@ -39,7 +39,7 @@ With tax-inclusive prices the **price paid does not change** — the shop absorb
 | `taxOverride` | `CFTaxOverride \| null` | The record now on the line or the sale, or `null` when tax is back on. |
 | `timestamp`   | `string`                | ISO date string of when the action occurred.                           |
 
-`CFTaxOverride`: `{ type: 'not_charged' | 'exempt' | 'zero_rated', source: 'staff' | 'rule' | 'customer', userId?: string | null, at: string, stationId?: string | null, note?: string }`. This command always writes `not_charged` / `staff`; the other values are reserved for later triggers (tax rules, exempt customers), which report differently on a GST/HST return.
+`CFTaxOverride`: `{ treatment: 'not_charged' | 'exempt' | 'zero_rated', source: 'staff' | 'rule' | 'customer', userId: string, at: string, stationId?: string | null, note?: string }`. `treatment` is the tax treatment of the untaxed sale (not "type", which already means a product's tax class). This command always writes `not_charged` / `staff`, with the signed-in user; the other values are reserved for later triggers (tax rules, exempt customers), which tax returns tell apart.
 
 ## Reading it back
 
@@ -73,6 +73,7 @@ Throws when:
 
 - **The order already has a payment on it** — the same refusal every value-changing cart command gives (`setTaxOverride: this order already has a payment on it, so its items, amounts and customer can no longer be changed. …`). Check `itemsLocked` from `getCurrentCart` to disable the control up front. After payment, tax can only change through a recorded refund.
 - `taxOff` is not a boolean.
+- `taxOff` is `true` and no one is signed in on the till: the record always names who turned tax off. Turning tax back on needs no user.
 - `internalId` matches no line in the cart.
 - `note` is longer than 500 characters.
 

@@ -430,7 +430,7 @@ Sets `order.scheduledFor` — when the customer wants the order, an ISO 8601 dat
 
 ### [setTaxOverride](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-tax-override/README.md)
 
-Turns all tax off — or back on — for one cart line (`internalId`) or the whole sale, before payment. Recorded as `taxOverride` `{ type: 'not_charged', source: 'staff', userId, at, stationId, note? }` on each untaxed line (products, bookings, custom sales) and on the cart/order in whole-sale mode, where lines added later come in untaxed too. The line keeps its product and tax group; tax-inclusive prices stay the same. Refused once the order has a payment on it (`itemsLocked`). Publishes cart `tax-override-changed`.
+Turns all tax off — or back on — for one cart line (`internalId`) or the whole sale, before payment. Recorded as `taxOverride` `{ treatment: 'not_charged', source: 'staff', userId, at, stationId, note? }` on each untaxed line (products, bookings, custom sales) and on the cart/order in whole-sale mode, where lines added later come in untaxed too. The line keeps its product and tax group; tax-inclusive prices stay the same. Refused once the order has a payment on it (`itemsLocked`), and when turning tax off with no one signed in. Publishes cart `tax-override-changed`.
 
 ### [setOrderStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-order-status/README.md)
 
