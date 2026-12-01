@@ -48,7 +48,7 @@ describe('setTaxOverride mock', () => {
 
     expect(response).toMatchObject({ success: true, internalId: 'line-cut', taxOff: true });
     expect(response.taxOverride).toMatchObject({
-      type: 'not_charged',
+      treatment: 'not_charged',
       source: 'staff',
       userId: MOCK_USER.id,
       stationId: MOCK_STATION._id,
@@ -56,7 +56,7 @@ describe('setTaxOverride mock', () => {
     });
 
     const { cart } = await mockGetCurrentCart();
-    expect(cart.products[0].taxOverride?.type).toBe('not_charged');
+    expect(cart.products[0].taxOverride?.treatment).toBe('not_charged');
     expect(cart.products[1].taxOverride).toBeUndefined();
     expect(cart.taxOverride).toBeUndefined();
   });
@@ -83,8 +83,8 @@ describe('setTaxOverride mock', () => {
     const off = await mockSetTaxOverride({ taxOff: true });
 
     expect(off.internalId).toBeNull();
-    expect(MOCK_CART.taxOverride?.type).toBe('not_charged');
-    expect(lines().every((line) => line.taxOverride?.type === 'not_charged')).toBe(true);
+    expect(MOCK_CART.taxOverride?.treatment).toBe('not_charged');
+    expect(lines().every((line) => line.taxOverride?.treatment === 'not_charged')).toBe(true);
 
     await mockSetTaxOverride({ taxOff: false });
 
@@ -98,7 +98,7 @@ describe('setTaxOverride mock', () => {
 
     expect(MOCK_CART.taxOverride).toBeUndefined();
     expect(MOCK_CART.products[1].taxOverride).toBeUndefined();
-    expect(MOCK_CART.products[0].taxOverride?.type).toBe('not_charged');
+    expect(MOCK_CART.products[0].taxOverride?.treatment).toBe('not_charged');
   });
 
   it('drops a blank note and refuses one over 500 characters', async () => {

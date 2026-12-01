@@ -29,12 +29,18 @@ export const mockSetTaxOverride: SetTaxOverride = async (
     throw new Error(`setTaxOverride: note is longer than ${SET_TAX_OVERRIDE_NOTE_MAX} characters`);
   }
 
+  if (params.taxOff && !MOCK_USER?.id) {
+    throw new Error(
+      'setTaxOverride: no one is signed in on this till, so there is no one to record as turning tax off',
+    );
+  }
+
   const timestamp = new Date().toISOString();
   const record: CFTaxOverride | null = params.taxOff
     ? {
-        type: 'not_charged',
+        treatment: 'not_charged',
         source: 'staff',
-        userId: MOCK_USER?.id ?? null,
+        userId: MOCK_USER.id,
         at: timestamp,
         stationId: MOCK_STATION?._id ?? null,
         ...(note ? { note } : {}),
