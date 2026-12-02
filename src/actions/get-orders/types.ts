@@ -13,6 +13,11 @@ export interface GetOrdersParams {
   /** Only orders placed at this outlet (`posData.outlet`). Without it, orders from every outlet in the company are returned. */
   outletId?: string;
   /**
+   * Where the order came from (`order.source`): 'in-store' (a till), 'online-store' (the online shop),
+   * 'woo-commerce' or 'public-api' (imported). Exact match; a list matches any of them.
+   */
+  source?: string | string[];
+  /**
    * Only orders this user is assigned to now (a current `assignedUser` entry), e.g. a driver's deliveries.
    * `null`: only orders nobody is assigned to now (e.g. deliveries awaiting a driver).
    */
