@@ -130,6 +130,7 @@ The library provides a `command` namespace object containing all available comma
 #### Time Clock
 
 - **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - Read-only: the active employee's current time-clock state (out, clocked in, or on break). No clock-in/out commands exist.
+- **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
 
 #### Active outlet, station, and session
 
@@ -578,6 +579,10 @@ Checks whether the ACTIVE user's role grants a permission (canonical keys such a
 ### [getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)
 
 Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling. No clock-in/out commands exist in this library.
+
+### [getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)
+
+Read-only query of the shifts that clocked in between two of the shop's local days (`from` / `to`, `YYYY-MM-DD`, inclusive), filterable by `employeeIds`, `roleIds` (the employee's current role) and `outletId`. Completed shifts only unless `status: 'all'`. Each row carries `workedMs` (clock-out − clock-in − breaks); the response names the `timeZone` and exact range searched. Reads the station's local copy, so it works offline.
 
 ### [switchUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/switch-user/README.md)
 
