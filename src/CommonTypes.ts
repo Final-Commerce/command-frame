@@ -83,12 +83,16 @@ import type {
   CartLineComponent,
   OrderLineItemComponent,
 } from '@final-commerce/common/pos-types';
+import type { TaxOverride } from '@final-commerce/common';
 
 // Enums — re-exported from common (single source). CurrencyCode keeps its name;
 // CFProductType/CFUserTypes alias common's ProductType/UserTypes. Note: common's
 // UserTypes uses `COMPANY_OWNER` where command-frame's enum previously had `OWNER`
 // (same value `'owner'`).
 export { CurrencyCode, ProductType as CFProductType, UserTypes as CFUserTypes } from '@final-commerce/common';
+
+// Longest `setTaxOverride` note accepted — common's limit, which the host and the order schema enforce.
+export { TAX_OVERRIDE_NOTE_MAX } from '@final-commerce/common';
 
 // ---------------------------------------------------------------------------
 // Domain types — all aliases of @final-commerce/common/pos-types.
@@ -195,6 +199,11 @@ export type CFActiveOrder = ActiveOrder;
 export type CFActiveCustomSales = ActiveCustomSales;
 export type CFNonRevenueItem = NonRevenueItem;
 export type CFActiveCart = ActiveCart;
+/**
+ * Tax turned off at the till (FT-315): on a cart line / order line / booking / custom sale it means that
+ * line is untaxed; on the cart or the order it means the whole sale is. Set and cleared with `setTaxOverride`.
+ */
+export type CFTaxOverride = TaxOverride;
 export type CFCartAddress = CartAddress;
 export type CFCartShipping = CartShipping;
 export type CFActivePark = ActivePark;
