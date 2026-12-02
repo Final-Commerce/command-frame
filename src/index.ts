@@ -188,6 +188,7 @@ import { getTaxTables } from './actions/get-tax-tables/action';
 import { getBranding } from './actions/get-branding/action';
 // Time Clock Actions
 import { getTimeClockStatus } from './actions/get-time-clock-status/action';
+import { getTimeClockEntries } from './actions/get-time-clock-entries/action';
 
 // Export actions as command object
 export const command = {
@@ -372,6 +373,7 @@ export const command = {
   getBranding,
   // Time Clock Actions
   getTimeClockStatus,
+  getTimeClockEntries,
   // State Machine Queries
   canTransition,
   getAvailableTransitions,
@@ -854,6 +856,13 @@ export type {
   GetTimeClockStatusResponse,
   TimeClockEntry,
 } from './actions/get-time-clock-status/types';
+export type {
+  GetTimeClockEntries,
+  GetTimeClockEntriesParams,
+  GetTimeClockEntriesResponse,
+  TimeClockShift,
+  TimeClockShiftStatus,
+} from './actions/get-time-clock-entries/types';
 export type {
   ShowConfirmation,
   ShowConfirmationParams,
