@@ -1,18 +1,40 @@
-import type { CFOrderAssignedUser } from '../../CommonTypes';
+import type { CFOrderAssignedUser, CFOrderAssignmentCreditKind } from '../../CommonTypes';
 
 export interface AssignOrderUserParams {
   /** Order to assign. Omit to target the live cart's order — it must already exist (parked, paid or transitioned). */
   orderId?: string;
   /**
-   * User to assign (e.g. the driver), or null to unassign. Assigning replaces the current
-   * assignee with the same `label`; the replaced one stays in the order's record, ended.
+   * User to assign (e.g. the driver), or null to unassign everyone (see `label`). By default
+   * assigning replaces the current assignee with the same `label`; the replaced one stays in
+   * the order's record, ended. With `unassign: true`, ends this user's assignment instead.
    */
   userId: string | null;
   /**
-   * Why the user is assigned, free text — e.g. 'delivery'. Omit for an unlabeled assignment.
-   * When unassigning, ends only this label's assignee; omit it to end every current assignment.
+   * Why the user is assigned — the status key when the flow defines statuses (e.g.
+   * 'out-for-delivery'), else free text such as 'delivery'. Omit for an unlabeled assignment.
+   * When unassigning, ends only this label's assignees; omit it to end every current
+   * assignment (of `userId`, with `unassign: true`).
    */
   label?: string | null;
+  /**
+   * 'replace' (default): the user takes over the label from whoever has it. 'add': the user
+   * joins the people already at the label — several servers on one table — up to 10; an
+   * eleventh is refused.
+   */
+  mode?: 'replace' | 'add';
+  /** With a `userId`: end that user's current assignment (at `label`, or everywhere) and leave the others. */
+  unassign?: boolean;
+  /**
+   * What the assignment earns while current: 'sales' (a share of the order's sales in staff
+   * reports) and/or 'tips' (a share of every tip on the order, stored on each payment as
+   * `tip.shares`). Shares are split evenly between the current assignees holding that kind.
+   * Pass null or [] for an assignment that earns nothing (a kitchen queue). Omit it to use the
+   * label's status setting (`credit` on the flow's order status; none if the status has none
+   * or the label is not a status), or the sale and the tip when the flow defines no statuses.
+   * Re-assigning the current holder with a different `credit` changes theirs in place;
+   * omitting it keeps theirs.
+   */
+  credit?: CFOrderAssignmentCreditKind[] | null;
 }
 
 export interface AssignOrderUserResponse {

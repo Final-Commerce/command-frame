@@ -490,11 +490,12 @@ A payment transaction recorded on an order.
 
 Tip details within a payment transaction.
 
-| Field        | Type     | Required | Description          |
-| ------------ | -------- | -------- | -------------------- |
-| `amount`     | `number` | Yes      | Tip amount           |
-| `tipTo`      | `string` | Yes      | Recipient of the tip |
-| `percentage` | `number` | Yes      | Tip percentage       |
+| Field        | Type                        | Required | Description                                                                                                                                                                        |
+| ------------ | --------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amount`     | `number`                    | Yes      | Tip amount                                                                                                                                                                         |
+| `tipTo`      | `string`                    | Yes      | Who took the tip (the signed-in user, unless the caller named someone)                                                                                                             |
+| `percentage` | `number`                    | Yes      | Tip percentage                                                                                                                                                                     |
+| `shares`     | `CFOrderTipShare[] \| null` | No       | Who earns the tip, when the order has tip-credited assignees (`assignOrderUser`'s `credit`): `{ userId, amount }` per person, adding up to `amount`. Absent: `tipTo` earns it all. |
 
 ### CFPaymentTip
 
@@ -843,12 +844,13 @@ A refund record attached to an order.
 
 A tip that was refunded.
 
-| Field           | Type     | Required | Description                     |
-| --------------- | -------- | -------- | ------------------------------- |
-| `amount`        | `number` | Yes      | Refunded tip amount             |
-| `percentage`    | `number` | Yes      | Original tip percentage         |
-| `transactionId` | `string` | Yes      | Original transaction identifier |
-| `tipTo`         | `string` | Yes      | Original tip recipient          |
+| Field           | Type                        | Required | Description                                                                        |
+| --------------- | --------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `amount`        | `number`                    | Yes      | Refunded tip amount                                                                |
+| `percentage`    | `number`                    | Yes      | Original tip percentage                                                            |
+| `transactionId` | `string`                    | Yes      | Original transaction identifier                                                    |
+| `tipTo`         | `string`                    | Yes      | Original tip recipient                                                             |
+| `shares`        | `CFOrderTipShare[] \| null` | No       | Whose tip is refunded, when the original tip was shared. Absent: all from `tipTo`. |
 
 ---
 
