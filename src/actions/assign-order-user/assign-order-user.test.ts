@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { assignOrderUser } from './action';
 import { mockAssignOrderUser } from './mock';
 import { mockGetOrders } from '../get-orders/mock';
-import { MOCK_USERS } from '../../demo/database';
+import { MOCK_ORDERS, MOCK_ORDER_STATUSES, MOCK_USERS } from '../../demo/database';
 
 vi.mock('../../client', () => ({
   commandFrameClient: {
@@ -65,6 +65,116 @@ describe('assignOrderUser mock', () => {
     await mockAssignOrderUser({ orderId: 'order_1003', userId: null, label: 'delivery' });
     expect(await ids({ assignedUserId: null, assignedUserLabel: 'delivery' })).toEqual(['order_1003']);
     expect(await ids({ assignedUserId: null })).toEqual([]);
+  });
+
+  it('stores credit and splits the order’s tips between the tip-credited assignees', async () => {
+    const order = MOCK_ORDERS.find((o) => o._id === 'order_1002')!;
+    const saved = { paymentMethods: order.paymentMethods, assignedUser: order.assignedUser };
+    const [mario, luigi] = MOCK_USERS.map((u) => u.id);
+    order.paymentMethods = [
+      { ...order.paymentMethods[0], tip: { amount: 661, percentage: 0.15, tipTo: 'cashier' } },
+    ] as typeof order.paymentMethods;
+    order.assignedUser = undefined;
+    try {
+      await mockAssignOrderUser({ orderId: 'order_1002', userId: mario, label: 'barber-1', credit: ['sales', 'tips'] });
+      const both = await mockAssignOrderUser({
+        orderId: 'order_1002',
+        userId: luigi,
+        label: 'barber-2',
+        credit: ['tips'],
+      });
+
+      expect(both.assignedUser.map((a) => a.credit)).toEqual([['sales', 'tips'], ['tips']]);
+      expect(order.paymentMethods[0].tip).toEqual({
+        amount: 661,
+        percentage: 0.15,
+        tipTo: 'cashier',
+        shares: [
+          { userId: mario, amount: 331 },
+          { userId: luigi, amount: 330 },
+        ],
+      });
+
+      await mockAssignOrderUser({ orderId: 'order_1002', userId: null, label: 'barber-2' });
+      expect(order.paymentMethods[0].tip?.shares).toEqual([{ userId: mario, amount: 661 }]);
+
+      await mockAssignOrderUser({ orderId: 'order_1002', userId: null });
+      expect(order.paymentMethods[0].tip?.shares).toBeNull();
+    } finally {
+      order.paymentMethods = saved.paymentMethods;
+      order.assignedUser = saved.assignedUser;
+    }
+  });
+
+  it('passes credit through to the host', async () => {
+    mockCall.mockResolvedValue({ success: true });
+    await assignOrderUser({ orderId: 'o1', userId: 'u1', label: 'delivery', credit: ['tips'] });
+    expect(mockCall).toHaveBeenCalledWith('assignOrderUser', {
+      orderId: 'o1',
+      userId: 'u1',
+      label: 'delivery',
+      credit: ['tips'],
+    });
+  });
+
+  it('adds several people to one label with mode add, and unassigns one of them', async () => {
+    const [mario, luigi] = MOCK_USERS.map((u) => u.id);
+    await mockAssignOrderUser({
+      orderId: 'order_1004',
+      userId: mario,
+      label: 'serving',
+      mode: 'add',
+      credit: ['tips'],
+    });
+    const both = await mockAssignOrderUser({
+      orderId: 'order_1004',
+      userId: luigi,
+      label: 'serving',
+      mode: 'add',
+      credit: ['tips'],
+    });
+    const current = (r: typeof both) =>
+      r.assignedUser.filter((a) => !a.unassignedAt && a.label === 'serving').map((a) => a.userId);
+    expect(current(both)).toEqual([mario, luigi]);
+
+    const one = await mockAssignOrderUser({ orderId: 'order_1004', userId: mario, label: 'serving', unassign: true });
+    expect(current(one)).toEqual([luigi]);
+    await mockAssignOrderUser({ orderId: 'order_1004', userId: null, label: 'serving' });
+  });
+
+  it("gives a new assignment the label's status credit when the call names none", async () => {
+    const [mario] = MOCK_USERS.map((u) => u.id);
+    const saved = [...MOCK_ORDER_STATUSES];
+    try {
+      MOCK_ORDER_STATUSES.push({ id: 'status_x', key: 'serving', label: 'Serving', credit: 'sales_and_tips' });
+      const r = await mockAssignOrderUser({ orderId: 'order_1004', userId: mario, label: 'serving' });
+      expect(r.assignedUser.at(-1)).toMatchObject({ userId: mario, label: 'serving', credit: ['sales', 'tips'] });
+
+      const kitchen = await mockAssignOrderUser({ orderId: 'order_1004', userId: mario, label: 'in-kitchen' });
+      expect(kitchen.assignedUser.at(-1)?.credit).toBeUndefined();
+
+      MOCK_ORDER_STATUSES.splice(0, MOCK_ORDER_STATUSES.length);
+      const noStatuses = await mockAssignOrderUser({ orderId: 'order_1004', userId: mario, label: 'barber-1' });
+      expect(noStatuses.assignedUser.at(-1)?.credit).toEqual(['sales', 'tips']);
+    } finally {
+      MOCK_ORDER_STATUSES.splice(0, MOCK_ORDER_STATUSES.length, ...saved);
+      await mockAssignOrderUser({ orderId: 'order_1004', userId: null });
+    }
+  });
+
+  it('rejects a bad mode and an unassign without a user', async () => {
+    await expect(
+      mockAssignOrderUser({ orderId: 'order_1004', userId: 'user_mario', mode: 'stack' as never }),
+    ).rejects.toThrow("mode must be 'replace' or 'add'");
+    await expect(mockAssignOrderUser({ orderId: 'order_1004', userId: null, unassign: true })).rejects.toThrow(
+      'unassign needs the userId',
+    );
+  });
+
+  it('rejects a credit that is not a list of sales / tips', async () => {
+    await expect(
+      mockAssignOrderUser({ orderId: 'order_1004', userId: 'user_mario', credit: ['commission'] as never }),
+    ).rejects.toThrow('credit must be null or a list');
   });
 
   it('rejects an unknown user and an unknown order', async () => {

@@ -445,7 +445,7 @@ Returns the running flow's status definitions `{ id, key, label, color?, icon?, 
 
 ### [assignOrderUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/assign-order-user/README.md)
 
-Sets `order.assignedUser` to `{ userId, assignedAt }` (or `null` to unassign) on an order by id or the live cart's existing order. Separate from `posData.employee`. Filter with `getOrders({ assignedUserId })`.
+Assigns (or unassigns, with `userId: null`) a user to an order by id or the live cart's existing order, under an optional `label`. `order.assignedUser` keeps everyone who had the order; entries without `unassignedAt` are current — one per label, or up to 10 with `mode: 'add'`; `unassign: true` takes one named user off. Separate from `posData.employee`. `credit: ['sales', 'tips']` makes the assignee earn a share of the order's sales and/or tips (tips are stored on each payment as `tip.shares`); omitted, a new assignment gets its label's status `credit` setting (the sale and the tip when the flow has no statuses). Filter with `getOrders({ assignedUserId, assignedUserLabel })`.
 
 ### [releaseFromCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/release-from-cart/README.md)
 
