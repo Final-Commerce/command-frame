@@ -15,6 +15,8 @@ export type SectionId =
   | 'outlet'
   | 'station'
   | 'session'
+  | 'cash-drawer'
+  | 'time-clock'
   | 'refunds'
   | 'payments'
   | 'split-payments'
@@ -61,6 +63,8 @@ const sections: Section[] = [
   { id: 'outlet', label: 'Outlet' },
   { id: 'station', label: 'Station' },
   { id: 'session', label: 'Session' },
+  { id: 'cash-drawer', label: 'Cash Drawer' },
+  { id: 'time-clock', label: 'Time Clock' },
   { id: 'refunds', label: 'Refunds' },
   { id: 'payments', label: 'Payments' },
   { id: 'split-payments', label: 'Split Payments' },

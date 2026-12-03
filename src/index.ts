@@ -64,6 +64,7 @@ import { getCashChange } from './actions/get-cash-change/action';
 import { getOrdersSummary } from './actions/get-orders-summary/action';
 import { tapToPayPayment } from './actions/tap-to-pay-payment/action';
 import { terminalPayment } from './actions/terminal-payment/action';
+import { cardPayment } from './actions/card-payment/action';
 import { extensionPayment } from './actions/extension-payment/action';
 import { redeemPayment } from './actions/redeem-payment/action';
 import { integrationPayment } from './actions/integration-payment/action';
@@ -104,6 +105,10 @@ import { removeCartDiscount } from './actions/remove-cart-discount/action';
 // System Actions
 import { goToStationHome } from './actions/go-to-station-home/action';
 import { openCashDrawer } from './actions/open-cash-drawer/action';
+import { addCash } from './actions/add-cash/action';
+import { removeCash } from './actions/remove-cash/action';
+import { getCashTransactions } from './actions/get-cash-transactions/action';
+import { getCashDrawerBalance } from './actions/get-cash-drawer-balance/action';
 import { openBarcodeScanner } from './actions/open-barcode-scanner/action';
 import { showNotification } from './actions/show-notification/action';
 import { showConfirmation } from './actions/show-confirmation/action';
@@ -203,6 +208,11 @@ import { getTaxTables } from './actions/get-tax-tables/action';
 import { getBranding } from './actions/get-branding/action';
 // Time Clock Actions
 import { getTimeClockStatus } from './actions/get-time-clock-status/action';
+import { clockIn } from './actions/clock-in/action';
+import { clockOut } from './actions/clock-out/action';
+import { startBreak } from './actions/start-break/action';
+import { endBreak } from './actions/end-break/action';
+import { getClockedInEmployees } from './actions/get-clocked-in-employees/action';
 
 // Export actions as command object
 export const command = {
@@ -273,6 +283,7 @@ export const command = {
   getOrdersSummary,
   tapToPayPayment,
   terminalPayment,
+  cardPayment,
   extensionPayment,
   redeemPayment,
   integrationPayment,
@@ -312,6 +323,10 @@ export const command = {
   // System Actions
   goToStationHome,
   openCashDrawer,
+  addCash,
+  removeCash,
+  getCashTransactions,
+  getCashDrawerBalance,
   openBarcodeScanner,
   showNotification,
   showConfirmation,
@@ -402,6 +417,11 @@ export const command = {
   getBranding,
   // Time Clock Actions
   getTimeClockStatus,
+  clockIn,
+  clockOut,
+  startBreak,
+  endBreak,
+  getClockedInEmployees,
   // State Machine Queries
   canTransition,
   getAvailableTransitions,
@@ -768,6 +788,7 @@ export type {
   TapToPayPaymentResponse,
 } from './actions/tap-to-pay-payment/types';
 export type { TerminalPayment, TerminalPaymentParams, TerminalPaymentResponse } from './actions/terminal-payment/types';
+export type { CardPayment, CardPaymentParams, CardPaymentResponse, CardReaderType } from './actions/card-payment/types';
 export type {
   ExtensionPayment,
   ExtensionPaymentParams,
@@ -924,7 +945,17 @@ export type { RemoveCustomerFromCart, RemoveCustomerFromCartResponse } from './a
 export type { RemoveCartDiscount, RemoveCartDiscountResponse } from './actions/remove-cart-discount/types';
 // System Actions
 export type { GoToStationHome, GoToStationHomeResponse } from './actions/go-to-station-home/types';
-export type { OpenCashDrawer, OpenCashDrawerResponse } from './actions/open-cash-drawer/types';
+export type { OpenCashDrawer, OpenCashDrawerParams, OpenCashDrawerResponse } from './actions/open-cash-drawer/types';
+export type { AddCash, AddCashParams, AddCashResponse } from './actions/add-cash/types';
+export type { RemoveCash, RemoveCashParams, RemoveCashResponse } from './actions/remove-cash/types';
+export type {
+  CashEntry,
+  CashEntryType,
+  GetCashTransactions,
+  GetCashTransactionsParams,
+  GetCashTransactionsResponse,
+} from './actions/get-cash-transactions/types';
+export type { GetCashDrawerBalance, GetCashDrawerBalanceResponse } from './actions/get-cash-drawer-balance/types';
 export type { OpenBarcodeScanner, OpenBarcodeScannerResponse } from './actions/open-barcode-scanner/types';
 export type {
   ShowNotification,
@@ -1412,3 +1443,13 @@ export type { ApplyTransition, ApplyTransitionParams, ApplyTransitionResponse } 
 
 // State Machine Fragments
 export { preorderNoDepositFragment } from './fragments';
+export type { ClockIn, ClockInResponse } from './actions/clock-in/types';
+export type { ClockOut, ClockOutResponse } from './actions/clock-out/types';
+export type { StartBreak, StartBreakResponse } from './actions/start-break/types';
+export type { EndBreak, EndBreakResponse } from './actions/end-break/types';
+export type {
+  ClockedInEmployee,
+  GetClockedInEmployees,
+  GetClockedInEmployeesParams,
+  GetClockedInEmployeesResponse,
+} from './actions/get-clocked-in-employees/types';

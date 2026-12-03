@@ -4,6 +4,7 @@
  */
 
 import type { CFOrderStatusDefinition } from '../common-types/order-state';
+import type { CashEntry } from '../actions/get-cash-transactions/types';
 import {
   CFActiveCompany,
   CFActiveUser,
@@ -160,6 +161,38 @@ export const MOCK_SESSION: CFSession = {
   openedBy: 'user_mario',
   currency: CurrencyCode.USD,
   minorUnits: 2,
+};
+
+// --- CASH LEDGER (cash entries of the mock session) ---
+export const MOCK_CASH_ENTRIES: CashEntry[] = [];
+
+/** Expected cash in the mock drawer: the opening amount plus and minus every entry. */
+export const mockCashBalance = (): number =>
+  MOCK_CASH_ENTRIES.length > 0 ? MOCK_CASH_ENTRIES[0].balance : Number(MOCK_SESSION.openingAmount) || 0;
+
+/** Records a mock ledger entry, newest first, with its running balance. */
+export const mockRecordCashEntry = (
+  type: 'add' | 'withdrawal' | 'cash-drawer-opened',
+  amount: number,
+  note?: string,
+): CashEntry => {
+  const previous = mockCashBalance();
+  const balance = type === 'add' ? previous + amount : type === 'withdrawal' ? previous - amount : previous;
+  const entry: CashEntry = {
+    id: `mock_cash_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    type,
+    amount,
+    balance,
+    currency: MOCK_SESSION.currency ?? CurrencyCode.USD,
+    note: note?.trim() || null,
+    employeeId: MOCK_SESSION.openedBy ?? null,
+    orderId: null,
+    refundId: null,
+    sessionId: MOCK_SESSION.id,
+    createdAt: new Date().toISOString(),
+  };
+  MOCK_CASH_ENTRIES.unshift(entry);
+  return entry;
 };
 
 // --- ACTIVE REFUND DETAILS (refund UI state) ---

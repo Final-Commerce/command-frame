@@ -55,6 +55,7 @@ import type {
   GetOrdersSummary,
   TapToPayPayment,
   TerminalPayment,
+  CardPayment,
   ExtensionPayment,
   RedeemPayment,
   AddNonRevenueItem,
@@ -63,6 +64,10 @@ import type {
   RemoveCustomerFromCart,
   GoToStationHome,
   OpenCashDrawer,
+  AddCash,
+  RemoveCash,
+  GetCashTransactions,
+  GetCashDrawerBalance,
   OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
@@ -167,6 +172,11 @@ import type {
   ApplyLoyaltyReward,
   RemoveLoyaltyReward,
   GetTimeClockStatus,
+  ClockIn,
+  ClockOut,
+  StartBreak,
+  EndBreak,
+  GetClockedInEmployees,
 } from '../../index';
 
 export interface RenderProviderActions {
@@ -238,6 +248,7 @@ export interface RenderProviderActions {
   getOrdersSummary: GetOrdersSummary;
   tapToPayPayment: TapToPayPayment;
   terminalPayment: TerminalPayment;
+  cardPayment: CardPayment;
   extensionPayment: ExtensionPayment;
   redeemPayment: RedeemPayment;
   integrationPayment: IntegrationPayment;
@@ -291,6 +302,10 @@ export interface RenderProviderActions {
   removeCartDiscount: RemoveCartDiscount;
   goToStationHome: GoToStationHome;
   openCashDrawer: OpenCashDrawer;
+  addCash: AddCash;
+  removeCash: RemoveCash;
+  getCashTransactions: GetCashTransactions;
+  getCashDrawerBalance: GetCashDrawerBalance;
   openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;
@@ -360,4 +375,9 @@ export interface RenderProviderActions {
   previewVariants: PreviewVariants;
   computeVariantChanges: ComputeVariantChanges;
   getTimeClockStatus: GetTimeClockStatus;
+  clockIn: ClockIn;
+  clockOut: ClockOut;
+  startBreak: StartBreak;
+  endBreak: EndBreak;
+  getClockedInEmployees: GetClockedInEmployees;
 }

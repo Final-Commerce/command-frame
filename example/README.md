@@ -220,6 +220,8 @@ console.log('Change due (minor units):', cashResult.change);
 
 await command.tapToPayPayment({ amount: balanceDue });
 await command.terminalPayment({ amount: balanceDue });
+// One card button for any station: the POS picks a connected Bluetooth reader, then the cloud terminal, then Tap to Pay
+const { reader } = await command.cardPayment({ amount: balanceDue });
 await command.vendaraPayment({ amount: balanceDue });
 await command.partialPayment({ amount: 2500, isPercent: false }); // minor units
 
@@ -261,6 +263,21 @@ await command.removeCustomerFromCart();
 await command.goToStationHome();
 await command.goToPage({ pageId: 'page-123' });
 await command.openCashDrawer();
+
+// Cash Drawer (amounts in integer minor units)
+await command.addCash({ amount: 2500, note: 'Float top-up' });
+await command.removeCash({ amount: 1000, note: 'Bank drop' });
+await command.openCashDrawer({ log: true, note: 'Gave change' }); // opens and adds a line to the cash ledger
+const { entries } = await command.getCashTransactions({ limit: 20 });
+const { balance, openingAmount } = await command.getCashDrawerBalance();
+
+// Time Clock (always the signed-in employee)
+const { status } = await command.getTimeClockStatus(); // 'out' | 'clocked-in' | 'on-break'
+await command.clockIn();
+await command.startBreak();
+await command.endBreak();
+await command.clockOut();
+const { employees } = await command.getClockedInEmployees(); // everyone with an open shift
 await command.openPopup({ popupId: 'popup-123' });
 await command.showNotification({ message: 'Order completed!' });
 await command.toggleSlideOut({ slideOutId: 'slideout-123' });
