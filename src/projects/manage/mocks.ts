@@ -21,6 +21,8 @@ import { mockGetCustomers } from '../../actions/get-customers/mock';
 // Catalog Mocks
 import { mockGetProducts } from '../../actions/get-products/mock';
 import { mockGetCategories } from '../../actions/get-categories/mock';
+import { mockEditProduct } from '../../actions/edit-product/mock';
+import { mockEditProductVariants } from '../../actions/edit-product-variants/mock';
 import { mockSaveProduct } from '../../actions/save-product/mock';
 import { mockSaveCatalogRecord } from '../../actions/save-catalog-record/mock';
 import { mockDeleteCatalogRecord } from '../../actions/delete-catalog-record/mock';
@@ -70,6 +72,8 @@ export const MANAGE_MOCKS: ManageProviderActions = {
   // Catalog Actions
   getProducts: mockGetProducts,
   getCategories: mockGetCategories,
+  editProduct: mockEditProduct,
+  editProductVariants: mockEditProductVariants,
   saveProduct: mockSaveProduct,
   saveCatalogRecord: mockSaveCatalogRecord,
   deleteCatalogRecord: mockDeleteCatalogRecord,

@@ -171,6 +171,9 @@ import { getAvailableTransitions } from './actions/get-available-transitions/act
 import { applyTransition } from './actions/apply-transition/action';
 
 // Product CRUD Actions
+import { addProduct } from './actions/add-product/action';
+import { editProduct } from './actions/edit-product/action';
+import { editProductVariants } from './actions/edit-product-variants/action';
 import { saveProduct } from './actions/save-product/action';
 import { deleteProduct } from './actions/delete-product/action';
 // Product domain reads
@@ -350,6 +353,9 @@ export const command = {
   getRefundPlan,
   checkPermission,
   // Product CRUD Actions
+  addProduct,
+  editProduct,
+  editProductVariants,
   saveProduct,
   deleteProduct,
   // Product domain reads
@@ -455,6 +461,14 @@ export type { AddCustomer, AddCustomerParams, AddCustomerResponse } from './acti
 export type { EditCustomer, EditCustomerParams, EditCustomerResponse } from './actions/edit-customer/types';
 
 export type { GetCategories, GetCategoriesParams, GetCategoriesResponse } from './actions/get-categories/types';
+
+export type { AddProduct, AddProductParams, AddProductResponse } from './actions/add-product/types';
+export type { EditProduct, EditProductParams, EditProductResponse } from './actions/edit-product/types';
+export type {
+  EditProductVariants,
+  EditProductVariantsParams,
+  EditProductVariantsResponse,
+} from './actions/edit-product-variants/types';
 
 export type {
   CFTaxExceptionInput,

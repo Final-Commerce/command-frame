@@ -51,6 +51,20 @@ Retrieve a paginated list of products (with embedded variants). Supports filteri
 
 Retrieve a list of categories.
 
+#### [editProduct](../../actions/edit-product/README.md)
+
+Update a product's fields (name, price, images, etc.).
+
+#### [editProductVariants](../../actions/edit-product-variants/README.md)
+
+Update one or more variants of a product.
+
+#### [deleteProduct](../../actions/delete-product/README.md)
+
+Soft-delete a product.
+
+The four below are optional in the Manage contract until Manage answers them.
+
 #### [saveProduct](../../actions/save-product/README.md)
 
 Create or change a product of any type: fields, variants, outlets, booking setup and composite parts in one call.
@@ -66,10 +80,6 @@ Delete one of those records.
 #### [getCatalogRecords](../../actions/get-catalog-records/README.md)
 
 List one type of those records.
-
-#### [deleteProduct](../../actions/delete-product/README.md)
-
-Soft-delete a product.
 
 ### Entities
 

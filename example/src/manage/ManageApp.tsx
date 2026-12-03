@@ -565,9 +565,9 @@ export function ManageApp() {
     setLoading(true);
     setError('');
     try {
-      await manageClient.saveProduct({
+      await manageClient.editProduct({
         productId,
-        fields: {
+        changes: {
           name: editProductName || undefined,
           description: editProductDescription || undefined,
           status: editProductStatus,
