@@ -2,6 +2,8 @@
 
 Pure math — **no writes**. Generates the live variant-matrix preview table the create/edit flows render while an operator is picking attribute options (spec §3.2), porting deerlake's `generateVariants` / `computeVariantDiff` (`variant-utils.ts:89,162`).
 
+**Action label:** a control whose press calls `previewVariants` carries `data-final-action="preview-variants"`.
+
 > **Render-side command.** Handled by kaching's command-frame handler — a read-only helper so the blueprint UI never has to reimplement matrix/diff math client-side.
 
 ## Parameters
@@ -39,7 +41,7 @@ interface PreviewVariantsResponse {
 }
 ```
 
-- **`additions`** — every combo in the cartesian product of `selectedOptions` that doesn't already exist, as ready-to-submit variant docs: a client-generated `_id` (stable per call, not a real ObjectId), `price`/`salePrice`/`manageStock` seeded from `defaults`, and `inventory` pre-seeded `outletIds.map(outletId => ({ outletId, stock: 0 }))`. `attributes` always carry concrete values (every combo is generated from `selectedOptions`), so the entries type-check directly against `CreateProductVariantInput.attributes`. Feed these straight into `createProductWithVariants.variants` or `updateProductBundle.variantAdditions`.
+- **`additions`** — every combo in the cartesian product of `selectedOptions` that doesn't already exist, as ready-to-submit variant docs: a client-generated `_id` (stable per call, not a real ObjectId), `price`/`salePrice`/`manageStock` seeded from `defaults`, and `inventory` pre-seeded `outletIds.map(outletId => ({ outletId, stock: 0 }))`. `attributes` always carry concrete values (every combo is generated from `selectedOptions`), so the entries type-check directly against `SaveProductVariantInput.attributes`. Feed these straight into `saveProduct`'s `variants.add`.
 - **`existing`** — entries from `existingVariants` whose attribute combo still exists in the new `selectedOptions` set (matched by a stable dedup key, e.g. `"Color:Red|Size:S"` — order-independent, so renaming an option's declared order doesn't false-positive a diff). These survive unchanged; don't resubmit them as additions.
 - **`autoDeleteIds`** — ids of attribute-less placeholder variants in `existingVariants` (the mandatory default variant on a still-simple product, §6.2) that become stale once `additions` lands — pass them as `variantDeletions` on the same save. Empty whenever `additions` is empty (nothing is replacing the placeholder yet).
 
@@ -63,12 +65,14 @@ console.log(preview.additions.length); // 4 combos: Red/S, Red/M, Blue/S, Blue/M
 console.log(preview.autoDeleteIds); // [] — nothing existed to clean up yet
 
 // Feed straight into the orchestrator
-await command.createProductWithVariants({
-  name: 'T-Shirt',
-  variants: preview.additions.map(({ _id, ...variant }) => ({
-    name: `${variant.attributes.map((a) => a.value).join(' / ')}`,
-    price: variant.price,
-    attributes: variant.attributes,
-  })),
+await command.saveProduct({
+  fields: { name: 'T-Shirt' },
+  variants: {
+    add: preview.additions.map(({ _id, ...variant }) => ({
+      name: `${variant.attributes.map((a) => a.value).join(' / ')}`,
+      price: variant.price,
+      attributes: variant.attributes,
+    })),
+  },
 });
 ```

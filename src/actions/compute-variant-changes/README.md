@@ -2,6 +2,8 @@
 
 Pure math — **no writes**. Diffs two variant arrays (the pre-edit snapshot vs. the operator's in-progress edits) and returns only what actually changed, per variant. Ports deerlake's `findVariantChanges` (`variant-utils.ts`).
 
+**Action label:** a control whose press calls `computeVariantChanges` carries `data-final-action="compute-variant-changes"`.
+
 > **Render-side command.** Handled by kaching's command-frame handler — a read-only helper so the blueprint UI never has to reimplement diff math client-side.
 
 ## Parameters
@@ -48,8 +50,8 @@ console.log(result.changes);
 // [{ _id: 'variant_001', changes: { price: 1200, manageStock: true } }]
 
 // Feed straight into the orchestrator
-await command.updateProductBundle({
+await command.saveProduct({
   productId: '64abc123def456',
-  variantChanges: result.changes,
+  variants: { change: result.changes },
 });
 ```

@@ -122,6 +122,67 @@ await command.addProductNote({ note: 'Customer requested extra packaging' });
 await command.addProductFee({ amount: 500, label: 'Service Fee', applyTaxes: true }); // minor units
 await command.adjustInventory({ amount: '10', stockType: 'add' });
 
+// Product setup (money in integer minor units)
+const { product } = await command.saveProduct({
+  fields: { name: 'House Blend Coffee', taxType: 'basic_food' }, // an active automatic tax type
+  variants: {
+    add: [
+      {
+        name: '250 g',
+        price: 1299,
+        manageStock: true,
+        inventory: [{ outletId: 'outlet-123', stock: 24 }], // opening stock
+        attributes: [{ name: 'Size', value: '250 g' }],
+      },
+      { name: '1 kg', price: 3999, manageStock: true, attributes: [{ name: 'Size', value: '1 kg' }] },
+    ],
+  },
+});
+await command.saveProduct({
+  productId: product._id,
+  fields: { name: 'House Blend', taxExceptions: [{ place: 'CA-QC', skip: ['CA-QC-QST'] }] },
+  variants: { change: [{ _id: 'variant-123', changes: { price: 1399 } }] },
+  outlets: ['outlet-123'], // sold only here
+});
+await command.getProductVisibility({ productId: product._id });
+await command.deleteProduct({ productId: product._id });
+
+// Variants
+await command.getProductVariants({ productId: 'product-123' });
+await command.saveProduct({
+  productId: 'product-123',
+  variants: {
+    change: [
+      { _id: 'variant-123', changes: { sku: 'NEW-SKU' } },
+      { _id: 'variant-456', changes: { stockVariantId: 'variant-123' } }, // sells from variant-123's stock
+    ],
+  },
+});
+await command.previewVariants({
+  selectedOptions: [{ name: 'Size', values: ['S', 'M'] }],
+  defaults: { price: 2500, outletIds: [] },
+});
+
+// Stock
+await command.getInventory({ productId: 'product-123' });
+await command.adjustInventory({
+  variantId: 'variant-123',
+  amount: '12',
+  stockType: 'add',
+  specificAction: 'STOCK_RECEIVED',
+});
+await command.getStockHistory({ productId: 'product-123', limit: 20 });
+
+// Catalog records: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute
+const { record: milk } = await command.saveCatalogRecord({
+  type: 'modifier',
+  fields: { name: 'Milk', selectionType: 'single', choices: [{ name: 'Oat', price: 75 }] },
+});
+await command.saveCatalogRecord({ type: 'modifier', id: milk._id, fields: { name: 'Milk choice' } }); // edit
+await command.saveCatalogRecord({ type: 'category', fields: { name: 'Hot Drinks' } });
+await command.getCatalogRecords({ type: 'unit' }); // includes the units that ship with the platform
+await command.deleteCatalogRecord({ type: 'modifier', id: milk._id });
+
 // Order Actions
 await command.addOrderNote({ note: 'Delivery by 3pm' });
 await command.addCartFee({ amount: 500, label: 'Processing Fee' }); // minor units

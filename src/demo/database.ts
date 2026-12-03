@@ -33,7 +33,6 @@ import {
   CFModifierSelection,
   CFResolvedModifier,
 } from '../CommonTypes';
-import { CFImageAttachment } from '../actions/get-images/types';
 import { CFStockChange } from '../actions/get-stock-history/types';
 import {
   cheapestCompositeItem,
@@ -59,7 +58,6 @@ export interface MockDatabaseConfig {
   categories?: CFCategory[];
   attributes?: CFAttribute[];
   products?: CFProduct[];
-  images?: CFImageAttachment[];
   orders?: CFActiveOrder[];
   parkedOrders?: CFActiveOrder[];
   /** Who is scarce: the staff, rooms or machines the dataset's services are booked against. */
@@ -1228,12 +1226,7 @@ export const setMockActiveProduct = (activeProduct: CFActiveProduct) => {
 // round-trip layouts within a session.
 export const MOCK_SMART_GRID_LAYOUTS: Record<string, CFSmartGridLayout> = {};
 
-// Image API (P4): in-memory image attachments populated by mockUploadImage,
-// read by mockGetImages, pruned by mockDeleteImage.
-export const MOCK_IMAGES: CFImageAttachment[] = [];
-
-// Stock-changes audit trail (spec §6.5): appended by mockAdjustStock, read by
-// mockGetStockHistory so movements round-trip within a session.
+// Stock-changes audit trail (spec §6.5), read by mockGetStockHistory. Empty unless a caller seeds it.
 export const MOCK_STOCK_CHANGES: CFStockChange[] = [];
 
 // Catalog-visibility (CV) reconcile state keyed by productId (spec §6.4):
@@ -1323,9 +1316,6 @@ export function setMockDatabase(config: Partial<MockDatabaseConfig>): void {
   }
   if (config.products !== undefined) {
     MOCK_PRODUCTS.splice(0, MOCK_PRODUCTS.length, ...config.products);
-  }
-  if (config.images !== undefined) {
-    MOCK_IMAGES.splice(0, MOCK_IMAGES.length, ...config.images);
   }
   if (config.orders !== undefined) {
     MOCK_ORDERS.splice(0, MOCK_ORDERS.length, ...config.orders);

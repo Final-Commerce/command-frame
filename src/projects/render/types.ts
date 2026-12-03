@@ -119,32 +119,18 @@ import type {
   SaveSmartGridLayout,
   SendEmail,
   SendSms,
-  AddProduct,
-  EditProduct,
-  EditProductVariants,
+  SaveProduct,
   DeleteProduct,
   GetProductVariants,
   GetInventory,
   GetStockHistory,
   GetProductVisibility,
   GetOutlets,
-  AddCategory,
-  EditCategory,
-  DeleteCategory,
-  AddAttribute,
-  GetAttributes,
-  EditAttribute,
-  DeleteAttribute,
+  SaveCatalogRecord,
+  DeleteCatalogRecord,
+  GetCatalogRecords,
   PreviewVariants,
   ComputeVariantChanges,
-  CreateProductWithVariants,
-  UpdateProductBundle,
-  AdjustStock,
-  SetProductOutlets,
-  // Image API (P4)
-  UploadImage,
-  GetImages,
-  DeleteImage,
   GetBookingResources,
   GetBookingAvailability,
   GetBookingRentalEnds,
@@ -359,9 +345,7 @@ export interface RenderProviderActions {
   saveSmartGridLayout: SaveSmartGridLayout;
   sendEmail: SendEmail;
   sendSms: SendSms;
-  addProduct: AddProduct;
-  editProduct: EditProduct;
-  editProductVariants: EditProductVariants;
+  saveProduct: SaveProduct;
   deleteProduct: DeleteProduct;
   // Product domain reads
   getProductVariants: GetProductVariants;
@@ -369,23 +353,11 @@ export interface RenderProviderActions {
   getStockHistory: GetStockHistory;
   getProductVisibility: GetProductVisibility;
   // Category & attribute CRUD
-  addCategory: AddCategory;
-  editCategory: EditCategory;
-  deleteCategory: DeleteCategory;
-  addAttribute: AddAttribute;
-  getAttributes: GetAttributes;
-  editAttribute: EditAttribute;
-  deleteAttribute: DeleteAttribute;
+  saveCatalogRecord: SaveCatalogRecord;
+  deleteCatalogRecord: DeleteCatalogRecord;
+  getCatalogRecords: GetCatalogRecords;
   // Product orchestrators (P3)
   previewVariants: PreviewVariants;
   computeVariantChanges: ComputeVariantChanges;
-  createProductWithVariants: CreateProductWithVariants;
-  updateProductBundle: UpdateProductBundle;
-  adjustStock: AdjustStock;
-  setProductOutlets: SetProductOutlets;
-  // Image API (P4)
-  uploadImage: UploadImage;
-  getImages: GetImages;
-  deleteImage: DeleteImage;
   getTimeClockStatus: GetTimeClockStatus;
 }

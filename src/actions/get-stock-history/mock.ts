@@ -6,8 +6,7 @@ export const mockGetStockHistory: GetStockHistory = async (
 ): Promise<GetStockHistoryResponse> => {
   console.log('[Mock] getStockHistory called', params);
 
-  // MOCK_STOCK_CHANGES is appended chronologically by mockAdjustStock; the
-  // audit trail reads newest first (spec §6.5).
+  // MOCK_STOCK_CHANGES is kept oldest first; the audit trail reads newest first (spec §6.5).
   const filtered = MOCK_STOCK_CHANGES.filter(
     (entry) => entry.productId === params.productId && (!params.variantId || entry.variantId === params.variantId),
   ).reverse();

@@ -12,7 +12,7 @@ export interface PreviewVariantsParams {
 
 export interface PreviewVariantsResponse {
   success: boolean;
-  /** New combos as ready-to-submit variant docs (client-generated _id, inventory seeds {outletId, stock: 0}). Attributes always carry concrete values (generated from selectedOptions), so they feed createProductWithVariants/updateProductBundle inputs without narrowing. */
+  /** New combos as ready-to-submit variant docs (client-generated _id, inventory seeds {outletId, stock: 0}). Attributes always carry concrete values (generated from selectedOptions), so they feed saveProduct's variants.add without narrowing. */
   additions: (Omit<CFProductVariant, '_id' | 'attributes'> & {
     _id: string;
     attributes: { name: string; value: string }[];

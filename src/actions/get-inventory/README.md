@@ -2,6 +2,8 @@
 
 Retrieves inventory rows for a product, optionally narrowed to a specific variant and/or outlet.
 
+**Action label:** a control whose press calls `getInventory` carries `data-final-action="get-inventory"`.
+
 ## Parameters
 
 ### `GetInventoryParams`

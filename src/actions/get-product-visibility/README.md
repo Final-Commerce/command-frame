@@ -2,6 +2,8 @@
 
 Retrieves a product's per-outlet catalog visibility (CV) state.
 
+**Action label:** a control whose press calls `getProductVisibility` carries `data-final-action="get-product-visibility"`.
+
 CV semantics (spec §6.4): the returned outlet ids are the ones where the product is **hidden** — presence in the list means hidden, absence means visible.
 
 ## Parameters

@@ -5,7 +5,7 @@ export const mockGetInventory: GetInventory = async (params: GetInventoryParams)
   console.log('[Mock] getInventory called', params);
 
   // Derive rows from the mock catalog's variant inventory so writes made by
-  // createProductWithVariants / updateProductBundle / adjustStock round-trip.
+  // saveProduct round-trip.
   const product = MOCK_PRODUCTS.find((p) => p._id === params.productId);
   const rows: CFInventoryRow[] = (product?.variants || [])
     .filter((v) => !params.variantId || v._id === params.variantId)

@@ -2,6 +2,8 @@
 
 Retrieves the variants of a single product.
 
+**Action label:** a control whose press calls `getProductVariants` carries `data-final-action="get-product-variants"`.
+
 ## Parameters
 
 ### `GetProductVariantsParams`
