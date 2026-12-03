@@ -122,7 +122,7 @@ await command.addProductNote({ note: 'Customer requested extra packaging' });
 await command.addProductFee({ amount: 500, label: 'Service Fee', applyTaxes: true }); // minor units
 await command.adjustInventory({ amount: '10', stockType: 'add' });
 
-// Product setup (money in integer minor units)
+// Products (money in integer minor units)
 const { product } = await command.saveProduct({
   fields: { name: 'House Blend Coffee', taxType: 'basic_food' }, // an active automatic tax type
   variants: {
@@ -175,15 +175,15 @@ await command.adjustInventory({
 });
 await command.getStockHistory({ productId: 'product-123', limit: 20 });
 
-// Catalog records: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute
-const { record: milk } = await command.saveCatalogRecord({
+// Product setup: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute
+const { record: milk } = await command.saveProductSetup({
   type: 'modifier',
   fields: { name: 'Milk', selectionType: 'single', choices: [{ name: 'Oat', price: 75 }] },
 });
-await command.saveCatalogRecord({ type: 'modifier', id: milk._id, fields: { name: 'Milk choice' } }); // edit
-await command.saveCatalogRecord({ type: 'category', fields: { name: 'Hot Drinks' } });
-await command.getCatalogRecords({ type: 'unit' }); // includes the units that ship with the platform
-await command.deleteCatalogRecord({ type: 'modifier', id: milk._id });
+await command.saveProductSetup({ type: 'modifier', id: milk._id, fields: { name: 'Milk choice' } }); // edit
+await command.saveProductSetup({ type: 'category', fields: { name: 'Hot Drinks' } });
+await command.getProductSetup({ type: 'unit' }); // includes the units that ship with the platform
+await command.deleteProductSetup({ type: 'modifier', id: milk._id });
 
 // Order Actions
 await command.addOrderNote({ note: 'Delivery by 3pm' });

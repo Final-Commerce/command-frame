@@ -2,7 +2,7 @@ import { renderClient as command } from '@final-commerce/command-frame';
 import { jsonCommand } from './jsonCommand';
 import { JsonCommandList } from './JsonCommandList';
 
-interface ProductSetupSectionProps {
+interface SaveProductSectionProps {
   isInIframe: boolean;
 }
 
@@ -124,6 +124,6 @@ const COMMANDS = [
   }),
 ];
 
-export function ProductSetupSection({ isInIframe }: ProductSetupSectionProps) {
+export function SaveProductSection({ isInIframe }: SaveProductSectionProps) {
   return <JsonCommandList isInIframe={isInIframe} commands={COMMANDS} />;
 }

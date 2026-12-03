@@ -9,7 +9,7 @@ import type {
 } from '@final-commerce/common';
 import { CFAttribute, CFCategory, CFModifierSelectionType } from '../../CommonTypes';
 
-// The catalog records that saveCatalogRecord, deleteCatalogRecord and getCatalogRecords work on. Each type
+// The setup records that saveProductSetup, deleteProductSetup and getProductSetup work on. Each type
 // lists what a create takes, what an edit takes (only the fields sent change) and the record as stored.
 
 // ---------------------------------------------------------------------------
@@ -186,7 +186,7 @@ export type CFAttributeEditFields = Partial<CFAttributeCreateFields>;
 // The map every command reads
 // ---------------------------------------------------------------------------
 
-export interface CFCatalogRecords {
+export interface CFProductSetups {
   unit: { create: CFUnitCreateFields; edit: CFUnitEditFields; record: CFMeasurementUnit };
   unitFamily: { create: CFUnitFamilyCreateFields; edit: CFUnitFamilyEditFields; record: CFUnitFamily };
   modifier: { create: CFModifierCreateFields; edit: CFModifierEditFields; record: CFModifier };
@@ -204,5 +204,5 @@ export interface CFCatalogRecords {
   attribute: { create: CFAttributeCreateFields; edit: CFAttributeEditFields; record: CFAttribute };
 }
 
-export type CFCatalogRecordType = keyof CFCatalogRecords;
-export type CFCatalogRecord<T extends CFCatalogRecordType> = CFCatalogRecords[T]['record'];
+export type CFProductSetupType = keyof CFProductSetups;
+export type CFProductSetupRecord<T extends CFProductSetupType> = CFProductSetups[T]['record'];

@@ -1,36 +1,36 @@
 import {
   renderClient as command,
-  type DeleteCatalogRecordParams,
-  type GetCatalogRecordsParams,
-  type SaveCatalogRecordParams,
+  type DeleteProductSetupParams,
+  type GetProductSetupParams,
+  type SaveProductSetupParams,
 } from '@final-commerce/command-frame';
 import { jsonCommand } from './jsonCommand';
 import { JsonCommandList } from './JsonCommandList';
 
-interface CatalogSetupSectionProps {
+interface SetupSectionProps {
   isInIframe: boolean;
 }
 
-const save = (key: string, title: string, description: string, sample: SaveCatalogRecordParams) =>
-  jsonCommand<SaveCatalogRecordParams>({ key, title, description, sample, call: command.saveCatalogRecord });
+const save = (key: string, title: string, description: string, sample: SaveProductSetupParams) =>
+  jsonCommand<SaveProductSetupParams>({ key, title, description, sample, call: command.saveProductSetup });
 
-// One save, one delete and one read for every kind of catalog record. Leave `id` out to create; send it to
+// One save, one delete and one read for every kind of setup record. Leave `id` out to create; send it to
 // change only the fields given. Money is integer minor units. Replace the ids before running.
 const COMMANDS = [
-  jsonCommand<GetCatalogRecordsParams>({
-    key: 'getCatalogRecords',
-    title: 'Get Catalog Records',
+  jsonCommand<GetProductSetupParams>({
+    key: 'getProductSetup',
+    title: 'Get Product Setup',
     description:
       'Lists one type: unit, unitFamily, modifier, bookingRuleSet, bookingResource or attribute. Units and families include the ones that ship with the platform. Categories are read with Get Categories.',
     sample: { type: 'unit' },
-    call: command.getCatalogRecords,
+    call: command.getProductSetup,
   }),
-  save('saveCatalogRecord.unitFamily', 'Save: unit family', 'Creates a family with the unit its stock is counted in.', {
+  save('saveProductSetup.unitFamily', 'Save: unit family', 'Creates a family with the unit its stock is counted in.', {
     type: 'unitFamily',
     fields: { name: 'Wine', base: { name: 'Glass', abbreviation: 'gl' } },
   }),
   save(
-    'saveCatalogRecord.unit',
+    'saveProductSetup.unit',
     'Save: unit',
     'Adds a unit to a family. ratioToBase is how many base units it holds; precision is how many decimals a quantity may have.',
     {
@@ -39,7 +39,7 @@ const COMMANDS = [
     },
   ),
   save(
-    'saveCatalogRecord.modifier',
+    'saveProductSetup.modifier',
     'Save: modifier',
     'A question asked when a product is sold, with its choices and the categories that ask it. selectionType and allowQuantity cannot change later.',
     {
@@ -56,7 +56,7 @@ const COMMANDS = [
     },
   ),
   save(
-    'saveCatalogRecord.bookingRuleSet',
+    'saveProductSetup.bookingRuleSet',
     'Save: booking rule set',
     'How booking products are booked: here, hour-long slots Monday to Friday, 9:00 to 17:00. Needs the business time zone set.',
     {
@@ -75,7 +75,7 @@ const COMMANDS = [
     },
   ),
   save(
-    'saveCatalogRecord.bookingResource',
+    'saveProductSetup.bookingResource',
     'Save: booking resource',
     'A person, room or thing that can be booked, and the outlets it works at (none = every outlet).',
     {
@@ -83,11 +83,11 @@ const COMMANDS = [
       fields: { kind: 'staff', name: 'Sam', outlets: [{ outletId: 'OUTLET_ID' }] },
     },
   ),
-  save('saveCatalogRecord.category', 'Save: category', 'Creates a category. parentId nests it under another one.', {
+  save('saveProductSetup.category', 'Save: category', 'Creates a category. parentId nests it under another one.', {
     type: 'category',
     fields: { name: 'Hot Drinks', description: 'Coffee, tea and chocolate', menuOrder: 1 },
   }),
-  save('saveCatalogRecord.attribute', 'Save: attribute', 'An option such as Size, with its values in order.', {
+  save('saveProductSetup.attribute', 'Save: attribute', 'An option such as Size, with its values in order.', {
     type: 'attribute',
     fields: {
       optionName: 'Size',
@@ -98,21 +98,21 @@ const COMMANDS = [
       ],
     },
   }),
-  save('saveCatalogRecord.edit', 'Save: edit', 'With an id, only the fields sent change.', {
+  save('saveProductSetup.edit', 'Save: edit', 'With an id, only the fields sent change.', {
     type: 'category',
     id: 'CATEGORY_ID',
     fields: { name: 'Hot Drinks and Soups' },
   }),
-  jsonCommand<DeleteCatalogRecordParams>({
-    key: 'deleteCatalogRecord',
-    title: 'Delete Catalog Record',
+  jsonCommand<DeleteProductSetupParams>({
+    key: 'deleteProductSetup',
+    title: 'Delete Product Setup',
     description:
       'Deletes one record. Refused while something still uses it, e.g. a rule set still used by products (send replacementId to move them first).',
     sample: { type: 'modifier', id: 'MODIFIER_ID' },
-    call: command.deleteCatalogRecord,
+    call: command.deleteProductSetup,
   }),
 ];
 
-export function CatalogSetupSection({ isInIframe }: CatalogSetupSectionProps) {
+export function SetupSection({ isInIframe }: SetupSectionProps) {
   return <JsonCommandList isInIframe={isInIframe} commands={COMMANDS} />;
 }

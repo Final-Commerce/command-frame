@@ -33,10 +33,10 @@ export type SectionId =
   | 'variants'
   | 'transactions'
   | 'attributes'
-  | 'product-setup'
+  | 'save-product'
   | 'variant-setup'
   | 'stock'
-  | 'catalog-setup';
+  | 'setup';
 
 interface SidebarProps {
   activeSection: SectionId;
@@ -81,10 +81,10 @@ const sections: Section[] = [
   { id: 'variants', label: 'Variants' },
   { id: 'transactions', label: 'Transactions' },
   { id: 'attributes', label: 'Attributes' },
-  { id: 'product-setup', label: 'Product Setup' },
+  { id: 'save-product', label: 'Save Product' },
   { id: 'variant-setup', label: 'Variant Setup' },
   { id: 'stock', label: 'Stock' },
-  { id: 'catalog-setup', label: 'Categories & Attributes Setup' },
+  { id: 'setup', label: 'Product Setup: units, modifiers, booking, categories' },
 ];
 
 export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {

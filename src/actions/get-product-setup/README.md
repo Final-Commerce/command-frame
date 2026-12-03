@@ -1,20 +1,20 @@
-# getCatalogRecords
+# getProductSetup
 
-Lists the live catalog records of one type: units, unit families, modifiers, booking rule sets, booking resources or attributes.
+Lists the live setup records of one type: units, unit families, modifiers, booking rule sets, booking resources or attributes.
 
-Categories are read with `getCategories`. Units and unit families include the ones that ship with the platform (`companyId: null`). Create and edit records with `saveCatalogRecord`.
+Categories are read with `getCategories`. Units and unit families include the ones that ship with the platform (`companyId: null`). Create and edit records with `saveProductSetup`.
 
-**Action label:** a control whose press calls `getCatalogRecords` carries `data-final-action="get-catalog-records"`.
+**Action label:** a control whose press calls `getProductSetup` carries `data-final-action="get-product-setup"`.
 
 > **Handled by kaching.** Read from the till's local database, so it works offline.
 
 ## Parameters
 
-### `GetCatalogRecordsParams`
+### `GetProductSetupParams`
 
 ```typescript
-interface GetCatalogRecordsParams {
-  type: CFListableCatalogRecordType;
+interface GetProductSetupParams {
+  type: CFListableProductSetupType;
   /** Only these records. Omit for all of them. */
   ids?: string[];
 }
@@ -27,13 +27,13 @@ interface GetCatalogRecordsParams {
 
 ## Response
 
-### `GetCatalogRecordsResponse`
+### `GetProductSetupResponse`
 
 ```typescript
-interface GetCatalogRecordsResponse {
+interface GetProductSetupResponse {
   success: boolean;
-  type: CFListableCatalogRecordType;
-  records: CFCatalogRecord<type>[];
+  type: CFListableProductSetupType;
+  records: CFProductSetupRecord<type>[];
   timestamp: string;
 }
 ```
@@ -52,8 +52,8 @@ What each record holds:
 ## Example
 
 ```typescript
-const { records: units } = await command.getCatalogRecords({ type: 'unit' });
+const { records: units } = await command.getProductSetup({ type: 'unit' });
 const {
   records: [milk],
-} = await command.getCatalogRecords({ type: 'modifier', ids: ['modifier-123'] });
+} = await command.getProductSetup({ type: 'modifier', ids: ['modifier-123'] });
 ```

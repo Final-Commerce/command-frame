@@ -131,9 +131,9 @@ import type {
   GetStockHistory,
   GetProductVisibility,
   GetOutlets,
-  SaveCatalogRecord,
-  DeleteCatalogRecord,
-  GetCatalogRecords,
+  SaveProductSetup,
+  DeleteProductSetup,
+  GetProductSetup,
   PreviewVariants,
   ComputeVariantChanges,
   GetBookingResources,
@@ -368,9 +368,9 @@ export interface RenderProviderActions {
   getStockHistory: GetStockHistory;
   getProductVisibility: GetProductVisibility;
   // Category & attribute CRUD
-  saveCatalogRecord: SaveCatalogRecord;
-  deleteCatalogRecord: DeleteCatalogRecord;
-  getCatalogRecords: GetCatalogRecords;
+  saveProductSetup: SaveProductSetup;
+  deleteProductSetup: DeleteProductSetup;
+  getProductSetup: GetProductSetup;
   // Product orchestrators (P3)
   previewVariants: PreviewVariants;
   computeVariantChanges: ComputeVariantChanges;

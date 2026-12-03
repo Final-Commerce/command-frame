@@ -1,10 +1,10 @@
-# deleteCatalogRecord
+# deleteProductSetup
 
-Deletes one catalog record: a unit family, modifier, booking rule set, booking resource, category or attribute.
+Deletes one setup record: a unit family, modifier, booking rule set, booking resource, category or attribute.
 
-Soft delete: the record is marked deleted and kept, so orders and stock that name it still read. Units have no delete of their own (same as hub-api); they go with their family. Create and edit records with `saveCatalogRecord`.
+Soft delete: the record is marked deleted and kept, so orders and stock that name it still read. Units have no delete of their own (same as hub-api); they go with their family. Create and edit records with `saveProductSetup`.
 
-**Action label:** a control whose press calls `deleteCatalogRecord` carries `data-final-action="delete-catalog-record"`.
+**Action label:** a control whose press calls `deleteProductSetup` carries `data-final-action="delete-product-setup"`.
 
 > **Handled by kaching.** Saved on the till first, then sent to the server through station sync, so it works offline.
 
@@ -21,10 +21,10 @@ What a delete takes with it, and when it is refused, the same as hub-api:
 
 ## Parameters
 
-### `DeleteCatalogRecordParams`
+### `DeleteProductSetupParams`
 
 ```typescript
-type DeleteCatalogRecordParams =
+type DeleteProductSetupParams =
   | { type: 'bookingRuleSet'; id: string; replacementId?: string }
   | { type: 'unitFamily' | 'modifier' | 'bookingResource' | 'category' | 'attribute'; id: string };
 ```
@@ -37,12 +37,12 @@ type DeleteCatalogRecordParams =
 
 ## Response
 
-### `DeleteCatalogRecordResponse`
+### `DeleteProductSetupResponse`
 
 ```typescript
-interface DeleteCatalogRecordResponse {
+interface DeleteProductSetupResponse {
   success: boolean;
-  type: CFDeletableCatalogRecordType;
+  type: CFDeletableProductSetupType;
   id: string;
   timestamp: string;
 }
@@ -51,8 +51,8 @@ interface DeleteCatalogRecordResponse {
 ## Example
 
 ```typescript
-await command.deleteCatalogRecord({ type: 'modifier', id: 'modifier-123' });
+await command.deleteProductSetup({ type: 'modifier', id: 'modifier-123' });
 
 // Move the rule set's products to another one, then delete it
-await command.deleteCatalogRecord({ type: 'bookingRuleSet', id: 'rules-old', replacementId: 'rules-new' });
+await command.deleteProductSetup({ type: 'bookingRuleSet', id: 'rules-old', replacementId: 'rules-new' });
 ```

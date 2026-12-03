@@ -69,15 +69,15 @@ The four below are optional in the Manage contract until Manage answers them.
 
 Create or change a product of any type: fields, variants, outlets, booking setup and composite parts in one call.
 
-#### [saveCatalogRecord](../../actions/save-catalog-record/README.md)
+#### [saveProductSetup](../../actions/save-product-setup/README.md)
 
 Create or change a unit, unit family, modifier, booking rule set, booking resource, category or attribute.
 
-#### [deleteCatalogRecord](../../actions/delete-catalog-record/README.md)
+#### [deleteProductSetup](../../actions/delete-product-setup/README.md)
 
 Delete one of those records.
 
-#### [getCatalogRecords](../../actions/get-catalog-records/README.md)
+#### [getProductSetup](../../actions/get-product-setup/README.md)
 
 List one type of those records.
 

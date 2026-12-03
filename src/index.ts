@@ -187,9 +187,9 @@ import { getInventory } from './actions/get-inventory/action';
 import { getStockHistory } from './actions/get-stock-history/action';
 import { getProductVisibility } from './actions/get-product-visibility/action';
 // Category & attribute CRUD
-import { saveCatalogRecord } from './actions/save-catalog-record/action';
-import { deleteCatalogRecord } from './actions/delete-catalog-record/action';
-import { getCatalogRecords } from './actions/get-catalog-records/action';
+import { saveProductSetup } from './actions/save-product-setup/action';
+import { deleteProductSetup } from './actions/delete-product-setup/action';
+import { getProductSetup } from './actions/get-product-setup/action';
 // Product orchestrators (P3)
 import { previewVariants } from './actions/preview-variants/action';
 import { computeVariantChanges } from './actions/compute-variant-changes/action';
@@ -378,10 +378,10 @@ export const command = {
   getInventory,
   getStockHistory,
   getProductVisibility,
-  // Catalog records: units, modifiers, booking setup, categories, attributes
-  saveCatalogRecord,
-  deleteCatalogRecord,
-  getCatalogRecords,
+  // Product setup: units, modifiers, booking setup, categories, attributes
+  saveProductSetup,
+  deleteProductSetup,
+  getProductSetup,
   // Product orchestrators (P3)
   previewVariants,
   computeVariantChanges,
@@ -528,25 +528,25 @@ export type {
   GetProductVisibilityResponse,
 } from './actions/get-product-visibility/types';
 
-// Catalog records: units, modifiers, booking setup, categories, attributes
-export type * from './actions/save-catalog-record/records';
+// Product setup: units, modifiers, booking setup, categories, attributes
+export type * from './actions/save-product-setup/records';
 export type {
-  SaveCatalogRecord,
-  SaveCatalogRecordParams,
-  SaveCatalogRecordResponse,
-} from './actions/save-catalog-record/types';
+  SaveProductSetup,
+  SaveProductSetupParams,
+  SaveProductSetupResponse,
+} from './actions/save-product-setup/types';
 export type {
-  CFDeletableCatalogRecordType,
-  DeleteCatalogRecord,
-  DeleteCatalogRecordParams,
-  DeleteCatalogRecordResponse,
-} from './actions/delete-catalog-record/types';
+  CFDeletableProductSetupType,
+  DeleteProductSetup,
+  DeleteProductSetupParams,
+  DeleteProductSetupResponse,
+} from './actions/delete-product-setup/types';
 export type {
-  CFListableCatalogRecordType,
-  GetCatalogRecords,
-  GetCatalogRecordsParams,
-  GetCatalogRecordsResponse,
-} from './actions/get-catalog-records/types';
+  CFListableProductSetupType,
+  GetProductSetup,
+  GetProductSetupParams,
+  GetProductSetupResponse,
+} from './actions/get-product-setup/types';
 
 // Product orchestrators (P3)
 export type { PreviewVariants, PreviewVariantsParams, PreviewVariantsResponse } from './actions/preview-variants/types';

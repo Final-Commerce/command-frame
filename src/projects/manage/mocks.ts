@@ -24,9 +24,9 @@ import { mockGetCategories } from '../../actions/get-categories/mock';
 import { mockEditProduct } from '../../actions/edit-product/mock';
 import { mockEditProductVariants } from '../../actions/edit-product-variants/mock';
 import { mockSaveProduct } from '../../actions/save-product/mock';
-import { mockSaveCatalogRecord } from '../../actions/save-catalog-record/mock';
-import { mockDeleteCatalogRecord } from '../../actions/delete-catalog-record/mock';
-import { mockGetCatalogRecords } from '../../actions/get-catalog-records/mock';
+import { mockSaveProductSetup } from '../../actions/save-product-setup/mock';
+import { mockDeleteProductSetup } from '../../actions/delete-product-setup/mock';
+import { mockGetProductSetup } from '../../actions/get-product-setup/mock';
 import { mockDeleteProduct } from '../../actions/delete-product/mock';
 // Entity Mocks
 import { mockGetOutlets } from '../../actions/get-outlets/mock';
@@ -75,9 +75,9 @@ export const MANAGE_MOCKS: ManageProviderActions = {
   editProduct: mockEditProduct,
   editProductVariants: mockEditProductVariants,
   saveProduct: mockSaveProduct,
-  saveCatalogRecord: mockSaveCatalogRecord,
-  deleteCatalogRecord: mockDeleteCatalogRecord,
-  getCatalogRecords: mockGetCatalogRecords,
+  saveProductSetup: mockSaveProductSetup,
+  deleteProductSetup: mockDeleteProductSetup,
+  getProductSetup: mockGetProductSetup,
   deleteProduct: mockDeleteProduct,
   // Entity Actions
   getOutlets: mockGetOutlets,

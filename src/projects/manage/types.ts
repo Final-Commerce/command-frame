@@ -18,9 +18,9 @@ import type {
   EditProduct,
   EditProductVariants,
   SaveProduct,
-  SaveCatalogRecord,
-  DeleteCatalogRecord,
-  GetCatalogRecords,
+  SaveProductSetup,
+  DeleteProductSetup,
+  GetProductSetup,
   DeleteProduct,
   GetOutlets,
   GetStations,
@@ -62,11 +62,11 @@ export interface ManageProviderActions {
   editProduct: EditProduct;
   editProductVariants: EditProductVariants;
   deleteProduct: DeleteProduct;
-  /** Optional until Manage answers them: the product and catalog record writes the till answers. */
+  /** Optional until Manage answers them: the product and setup record writes the till answers. */
   saveProduct?: SaveProduct;
-  saveCatalogRecord?: SaveCatalogRecord;
-  deleteCatalogRecord?: DeleteCatalogRecord;
-  getCatalogRecords?: GetCatalogRecords;
+  saveProductSetup?: SaveProductSetup;
+  deleteProductSetup?: DeleteProductSetup;
+  getProductSetup?: GetProductSetup;
   // Entity Actions
   getOutlets: GetOutlets;
   getStations: GetStations;

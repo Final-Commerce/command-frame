@@ -169,9 +169,9 @@ import { mockGetProductVariants } from '../../actions/get-product-variants/mock'
 import { mockGetInventory } from '../../actions/get-inventory/mock';
 import { mockGetStockHistory } from '../../actions/get-stock-history/mock';
 import { mockGetProductVisibility } from '../../actions/get-product-visibility/mock';
-import { mockSaveCatalogRecord } from '../../actions/save-catalog-record/mock';
-import { mockDeleteCatalogRecord } from '../../actions/delete-catalog-record/mock';
-import { mockGetCatalogRecords } from '../../actions/get-catalog-records/mock';
+import { mockSaveProductSetup } from '../../actions/save-product-setup/mock';
+import { mockDeleteProductSetup } from '../../actions/delete-product-setup/mock';
+import { mockGetProductSetup } from '../../actions/get-product-setup/mock';
 import { mockPreviewVariants } from '../../actions/preview-variants/mock';
 import { mockComputeVariantChanges } from '../../actions/compute-variant-changes/mock';
 import { RenderProviderActions } from './types';
@@ -347,9 +347,9 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getStockHistory: mockGetStockHistory,
   getProductVisibility: mockGetProductVisibility,
   // Category & attribute CRUD
-  saveCatalogRecord: mockSaveCatalogRecord,
-  deleteCatalogRecord: mockDeleteCatalogRecord,
-  getCatalogRecords: mockGetCatalogRecords,
+  saveProductSetup: mockSaveProductSetup,
+  deleteProductSetup: mockDeleteProductSetup,
+  getProductSetup: mockGetProductSetup,
   // Product orchestrators (P3)
   previewVariants: mockPreviewVariants,
   computeVariantChanges: mockComputeVariantChanges,

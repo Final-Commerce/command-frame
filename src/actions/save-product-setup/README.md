@@ -1,19 +1,19 @@
-# saveCatalogRecord
+# saveProductSetup
 
-Creates or edits one catalog record: a unit, unit family, modifier, booking rule set, booking resource, category or attribute.
+Creates or edits one setup record: a unit, unit family, modifier, booking rule set, booking resource, category or attribute.
 
-Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. Products are saved with `saveProduct`. Read records with `getCatalogRecords` (categories with `getCategories`) and delete them with `deleteCatalogRecord`.
+Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. Products are saved with `saveProduct`. Read records with `getProductSetup` (categories with `getCategories`) and delete them with `deleteProductSetup`.
 
-**Action label:** a control whose press calls `saveCatalogRecord` carries `data-final-action="save-catalog-record"`.
+**Action label:** a control whose press calls `saveProductSetup` carries `data-final-action="save-product-setup"`.
 
 > **Handled by kaching.** Saved on the till first, then sent to the server through station sync, so it works offline. The rules below are hub-api's, checked on the till before anything is written.
 
 ## Parameters
 
-### `SaveCatalogRecordParams`
+### `SaveProductSetupParams`
 
 ```typescript
-type SaveCatalogRecordParams =
+type SaveProductSetupParams =
   | { type: 'unit'; id?: undefined; fields: CFUnitCreateFields }
   | { type: 'unit'; id: string; fields: CFUnitEditFields }
   | { type: 'unitFamily'; ... }
@@ -112,14 +112,14 @@ Partial<create> // edit
 
 ## Response
 
-### `SaveCatalogRecordResponse`
+### `SaveProductSetupResponse`
 
 ```typescript
-interface SaveCatalogRecordResponse {
+interface SaveProductSetupResponse {
   success: boolean;
-  type: CFCatalogRecordType;
+  type: CFProductSetupType;
   /** The record as saved. */
-  record: CFCatalogRecord<type>;
+  record: CFProductSetupRecord<type>;
   timestamp: string;
 }
 ```
@@ -128,7 +128,7 @@ interface SaveCatalogRecordResponse {
 
 ```typescript
 // Create
-const { record } = await command.saveCatalogRecord({
+const { record } = await command.saveProductSetup({
   type: 'modifier',
   fields: {
     name: 'Milk',
@@ -142,5 +142,5 @@ const { record } = await command.saveCatalogRecord({
 });
 
 // Edit: only the name changes
-await command.saveCatalogRecord({ type: 'modifier', id: record._id, fields: { name: 'Milk choice' } });
+await command.saveProductSetup({ type: 'modifier', id: record._id, fields: { name: 'Milk choice' } });
 ```

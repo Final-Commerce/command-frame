@@ -32,10 +32,10 @@ import { StateMachineSection } from './components/sections/StateMachineSection';
 import { VariantsSection } from './components/sections/VariantsSection';
 import { TransactionsSection } from './components/sections/TransactionsSection';
 import { AttributesSection } from './components/sections/AttributesSection';
-import { ProductSetupSection } from './components/sections/ProductSetupSection';
+import { SaveProductSection } from './components/sections/SaveProductSection';
 import { VariantSetupSection } from './components/sections/VariantSetupSection';
 import { StockSection } from './components/sections/StockSection';
-import { CatalogSetupSection } from './components/sections/CatalogSetupSection';
+import { SetupSection } from './components/sections/SetupSection';
 
 function App() {
   const [activeSection, setActiveSection] = useState<SectionId>('environment');
@@ -108,14 +108,14 @@ function App() {
         return <TransactionsSection isInIframe={isInIframe} />;
       case 'attributes':
         return <AttributesSection isInIframe={isInIframe} />;
-      case 'product-setup':
-        return <ProductSetupSection isInIframe={isInIframe} />;
+      case 'save-product':
+        return <SaveProductSection isInIframe={isInIframe} />;
       case 'variant-setup':
         return <VariantSetupSection isInIframe={isInIframe} />;
       case 'stock':
         return <StockSection isInIframe={isInIframe} />;
-      case 'catalog-setup':
-        return <CatalogSetupSection isInIframe={isInIframe} />;
+      case 'setup':
+        return <SetupSection isInIframe={isInIframe} />;
       default:
         return <EnvironmentSection isInIframe={isInIframe} />;
     }

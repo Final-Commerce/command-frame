@@ -1,9 +1,9 @@
-import type { CFCatalogRecord, CFCatalogRecordType } from './records';
-import type { SaveCatalogRecord, SaveCatalogRecordParams, SaveCatalogRecordResponse } from './types';
+import type { CFProductSetupRecord, CFProductSetupType } from './records';
+import type { SaveProductSetup, SaveProductSetupParams, SaveProductSetupResponse } from './types';
 import { mockId, readMockRecord, writeMockRecord } from './mockStore';
 
 /** The record a create starts from: the type's own id field and its defaults. The host fills these on a till. */
-function newRecord(type: CFCatalogRecordType, id: string, fields: object): object {
+function newRecord(type: CFProductSetupType, id: string, fields: object): object {
   switch (type) {
     case 'unit': {
       const { abbreviation } = fields as { abbreviation: string };
@@ -22,25 +22,25 @@ function newRecord(type: CFCatalogRecordType, id: string, fields: object): objec
   }
 }
 
-const recordId = (type: CFCatalogRecordType, record: object): string => {
+const recordId = (type: CFProductSetupType, record: object): string => {
   const { unitId, familyId, _id } = record as { unitId?: string; familyId?: string; _id?: string };
   return (type === 'unit' ? unitId : type === 'unitFamily' ? familyId : _id) ?? '';
 };
 
-/** Mock of saveCatalogRecord: an in-memory store, none of the host's rules. */
-export const mockSaveCatalogRecord: SaveCatalogRecord = async <T extends CFCatalogRecordType>(
-  params: SaveCatalogRecordParams<T>,
-): Promise<SaveCatalogRecordResponse<T>> => {
-  console.log('[Mock] saveCatalogRecord called', params);
+/** Mock of saveProductSetup: an in-memory store, none of the host's rules. */
+export const mockSaveProductSetup: SaveProductSetup = async <T extends CFProductSetupType>(
+  params: SaveProductSetupParams<T>,
+): Promise<SaveProductSetupResponse<T>> => {
+  console.log('[Mock] saveProductSetup called', params);
   const { type } = params;
   let record: object;
   if (params.id === undefined) {
     record = newRecord(type, mockId(), params.fields);
   } else {
     const existing = readMockRecord(type, params.id);
-    if (!existing) throw new Error(`saveCatalogRecord: ${type} ${params.id} not found`);
+    if (!existing) throw new Error(`saveProductSetup: ${type} ${params.id} not found`);
     record = { ...existing, ...params.fields };
   }
-  writeMockRecord(type, recordId(type, record), record as CFCatalogRecord<T>);
-  return { success: true, type, record: record as CFCatalogRecord<T>, timestamp: new Date().toISOString() };
+  writeMockRecord(type, recordId(type, record), record as CFProductSetupRecord<T>);
+  return { success: true, type, record: record as CFProductSetupRecord<T>, timestamp: new Date().toISOString() };
 };
