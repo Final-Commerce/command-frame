@@ -2,7 +2,7 @@
 
 Creates or edits one setup record: a unit, unit family, modifier, booking rule set, booking resource, category or attribute.
 
-Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. Products are saved with `saveProduct`. Read records with `getProductSetup` (categories with `getCategories`) and delete them with `deleteProductSetup`.
+Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. What is required on a create and what may change on an edit follow the backend: hub-api's DTOs for units, families, modifiers, categories and attributes, and the data-layer schemas (the generated DTOs) for booking rule sets and resources. Products are saved with `saveProduct`. Read records with `getProductSetup` (categories with `getCategories`) and delete them with `deleteProductSetup`.
 
 **Action label:** a control whose press calls `saveProductSetup` carries `data-final-action="save-product-setup"`.
 
@@ -49,7 +49,7 @@ type SaveProductSetupParams =
 
 ```typescript
 { name, base: { name, abbreviation } } // create
-{ name? } // edit
+{ name } // edit: a rename, name required
 ```
 
 - The base is saved as the family's first unit (ratio 1, precision 0). It is what stock is counted in and never changes.
@@ -84,7 +84,7 @@ Partial<create> // edit
 ### `bookingResource`
 
 ```typescript
-{ kind, name, tag?, image?, seats?, outlets? } // create
+{ kind, name, tag?, image?, seats?, status?, outlets? } // create
 { kind?, name?, tag?, image?, seats?: number | null, status?, outlets? } // edit
 ```
 
@@ -104,7 +104,7 @@ Partial<create> // edit
 ### `attribute`
 
 ```typescript
-{ optionName, sortingOrder?, options: { name, order }[] } // create
+{ optionName, sortingOrder?, options?: { name, order }[] } // create
 Partial<create> // edit
 ```
 

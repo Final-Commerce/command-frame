@@ -1,4 +1,4 @@
-import { CFProduct, CFProductVariant } from '../../CommonTypes';
+import { CFProduct } from '../../CommonTypes';
 
 /**
  * A province tax exception as sent: turns some automatic out-of-province taxes off for one ship-to
@@ -13,9 +13,12 @@ export interface CFTaxExceptionInput {
   reason?: string | null;
 }
 
-/** Product-level fields. On an update only the fields sent change. */
-export interface SaveProductFields {
-  /** Required on create. */
+/**
+ * Product fields an update may change: the updatable fields of the data-layer `Product` (what public-api's
+ * generated UpdateDto takes). Only the fields sent change. Server-owned fields (`productType`, `source`,
+ * `currency`, `minorUnits`, `minPrice`, `maxPrice`) are never sent.
+ */
+export interface SaveProductUpdateFields {
   name?: string;
   description?: string;
   shortDescription?: string;
@@ -35,7 +38,23 @@ export interface SaveProductFields {
   taxType?: string | null;
   /** Replaces the whole list. `null` or `[]` clears it. */
   taxExceptions?: CFTaxExceptionInput[] | null;
-  /** A live variant of this product, shown first. On create, the `_id` of one of `variants.add`. */
+  /** A live variant of this product, shown first. */
+  defaultVariantId?: string;
+}
+
+/**
+ * Product fields of a create: `name` is required (the data-layer `Product` requires it). Nothing can be cleared
+ * yet, so no `null`s. `status` defaults to `active`.
+ */
+export interface SaveProductCreateFields extends Omit<
+  SaveProductUpdateFields,
+  'name' | 'taxTable' | 'taxType' | 'taxExceptions' | 'defaultVariantId'
+> {
+  name: string;
+  taxTable?: string;
+  taxType?: string;
+  taxExceptions?: CFTaxExceptionInput[];
+  /** The `_id` of one of `variants.add`, shown first. */
   defaultVariantId?: string;
 }
 
@@ -43,7 +62,8 @@ export interface SaveProductFields {
 export interface SaveProductVariantInput {
   /** Optional client id, so `defaultVariantId` or a sibling's `stockVariantId` can name it. */
   _id?: string;
-  name: string;
+  /** A label for hosts that show one. The data-layer `Variant` has no name: a variant needs a name or attributes. */
+  name?: string;
   sku?: string;
   barcode?: string;
   /** Integer minor units. */
@@ -66,13 +86,28 @@ export interface SaveProductVariantInput {
 }
 
 /**
- * The fields of one variant change. `costPrice: null` clears the cost; `stockVariantId: null` makes the
- * variant hold its own stock again.
+ * The fields of one variant an update may change: the updatable fields of the data-layer `Variant`, plus
+ * `manageStock` (kept on its stock rows). `productId`, `currency`, `minorUnits` and `costPriceUpdatedAt` are the
+ * server's and are refused. `costPrice: null` clears the cost; `stockVariantId: null` makes the variant hold its
+ * own stock again.
  */
-export type CFVariantChanges = Partial<Omit<CFProductVariant, '_id' | 'costPrice' | 'stockVariantId'>> & {
+export interface CFVariantChanges {
+  sku?: string;
+  barcode?: string;
+  /** Integer minor units. */
+  price?: number;
   costPrice?: number | null;
+  salePrice?: number;
+  isOnSale?: boolean;
+  images?: string[];
+  attributes?: { name: string; value: string }[];
+  allowBackorder?: boolean;
+  notSoldInPos?: boolean;
+  notSoldOnline?: boolean;
+  manageStock?: boolean;
+  unitId?: string;
   stockVariantId?: string | null;
-};
+}
 
 /** One pick rule of a composite, as hub-api's composite save takes it. */
 export interface SaveCompositePartInput {
@@ -98,17 +133,43 @@ export interface SaveCompositeItemInput {
   extraCharge: number;
 }
 
-export interface SaveProductParams {
-  /** The product to change. Absent = create a new product. */
-  productId?: string;
-  /** Create only. Default: `variable` when `variants.add` is sent, else `simple`. */
+/** Booking setup of a booking product. */
+export interface SaveProductBookingInput {
+  /** The shared rule set. On an update `null` detaches it. */
+  bookingRulesId?: string | null;
+  /** Replaces the resources that can serve this product. At least one. */
+  resourceIds?: string[];
+}
+
+/** A new product: no `productId`. `fields.name` is required, and `price` too unless it is `variable`. */
+export interface SaveProductCreateParams {
+  productId?: undefined;
+  /** Default: `variable` when `variants.add` is sent, else `simple`. Fixed once created. */
   type?: 'simple' | 'variable' | 'booking' | 'composite';
-  fields?: SaveProductFields;
-  /**
-   * Shortcuts for a product with one variant (simple, booking, composite): they change that variant.
-   * `price` is required when creating one.
-   */
+  fields: SaveProductCreateFields;
+  /** The one variant of a simple, booking or composite product. Integer minor units. */
   price?: number;
+  costPrice?: number;
+  salePrice?: number;
+  manageStock?: boolean;
+  /** Variable products: the variants to create. */
+  variants?: { add: SaveProductVariantInput[] };
+  /** Absent or `[]` = sold at every outlet. */
+  outlets?: string[];
+  /** Booking products. */
+  booking?: SaveProductBookingInput;
+  /** Composite products: required, with at least one part. */
+  composite?: { parts: SaveCompositePartInput[] };
+}
+
+/** A change to an existing product: only what is sent changes. The product type never changes. */
+export interface SaveProductUpdateParams {
+  productId: string;
+  type?: undefined;
+  fields?: SaveProductUpdateFields;
+  /** Shortcuts for a product with one variant (simple, booking, composite): they change that variant. */
+  price?: number;
+  /** `null` clears the cost. */
   costPrice?: number | null;
   salePrice?: number;
   manageStock?: boolean;
@@ -119,18 +180,16 @@ export interface SaveProductParams {
     /** Soft-deletes the variants and their inventory rows. */
     remove?: string[];
   };
-  /** Absent = leave as is. An array (including `[]` = everywhere) = sold at exactly these outlets. */
+  /** Absent = leave as is. An array = sold at exactly these outlets; `[]` hides it everywhere. */
   outlets?: string[];
   /** Booking products. */
-  booking?: {
-    /** The shared rule set. `null` detaches it. */
-    bookingRulesId?: string | null;
-    /** Replaces the resources that can serve this product. */
-    resourceIds?: string[];
-  };
-  /** Composite products: replaces every part and item. Required when creating one. */
+  booking?: SaveProductBookingInput;
+  /** Composite products: replaces every part and item. */
   composite?: { parts: SaveCompositePartInput[] };
 }
+
+/** Without `productId` a product is created; with one, only what is sent changes. */
+export type SaveProductParams = SaveProductCreateParams | SaveProductUpdateParams;
 
 export interface SaveProductResponse {
   success: boolean;

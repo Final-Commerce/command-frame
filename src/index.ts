@@ -496,9 +496,13 @@ export type {
   SaveCompositeItemInput,
   SaveCompositePartInput,
   SaveProduct,
-  SaveProductFields,
+  SaveProductBookingInput,
+  SaveProductCreateFields,
+  SaveProductCreateParams,
   SaveProductParams,
   SaveProductResponse,
+  SaveProductUpdateFields,
+  SaveProductUpdateParams,
   SaveProductVariantInput,
 } from './actions/save-product/types';
 

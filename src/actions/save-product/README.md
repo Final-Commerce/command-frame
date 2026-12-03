@@ -8,12 +8,29 @@ Creates or changes a product of any type in one call: its fields, its variants, 
 
 ## Parameters
 
+Two shapes, the way the backend has a create DTO and an update DTO. Without `productId` it is a create and `fields.name` is required. With `productId` it is an update: everything is optional and only what is sent changes. The fields match what the data-layer `Product` and `Variant` take (public-api's generated DTOs); server-owned fields (`productType`, `source`, `currency`, `minorUnits`, `costPriceUpdatedAt`) are never sent.
+
 ```typescript
-interface SaveProductParams {
-  productId?: string; // absent = create
-  type?: 'simple' | 'variable' | 'booking' | 'composite'; // create only
-  fields?: SaveProductFields;
-  price?: number; // one-variant products (simple, booking, composite)
+type SaveProductParams = SaveProductCreateParams | SaveProductUpdateParams;
+
+interface SaveProductCreateParams {
+  productId?: undefined;
+  type?: 'simple' | 'variable' | 'booking' | 'composite'; // default: variable with variants.add, else simple
+  fields: SaveProductCreateFields; // name required
+  price?: number; // required unless variable
+  costPrice?: number;
+  salePrice?: number;
+  manageStock?: boolean;
+  variants?: { add: SaveProductVariantInput[] };
+  outlets?: string[]; // absent or [] = every outlet
+  booking?: { bookingRulesId?: string; resourceIds?: string[] };
+  composite?: { parts: SaveCompositePartInput[] }; // required for a composite
+}
+
+interface SaveProductUpdateParams {
+  productId: string;
+  fields?: SaveProductUpdateFields; // all optional; null clears taxTable, taxType, taxExceptions
+  price?: number;
   costPrice?: number | null;
   salePrice?: number;
   manageStock?: boolean;
@@ -22,11 +39,26 @@ interface SaveProductParams {
     change?: { _id: string; changes: CFVariantChanges }[];
     remove?: string[];
   };
-  outlets?: string[];
+  outlets?: string[]; // [] = hidden everywhere
   booking?: { bookingRulesId?: string | null; resourceIds?: string[] };
   composite?: { parts: SaveCompositePartInput[] };
 }
 ```
+
+Required and optional, field by field:
+
+| Field                                  | Create   | Update   |
+| -------------------------------------- | -------- | -------- |
+| `fields.name`                          | required | optional |
+| every other `fields` entry             | optional | optional |
+| `price` (simple, booking, composite)   | required | optional |
+| `composite.parts` (composite)          | required | optional |
+| `variants.add[].price`                 | required | required |
+| `variants.add[].name` or `.attributes` | one of   | one of   |
+| `variants.change[]._id`                | n/a      | required |
+| `CFVariantChanges` (every field)       | n/a      | optional |
+
+`CFVariantChanges` takes only a variant's updatable fields: `sku`, `barcode`, `price`, `costPrice` (`null` clears), `salePrice`, `isOnSale`, `images`, `attributes`, `allowBackorder`, `notSoldInPos`, `notSoldOnline`, `manageStock`, `unitId`, `stockVariantId` (`null` = own stock). Any other key is refused.
 
 | Param                                            | Notes                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

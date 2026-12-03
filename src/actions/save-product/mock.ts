@@ -2,9 +2,10 @@ import { CFProduct, CFProductType, CFProductVariant, CurrencyCode } from '../../
 import { MOCK_COMPANY, MOCK_OUTLETS, MOCK_PRODUCTS, safeSerialize } from '../../demo/database';
 import {
   SaveProduct,
-  SaveProductFields,
+  SaveProductUpdateFields,
   SaveProductParams,
   SaveProductResponse,
+  SaveProductUpdateParams,
   SaveProductVariantInput,
   CFVariantChanges,
 } from './types';
@@ -51,7 +52,7 @@ const changeVariant = (variant: CFProductVariant, changes: CFVariantChanges): CF
   };
 };
 
-const applyFields = (product: CFProduct, fields: SaveProductFields): CFProduct => ({
+const applyFields = (product: CFProduct, fields: SaveProductUpdateFields): CFProduct => ({
   ...product,
   name: fields.name ?? product.name,
   description: fields.description ?? product.description,
@@ -72,8 +73,10 @@ export const mockSaveProduct: SaveProduct = async (params: SaveProductParams): P
   const existing = params.productId ? MOCK_PRODUCTS.find((p) => p._id === params.productId) : undefined;
   if (params.productId && !existing) throw new Error(`saveProduct: product ${params.productId} not found`);
 
-  const additions = params.variants?.add ?? [];
-  const removed = (params.variants?.remove ?? []).filter((id) => existing?.variants.some((v) => v._id === id));
+  // A create only sends `add`; read both shapes as the update's.
+  const variantSet: SaveProductUpdateParams['variants'] = params.variants;
+  const additions = variantSet?.add ?? [];
+  const removed = (variantSet?.remove ?? []).filter((id) => existing?.variants.some((v) => v._id === id));
   const shortcut: CFVariantChanges = {
     ...(params.price !== undefined ? { price: params.price } : {}),
     ...(params.costPrice !== undefined ? { costPrice: params.costPrice } : {}),
@@ -126,7 +129,7 @@ export const mockSaveProduct: SaveProduct = async (params: SaveProductParams): P
   } else {
     const live = existing.variants.filter((v) => !removed.includes(v._id));
     const only = existing.variants.length === 1 ? existing.variants[0]._id : undefined;
-    const changes = [...(params.variants?.change ?? [])];
+    const changes = [...(variantSet?.change ?? [])];
     if (only && Object.keys(shortcut).length > 0) changes.push({ _id: only, changes: shortcut });
     const fresh = additions.map(newVariant);
     product = applyFields(

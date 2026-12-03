@@ -46,8 +46,9 @@ export interface CFUnitFamilyCreateFields {
   /** The unit stock is counted in. Saved as the family's first unit; it never changes. */
   base: { name: string; abbreviation: string };
 }
+/** A rename: hub-api's RenameFamilyDto requires the name. */
 export interface CFUnitFamilyEditFields {
-  name?: string;
+  name: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -150,13 +151,14 @@ export interface CFBookingResourceCreateFields {
   tag?: string;
   image?: string;
   seats?: number;
+  /** Default `active`. */
+  status?: 'active' | 'inactive';
   /** Replaces where it works. Empty or absent = every outlet. */
   outlets?: CFBookingResourceOutlet[];
 }
 /** `seats: null` = back to one booking at a time. */
 export type CFBookingResourceEditFields = Partial<Omit<CFBookingResourceCreateFields, 'seats'>> & {
   seats?: number | null;
-  status?: 'active' | 'inactive';
 };
 
 // ---------------------------------------------------------------------------
@@ -177,8 +179,8 @@ export interface CFAttributeCreateFields {
   /** The option, e.g. "Size". */
   optionName: string;
   sortingOrder?: number;
-  /** Its values in order, e.g. S, M, L. Replaces them all on an edit. */
-  options: { name: string; order: number }[];
+  /** Its values in order, e.g. S, M, L. Default none. Replaces them all on an edit. */
+  options?: { name: string; order: number }[];
 }
 export type CFAttributeEditFields = Partial<CFAttributeCreateFields>;
 
