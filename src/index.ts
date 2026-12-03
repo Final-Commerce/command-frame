@@ -1257,6 +1257,7 @@ export type {
 export type {
   GetCustomTableData,
   GetCustomTableDataParams,
+  GetCustomTableDataRefusal,
   GetCustomTableDataResponse,
 } from './actions/get-custom-table-data/types';
 

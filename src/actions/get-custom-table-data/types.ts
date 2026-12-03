@@ -40,6 +40,7 @@ export interface GetCustomTableDataParams {
  * On a published website (read only): only a table the store has shared with its websites. A public
  * table gives every row; a per-customer table gives only the signed-in shopper's own rows. Either way a
  * row carries only the shared columns. Anything else resolves `success: false` with `code` and `reason`;
- * it never throws on a website, so a page shows `reason` instead of breaking.
+ * a refusal never throws on a website, so a page shows `reason` instead of breaking. A `query` the engine
+ * cannot run still throws, as it does on a till.
  */
 export type GetCustomTableData = <T = any>(params?: GetCustomTableDataParams) => Promise<GetCustomTableDataResponse<T>>;
