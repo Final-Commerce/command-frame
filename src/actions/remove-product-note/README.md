@@ -2,13 +2,15 @@
 
 Removes the note from a specific product line item in the cart, or from the current active product context if `internalId` is omitted.
 
+**Action label:** a control whose press calls `removeProductNote` carries `data-final-action="remove-product-note"`.
+
 ## Parameters
 
 ### `RemoveProductNoteParams`
 
 ```typescript
 interface RemoveProductNoteParams {
-    internalId?: string;    // Optional: The internalId of the cart item to modify
+  internalId?: string; // Optional: The internalId of the cart item to modify
 }
 ```
 
@@ -24,9 +26,9 @@ If omitted, the note is removed from the current active product context instead 
 
 ```typescript
 interface RemoveProductNoteResponse {
-    success: boolean;
-    internalId?: string;   // Only present when internalId was provided
-    timestamp: string;
+  success: boolean;
+  internalId?: string; // Only present when internalId was provided
+  timestamp: string;
 }
 ```
 
@@ -42,7 +44,7 @@ import { command } from '@final-commerce/command-frame';
 
 // Remove the note from a specific cart item
 await command.removeProductNote({
-    internalId: internalId
+  internalId: 'abc123',
 });
 
 // Remove the note from the current active product context

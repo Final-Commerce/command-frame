@@ -2,17 +2,19 @@
 
 Returns the employee (active user) signed into the POS, or `null`.
 
+**Action label:** a control whose press calls `getActiveUser` carries `data-final-action="get-active-user"`.
+
 ## Parameters
 
 None.
 
 ## Response
 
-| Field       | Type     | Description |
-| :---------- | :------- | :---------- |
-| `success`   | `boolean` | |
-| `user`      | [`CFActiveUser`](../../types/README.md#cfactiveuser) ` \| null` | |
-| `timestamp` | `string` | |
+| Field       | Type                                                            | Description |
+| :---------- | :-------------------------------------------------------------- | :---------- |
+| `success`   | `boolean`                                                       |             |
+| `user`      | [`CFActiveUser`](../../types/README.md#cfactiveuser) ` \| null` |             |
+| `timestamp` | `string`                                                        |             |
 
 ## Example
 
@@ -24,8 +26,8 @@ const { user } = await command.getActiveUser();
 
 Publishes the active user snapshot on the `users` channel:
 
-| Channel  | Event             | Payload                          |
-| :------- | :---------------- | :-------------------------------- |
-| `users`  | `get-active-user` | `{ user: CFActiveUser \| null }` |
+| Channel | Event             | Payload                          |
+| :------ | :---------------- | :------------------------------- |
+| `users` | `get-active-user` | `{ user: CFActiveUser \| null }` |
 
 See [`setActiveUser`](../set-active-user/README.md).

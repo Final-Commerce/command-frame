@@ -2,12 +2,16 @@
 export type VoidOrderOutcome = 'voided' | 'refunded';
 
 export interface VoidOrderParams {
-  /** Order to void; defaults to the active order. */
+  /**
+   * Order to void. Omit for the live cart's order (resumed, or part-paid). A finished
+   * sale kept for receipts after payment is not the cart's order — pass its id.
+   */
   orderId?: string;
   /**
-   * Optional cashier-facing reason. On a pure void, recorded on the void audit
-   * row and carried on the `order-voided` event. On the refund branch it rides
-   * the event only — the refund dispatcher does not consume it.
+   * Optional cashier-facing reason. Recorded on both branches — the void audit
+   * trail on a pure void, and (verbatim) on the persisted refund plus its own
+   * audit trail on the refund branch — and always carried on the
+   * `order-voided` event either way.
    */
   reason?: string;
 }
@@ -17,7 +21,8 @@ export interface VoidOrderResponse {
   orderId: string;
   /**
    * `voided`   — nothing was captured; pure state transition to voided × cancelled.
-   * `refunded` — captured split legs were refunded to their original tenders;
+   * `refunded` — captured payments (a deposit / split legs, or the whole
+   *              payment of a paid order never fulfilled) were refunded to their original tenders;
    *              order lands refunded × cancelled (financially equivalent to a
    *              void, but the capture + payout stay on the audit trail).
    */

@@ -6,6 +6,8 @@ Performs batch variant operations on a product: add new variants, update existin
 
 Mirrors hub-api's `POST product/variants` semantics: additions are full variant docs (client `_id` honored) that dense-seed inventory rows and flip the product's `productType` to `'variable'`; deletions soft-delete the variants AND their inventory rows (spec §6.6).
 
+**Action label:** a control whose press calls `editProductVariants` carries `data-final-action="edit-product-variants"`.
+
 > **Manage-scoped command.** This is a Manage administrative command (product catalog management), not a kaching POS-runtime command — there is no kaching command-frame handler for it.
 
 ## Parameters
@@ -76,3 +78,8 @@ const result = await command.editProductVariants({
 });
 console.log(result.added, result.changed, result.deleted);
 ```
+
+## Composite lines (FT-83)
+
+Not for a composite line: its variant is the composite itself, and what was picked lives in `components[]`. Remove the
+line and add it again with new picks. (The kaching host does not implement this action.)

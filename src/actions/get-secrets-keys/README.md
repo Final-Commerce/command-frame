@@ -2,6 +2,8 @@
 
 Retrieves the list of secret keys available to the extension. Secrets can be company-level (shared across extensions) or extension-level (scoped to a specific extension).
 
+**Action label:** a control whose press calls `getSecretsKeys` carries `data-final-action="get-secrets-keys"`.
+
 ## Parameters
 
 ### `GetSecretsKeysParams`
@@ -49,7 +51,7 @@ console.log(result.keys); // e.g. ['api-key', 'webhook-url']
 
 ```typescript
 const result = await command.getSecretsKeys({
-  extensionId: 'your-extension-id'
+  extensionId: 'your-extension-id',
 });
 console.log(result.keys);
 ```

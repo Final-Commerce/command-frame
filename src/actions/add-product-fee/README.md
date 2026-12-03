@@ -2,6 +2,8 @@
 
 Adds a fee to a specific product line item in the cart, or to the current active product if no `internalId` is given.
 
+**Action label:** a control whose press calls `addProductFee` carries `data-final-action="add-product-fee"`.
+
 **Fees STACK**: a product line can carry multiple fees — each call APPENDS another fee to the line (it never replaces an existing one). To change a fee, remove it first with `removeProductFee({ internalId, index })` (0-based, in the order fees were added), then add the new one. `removeProductFee` without `index` clears ALL fees on the line.
 
 ## Parameters
@@ -10,11 +12,11 @@ Adds a fee to a specific product line item in the cart, or to the current active
 
 ```typescript
 interface AddProductFeeParams {
-    amount: number;         // Required
-    internalId?: string;    // Optional: The internalId of the cart item to modify
-    isPercent?: boolean;    // Optional, default: false
-    label?: string;         // Optional, default: "Fee"
-    applyTaxes?: boolean;   // Optional, default: false
+  amount: number; // Required
+  internalId?: string; // Optional: The internalId of the cart item to modify
+  isPercent?: boolean; // Optional, default: false
+  label?: string; // Optional, default: "Fee"
+  applyTaxes?: boolean; // Optional, default: false
 }
 ```
 
@@ -44,13 +46,13 @@ Whether taxes should be calculated on this fee. When `true`, the fee is taxed us
 
 ```typescript
 interface AddProductFeeResponse {
-    success: boolean;
-    amount: number;
-    isPercent: boolean;
-    label: string;
-    applyTaxes: boolean;
-    internalId?: string;  // Only present when internalId was passed in the request
-    timestamp: string;
+  success: boolean;
+  amount: number;
+  isPercent: boolean;
+  label: string;
+  applyTaxes: boolean;
+  internalId?: string; // Only present when internalId was passed in the request
+  timestamp: string;
 }
 ```
 
@@ -64,9 +66,9 @@ const { internalId } = await command.addProductToCart({ variantId: 'v123' });
 
 // 2. Add fee to that specific item
 await command.addProductFee({
-    internalId: internalId,
-    amount: 200, // $2.00 in minor units
-    label: 'Recycling Fee'
+  internalId: internalId,
+  amount: 200, // $2.00 in minor units
+  label: 'Recycling Fee',
 });
 ```
 
@@ -79,6 +81,15 @@ await command.addProductFee({
 - Throws if `internalId` is provided but doesn't match any item currently in the cart.
 - Throws if `internalId` is omitted and there is no active product context to fall back to.
 
+## Paid orders
+
+Refused while the order in this cart has any payment on it — a split leg, a part payment, or paid in full: its items, amounts and customer can no longer be changed. The call rejects with `addProductFee: this order already has a payment on it, so its items, amounts and customer can no longer be changed…` (or `… is paid`), and the cart is left as it was. Check `itemsLocked` from [`getCurrentCart`](../get-current-cart/README.md) to disable the control up front. To move on: [`releaseFromCart`](../release-from-cart/README.md) (saves the order as it is), finish paying, or void the order.
+
 ## Events
 
 Publishes a `product-fee-added` event on the `cart` topic with the updated product and the fee that was applied.
+
+## Composite lines (FT-83)
+
+A taxable fee (`applyTaxes: true`) on a composite taxed by its items is refused: the line has no table for it to
+inherit. An untaxed fee, or any fee on a composite with a tax group, is added as usual.

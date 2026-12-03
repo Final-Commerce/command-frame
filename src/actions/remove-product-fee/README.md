@@ -2,14 +2,16 @@
 
 Removes ONE fee (by 0-based `index`, in the order fees were added) or — when `index` is omitted — clears ALL fees from a specific cart line item, or from the current active product if no `internalId` is given. Fees stack (`addProductFee` appends), so per-fee removal is how a single fee is edited: remove at its index, then re-add.
 
+**Action label:** a control whose press calls `removeProductFee` carries `data-final-action="remove-product-fee"`.
+
 ## Parameters
 
 ### `RemoveProductFeeParams`
 
 ```typescript
 interface RemoveProductFeeParams {
-    internalId?: string;
-    index?: number;
+  internalId?: string;
+  index?: number;
 }
 ```
 
@@ -27,9 +29,10 @@ The `internalId` of the cart line item to remove fee(s) from. This ID is returne
 
 ```typescript
 interface RemoveProductFeeResponse {
-    success: boolean;
-    internalId?: string;  // Only present when internalId was passed in the request
-    timestamp: string;
+  success: boolean;
+  internalId?: string; // Only present when internalId was passed in the request
+  index?: number; // Echoed when a single fee was targeted
+  timestamp: string;
 }
 ```
 
@@ -49,6 +52,10 @@ await command.removeProductFee();
 
 - Throws `Product with ID ${internalId} not found in cart` if `internalId` is provided but doesn't match any item currently in the cart.
 - Throws `No active product. Provide internalId or use setActiveProduct first.` if `internalId` is omitted and there is no active product context to fall back to.
+
+## Paid orders
+
+Refused while the order in this cart has any payment on it — a split leg, a part payment, or paid in full: its items, amounts and customer can no longer be changed. The call rejects with `removeProductFee: this order already has a payment on it, so its items, amounts and customer can no longer be changed…` (or `… is paid`), and the cart is left as it was. Check `itemsLocked` from [`getCurrentCart`](../get-current-cart/README.md) to disable the control up front. To move on: [`releaseFromCart`](../release-from-cart/README.md) (saves the order as it is), finish paying, or void the order.
 
 ## Events
 

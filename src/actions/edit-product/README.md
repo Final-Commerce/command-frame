@@ -4,6 +4,8 @@ Updates product metadata (name, description, status, etc.) for an existing produ
 
 **Low-level: edits only the product document.** Use `createProductWithVariants` for the full deerlake-style nested create.
 
+**Action label:** a control whose press calls `editProduct` carries `data-final-action="edit-product"`.
+
 > **Manage-only.** This is an administrative command scoped to the Manage app (product catalog admin). It has no kaching POS-runtime handler.
 
 ## Parameters

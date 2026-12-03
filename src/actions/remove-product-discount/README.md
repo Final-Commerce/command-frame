@@ -2,13 +2,15 @@
 
 Removes the discount(s) from a product in the cart. Applies to a specific line item when `internalId` is given, or to the current active product context otherwise.
 
+**Action label:** a control whose press calls `removeProductDiscount` carries `data-final-action="remove-product-discount"`.
+
 ## Parameters
 
 ### `RemoveProductDiscountParams`
 
 ```typescript
 interface RemoveProductDiscountParams {
-    internalId?: string;   // Optional: The internalId of the cart item to modify
+  internalId?: string; // Optional: The internalId of the cart item to modify
 }
 ```
 
@@ -24,9 +26,9 @@ If provided, the discounts are cleared from that cart line item and the updated 
 
 ```typescript
 interface RemoveProductDiscountResponse {
-    success: boolean;
-    internalId?: string;  // Present only when internalId was passed in
-    timestamp: string;
+  success: boolean;
+  internalId?: string; // Present only when internalId was passed in
+  timestamp: string;
 }
 ```
 
@@ -49,6 +51,10 @@ await command.removeProductDiscount();
 
 - `Product with ID <id> not found in cart` — thrown when `internalId` is passed but no matching line item exists in the cart.
 - `"No active product. Provide internalId or use setActiveProduct first."` — thrown when `internalId` is omitted and there is no active product context.
+
+## Paid orders
+
+Refused while the order in this cart has any payment on it — a split leg, a part payment, or paid in full: its items, amounts and customer can no longer be changed. The call rejects with `removeProductDiscount: this order already has a payment on it, so its items, amounts and customer can no longer be changed…` (or `… is paid`), and the cart is left as it was. Check `itemsLocked` from [`getCurrentCart`](../get-current-cart/README.md) to disable the control up front. To move on: [`releaseFromCart`](../release-from-cart/README.md) (saves the order as it is), finish paying, or void the order.
 
 ## Events
 

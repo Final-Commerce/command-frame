@@ -5,6 +5,8 @@ amount a cash payment would actually charge. Read-only: no cart or order state
 changes. When the company has **no** cash-rounding setting, `roundedAmount`
 equals `amount` and `cashRounding` is `0`.
 
+**Action label:** a control whose press calls `getCashRoundingAmount` carries `data-final-action="get-cash-rounding-amount"`.
+
 Built for flow-owned cash tender UIs: fetch the rounded total, show it to the
 cashier, collect the tendered cash, then call
 `cashPayment({ amount, tenderedAmount })` — the response's `change` accounts
@@ -31,9 +33,9 @@ interface GetCashRoundingAmountParams {
 ```typescript
 interface GetCashRoundingAmountResponse {
   success: boolean;
-  amount: number;        // the input amount (minor units)
+  amount: number; // the input amount (minor units)
   roundedAmount: number; // after cash rounding (minor units)
-  cashRounding: number;  // signed delta: roundedAmount - amount
+  cashRounding: number; // signed delta: roundedAmount - amount
   timestamp: string;
 }
 ```
@@ -49,8 +51,8 @@ const { roundedAmount, cashRounding } = await command.getCashRoundingAmount();
 // ...display roundedAmount, collect cash from the customer...
 
 const result = await command.cashPayment({
-  amount: roundedAmount,     // or the original balance — the POS rounds again
-  tenderedAmount: 2000,      // $20.00 handed over
+  amount: roundedAmount, // or the original balance — the POS rounds again
+  tenderedAmount: 2000, // $20.00 handed over
 });
 console.log(`Change due (minor units): ${result.change}`);
 ```

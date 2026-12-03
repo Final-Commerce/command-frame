@@ -2,6 +2,8 @@
 
 Retrieves the customer currently assigned to the POS session (active cart context), or `null` if none.
 
+**Action label:** a control whose press calls `getActiveCustomer` carries `data-final-action="get-active-customer"`.
+
 ## Parameters
 
 None.
@@ -10,11 +12,11 @@ None.
 
 `Promise<GetActiveCustomerResponse>`
 
-| Field       | Type     | Description |
-| :---------- | :------- | :---------- |
-| `success`   | `boolean` | `true` on success. |
+| Field       | Type                                                                    | Description                |
+| :---------- | :---------------------------------------------------------------------- | :------------------------- |
+| `success`   | `boolean`                                                               | `true` on success.         |
 | `customer`  | [`CFActiveCustomer`](../../types/README.md#cfactivecustomer) ` \| null` | Active customer or `null`. |
-| `timestamp` | `string` | ISO timestamp. |
+| `timestamp` | `string`                                                                | ISO timestamp.             |
 
 ## Example Usage
 
@@ -28,9 +30,9 @@ const { customer } = await command.getActiveCustomer();
 
 Publishes the active customer snapshot on the `customers` channel:
 
-| Channel     | Event                  | Payload |
-| :---------- | :---------------------- | :------ |
-| `customers` | `get-active-customer`   | `{ customer: CFActiveCustomer \| null }` |
+| Channel     | Event                 | Payload                                  |
+| :---------- | :-------------------- | :--------------------------------------- |
+| `customers` | `get-active-customer` | `{ customer: CFActiveCustomer \| null }` |
 
 ## Notes
 

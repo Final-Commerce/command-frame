@@ -2,6 +2,8 @@
 
 Parks (saves) the current order for later retrieval. The cart is cleared after parking.
 
+**Action label:** a control whose press calls `parkOrder` carries `data-final-action="park-order"`.
+
 ## Parameters
 
 None
@@ -10,11 +12,11 @@ None
 
 `Promise<ParkOrderResponse>`
 
-| Field       | Type     | Description                               |
-| :---------- | :------- | :---------------------------------------- |
+| Field       | Type      | Description                                  |
+| :---------- | :-------- | :------------------------------------------- |
 | `success`   | `boolean` | `true` if the order was parked successfully. |
-| `order`     | `ActiveOrder` | The parked order object with all details. |
-| `timestamp` | `string` | ISO date string of when the action occurred. |
+| `order`     | `CFOrder` | The parked order object with all details.    |
+| `timestamp` | `string`  | ISO date string of when the action occurred. |
 
 ## Usage
 
@@ -43,7 +45,7 @@ console.log('Parked order:', result.order);
 ## Notes
 
 - The cart is automatically cleared after parking the order
-- Parked orders can be retrieved using `resumeParkedOrder`
+- Parked orders can be retrieved using `resumeParkedOrder` (or `resumeOrder`, which also resumes orders that weren't parked). To set an order aside without putting it on hold, use `releaseFromCart`.
 - Parked orders can be deleted using `deleteParkedOrder`
 - The returned order object includes all order details including line items, custom sales, totals, customer, and payment information
 

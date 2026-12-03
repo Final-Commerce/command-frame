@@ -2,6 +2,8 @@
 
 Shows a notification message to the user.
 
+**Action label:** a control whose press calls `showNotification` carries `data-final-action="show-notification"`.
+
 ## Parameters
 
 ### `ShowNotificationParams`
@@ -9,7 +11,7 @@ Shows a notification message to the user.
 ```typescript
 interface ShowNotificationParams {
   message: string;
-  type?: "success" | "error" | "info" | "warning";
+  type?: 'success' | 'error' | 'info' | 'warning';
 }
 ```
 

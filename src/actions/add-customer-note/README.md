@@ -2,6 +2,8 @@
 
 Adds a note to a customer's record.
 
+**Action label:** a control whose press calls `addCustomerNote` carries `data-final-action="add-customer-note"`.
+
 ## Parameters
 
 - `note` (string, required): The note text to add
@@ -11,23 +13,23 @@ Adds a note to a customer's record.
 
 ```typescript
 {
-    success: boolean;
-    customerId: string;
-    noteId: string;
-    note: string;
-    timestamp: string;
+  success: boolean;
+  customerId: string;
+  noteId: string;
+  note: string;
+  timestamp: string;
 }
 ```
 
 ## Usage
 
 ```typescript
-import { command } from "@final-commerce/command-frame";
+import { command } from '@final-commerce/command-frame';
 
 // Add a note to a customer
 await command.addCustomerNote({
-    customerId: "691df9c6c478bada1fb23d31",
-    note: "Preferred delivery time: 2-4pm"
+  customerId: '691df9c6c478bada1fb23d31',
+  note: 'Preferred delivery time: 2-4pm',
 });
 ```
 

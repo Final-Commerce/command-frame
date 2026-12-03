@@ -2,6 +2,8 @@
 
 Edits an existing custom sale line in the cart of the parent window. Look up the line by the `customSaleId` returned from [`addCustomSale`](../add-custom-sale/README.md); only the fields you pass are changed.
 
+**Action label:** a control whose press calls `editCustomSale` carries `data-final-action="edit-custom-sale"`.
+
 ## Parameters
 
 ### `EditCustomSaleParams`
@@ -44,10 +46,10 @@ interface EditCustomSaleResponse {
 ## Example
 
 ```typescript
-const sale = await commandFrame.addCustomSale({ label: 'Setup fee', price: 2500, applyTaxes: true });
+const sale = await command.addCustomSale({ label: 'Setup fee', price: 2500, applyTaxes: true });
 
 // Customer wants three of them:
-await commandFrame.editCustomSale({ customSaleId: sale.customSaleId, quantity: 3 });
+await command.editCustomSale({ customSaleId: sale.customSaleId, quantity: 3 });
 ```
 
 ## Errors
@@ -62,3 +64,7 @@ await commandFrame.editCustomSale({ customSaleId: sale.customSaleId, quantity: 3
 ## Notes
 
 - The edit is published internally as a `product-updated` event on the `cart` channel (there is currently no dedicated custom-sale cart event).
+
+## Paid orders
+
+Refused while the order in this cart has any payment on it — a split leg, a part payment, or paid in full: its items, amounts and customer can no longer be changed. The call rejects with `editCustomSale: this order already has a payment on it, so its items, amounts and customer can no longer be changed…` (or `… is paid`), and the cart is left as it was. Check `itemsLocked` from [`getCurrentCart`](../get-current-cart/README.md) to disable the control up front. To move on: [`releaseFromCart`](../release-from-cart/README.md) (saves the order as it is), finish paying, or void the order.

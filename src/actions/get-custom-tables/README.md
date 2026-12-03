@@ -2,6 +2,8 @@
 
 Retrieves a list of all custom tables from the parent application's local database.
 
+**Action label:** a control whose press calls `getCustomTables` carries `data-final-action="get-custom-tables"`.
+
 ## Parameters
 
 This command does not accept any parameters.
@@ -12,9 +14,9 @@ This command does not accept any parameters.
 
 ```typescript
 interface GetCustomTablesResponse {
-    success: boolean;
-    customTables: CFCustomTable[];
-    timestamp: string;
+  success: boolean;
+  customTables: CFCustomTable[];
+  timestamp: string;
 }
 ```
 
@@ -28,13 +30,13 @@ An array of custom table objects. Each custom table has the following structure:
 
 ```typescript
 type CFCustomTable = BaseEntity & {
-    name: string;
-    description?: string;
-    metadata?: Array<{
-        key: string;
-        value: any;
-    }>;
-}
+  name: string;
+  description?: string;
+  metadata?: Array<{
+    key: string;
+    value: any;
+  }>;
+};
 ```
 
 **Fields:**
@@ -68,8 +70,8 @@ import { command } from '@final-commerce/command-frame';
 const result = await command.getCustomTables();
 
 console.log('Custom Tables:', result.customTables);
-result.customTables.forEach(table => {
-    console.log(`Table: ${table.name} (ID: ${table._id})`);
+result.customTables.forEach((table) => {
+  console.log(`Table: ${table.name} (ID: ${table._id})`);
 });
 ```
 
@@ -112,4 +114,3 @@ If the retrieval fails, the handler will throw an error. This is rare and typica
 - Use `getCustomTableData` to retrieve the actual data stored in a custom table
 - On first use after app startup, the handler waits for the custom tables collection's initial sync to finish (bounded by an internal timeout) before querying
 - The underlying custom table record only carries `_id`, `name`, `description`, `createdAt`, and `updatedAt` — `metadata` is part of the published type but is not currently populated by this handler
-

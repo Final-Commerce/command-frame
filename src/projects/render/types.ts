@@ -11,6 +11,7 @@ import type {
   GetOrders,
   GetRefunds,
   GetTaxTables,
+  GetCustomStockActions,
   AddProductDiscount,
   AddProductToCart,
   RemoveProductFromCart,
@@ -20,21 +21,38 @@ import type {
   GetFinalContext,
   AddProductNote,
   AddProductFee,
+  GetProductModifierSelections,
+  GetCompositePrice,
+  GetCompositeAvailability,
+  SetProductModifierSelections,
   SetActiveProductFee,
   SetActiveProductDiscount,
   GetActiveProduct,
   SetActiveProduct,
   AdjustInventory,
+  SetVariantUnavailable,
   AddOrderNote,
   AddCartFee,
   ClearCart,
   ParkOrder,
   ResumeParkedOrder,
+  ResumeOrder,
+  SetOrderMetadata,
+  AssignOrderUser,
+  ReleaseFromCart,
+  SetOrderType,
+  SetScheduledFor,
+  SetTaxOverride,
+  SetOrderStatus,
+  GetOrderStatuses,
   DeleteParkedOrder,
   VoidOrder,
   InitiateRefund,
   CashPayment,
+  RecordExternalPayment,
   GetCashRoundingAmount,
+  GetCashChange,
+  GetOrdersSummary,
   TapToPayPayment,
   TerminalPayment,
   ExtensionPayment,
@@ -45,6 +63,7 @@ import type {
   RemoveCustomerFromCart,
   GoToStationHome,
   OpenCashDrawer,
+  OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
   AuthenticateUser,
@@ -126,11 +145,59 @@ import type {
   UploadImage,
   GetImages,
   DeleteImage,
+  GetBookingResources,
+  GetBookingAvailability,
+  GetBookingRentalEnds,
+  GetBookings,
+  HoldBooking,
+  AddBookingToCart,
+  RemoveBookingFromCart,
+  CancelBooking,
+  CreatePaymentLink,
+  ChargeMoto,
+  StartCheckout,
+  AttachCheckoutContact,
+  GetAddressOptions,
+  SetOrderAddress,
+  GetShippingOptions,
+  SelectShippingOption,
+  SetOutlet,
+  ResumeCheckout,
+  GetCheckoutStatus,
+  GetShopperAccount,
+  RequestShopperCode,
+  SignInShopper,
+  SignOutShopper,
+  GetShopperOrders,
+  GetShopperOrder,
+  SearchAddresses,
+  GetAddressDetails,
+  GetMotoConfig,
+  GetLoyalty,
+  FindLoyaltyMember,
+  StartLoyaltyCheck,
+  ConfirmLoyaltyCheck,
+  JoinLoyalty,
+  ApplyLoyaltyReward,
+  RemoveLoyaltyReward,
+  GetTimeClockStatus,
 } from '../../index';
 
 export interface RenderProviderActions {
   exampleFunction: ExampleFunction;
   getProducts: GetProducts;
+  // Booking (FT-0064): every one of these is answered from the host's own synced data and works
+  // offline — availability is computed on the device from the rules, and a hold is written there
+  // too. What that costs is the guarantee: two tills with no line between them can both take the
+  // same window, and the shop resolves it afterwards like any other double booking.
+  getBookingResources: GetBookingResources;
+  getBookingAvailability: GetBookingAvailability;
+  getBookingRentalEnds: GetBookingRentalEnds;
+  getBookings: GetBookings;
+  holdBooking: HoldBooking;
+  addBookingToCart: AddBookingToCart;
+  removeBookingFromCart: RemoveBookingFromCart;
+  cancelBooking: CancelBooking;
   addCustomSale: AddCustomSale;
   editCustomSale: EditCustomSale;
   getCustomers: GetCustomers;
@@ -150,26 +217,87 @@ export interface RenderProviderActions {
   getFinalContext: GetFinalContext;
   addProductNote: AddProductNote;
   addProductFee: AddProductFee;
+  getProductModifierSelections: GetProductModifierSelections;
+  getCompositePrice: GetCompositePrice;
+  getCompositeAvailability: GetCompositeAvailability;
+  setProductModifierSelections: SetProductModifierSelections;
   setActiveProductFee: SetActiveProductFee;
   setActiveProductDiscount: SetActiveProductDiscount;
   getActiveProduct: GetActiveProduct;
   setActiveProduct: SetActiveProduct;
   adjustInventory: AdjustInventory;
+  setVariantUnavailable: SetVariantUnavailable;
+  getCustomStockActions: GetCustomStockActions;
   addOrderNote: AddOrderNote;
   addCartFee: AddCartFee;
   clearCart: ClearCart;
   parkOrder: ParkOrder;
   resumeParkedOrder: ResumeParkedOrder;
+  resumeOrder: ResumeOrder;
+  setOrderMetadata: SetOrderMetadata;
+  assignOrderUser: AssignOrderUser;
+  releaseFromCart: ReleaseFromCart;
+  setOrderType: SetOrderType;
+  setScheduledFor: SetScheduledFor;
+  setTaxOverride: SetTaxOverride;
+  setOrderStatus: SetOrderStatus;
+  getOrderStatuses: GetOrderStatuses;
   deleteParkedOrder: DeleteParkedOrder;
   voidOrder: VoidOrder;
   initiateRefund: InitiateRefund;
   cashPayment: CashPayment;
+  recordExternalPayment: RecordExternalPayment;
   getCashRoundingAmount: GetCashRoundingAmount;
+  getCashChange: GetCashChange;
+  getOrdersSummary: GetOrdersSummary;
   tapToPayPayment: TapToPayPayment;
   terminalPayment: TerminalPayment;
   extensionPayment: ExtensionPayment;
   redeemPayment: RedeemPayment;
   integrationPayment: IntegrationPayment;
+  createPaymentLink: CreatePaymentLink;
+  chargeMoto: ChargeMoto;
+  /**
+   * ONLINE checkout — served only by the storefront runtime (a published
+   * website). The till tenders above are refused there, and this is refused on
+   * a register, because the two declare different things to the card networks.
+   */
+  startCheckout: StartCheckout;
+  attachCheckoutContact: AttachCheckoutContact;
+  /** Shipping, on the till (ship-to) and the website alike. The runtime prices; the flow renders. */
+  getAddressOptions: GetAddressOptions;
+  searchAddresses: SearchAddresses;
+  getAddressDetails: GetAddressDetails;
+  setOrderAddress: SetOrderAddress;
+  getShippingOptions: GetShippingOptions;
+  selectShippingOption: SelectShippingOption;
+  getOutlets: GetOutlets;
+  setOutlet: SetOutlet;
+  /**
+   * The RETURN LEG of an online checkout, after a redirect payment method or
+   * 3-D Secure sent the shopper away and back. Storefront-only, like
+   * `startCheckout`, and safe to call on every page load.
+   */
+  resumeCheckout: ResumeCheckout;
+  /** Where an online order stands now, by its order password. Storefront-only. */
+  getCheckoutStatus: GetCheckoutStatus;
+  /** The shopper account on a store's website (sign in, this store's orders). Storefront-only. */
+  getShopperAccount: GetShopperAccount;
+  requestShopperCode: RequestShopperCode;
+  signInShopper: SignInShopper;
+  signOutShopper: SignOutShopper;
+  getShopperOrders: GetShopperOrders;
+  getShopperOrder: GetShopperOrder;
+  getMotoConfig: GetMotoConfig;
+  // Loyalty (Engage): the host asks Engage with its own sign-in and puts what it answers on the
+  // cart itself; a flow never handles a token, a hold's label or a customer's email or phone.
+  getLoyalty: GetLoyalty;
+  findLoyaltyMember: FindLoyaltyMember;
+  startLoyaltyCheck: StartLoyaltyCheck;
+  confirmLoyaltyCheck: ConfirmLoyaltyCheck;
+  joinLoyalty: JoinLoyalty;
+  applyLoyaltyReward: ApplyLoyaltyReward;
+  removeLoyaltyReward: RemoveLoyaltyReward;
   addNonRevenueItem: AddNonRevenueItem;
   addCustomerNote: AddCustomerNote;
   removeCustomerNote: RemoveCustomerNote;
@@ -177,6 +305,7 @@ export interface RenderProviderActions {
   removeCartDiscount: RemoveCartDiscount;
   goToStationHome: GoToStationHome;
   openCashDrawer: OpenCashDrawer;
+  openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;
   authenticateUser: AuthenticateUser;
@@ -239,7 +368,6 @@ export interface RenderProviderActions {
   getInventory: GetInventory;
   getStockHistory: GetStockHistory;
   getProductVisibility: GetProductVisibility;
-  getOutlets: GetOutlets;
   // Category & attribute CRUD
   addCategory: AddCategory;
   editCategory: EditCategory;
@@ -259,4 +387,5 @@ export interface RenderProviderActions {
   uploadImage: UploadImage;
   getImages: GetImages;
   deleteImage: DeleteImage;
+  getTimeClockStatus: GetTimeClockStatus;
 }

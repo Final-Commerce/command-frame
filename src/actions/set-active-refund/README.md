@@ -2,11 +2,13 @@
 
 Loads the order for the given `orderId`, sets it as the active order, and resets refund details to a fresh state. (The host-side refund popup is disabled as of kaching 1.9.5-preprod.4 — no UI opens; flows own the refund UI.)
 
+**Action label:** a control whose press calls `setActiveRefund` carries `data-final-action="set-active-refund"`.
+
 ## Parameters
 
-| Field      | Type     | Required |
-| :--------- | :------- | :------- |
-| `orderId`  | `string` | Yes      |
+| Field     | Type     | Required |
+| :-------- | :------- | :------- |
+| `orderId` | `string` | Yes      |
 
 ## Response
 
@@ -26,7 +28,7 @@ Loads the order for the given `orderId`, sets it as the active order, and resets
 await command.setActiveRefund({ orderId: 'order_123' });
 ```
 
-For full refund UX, use [`initiateRefund`](../initiate-refund/README.md) as well when appropriate.
+For the full refund flow, pair this with [`getRefundPlan`](../get-refund-plan/README.md) and [`processPartialRefund`](../process-partial-refund/README.md) (and [`getRemainingRefundableQuantities`](../get-remaining-refundable-quantities/README.md)).
 
 ## Error Handling
 

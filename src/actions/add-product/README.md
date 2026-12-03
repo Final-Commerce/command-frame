@@ -4,6 +4,8 @@ Creates a new product in the parent application's product catalog.
 
 **Low-level: creates only the product document.** Use `createProductWithVariants` for the full deerlake-style nested create (product + variants + inventory in one call).
 
+**Action label:** a control whose press calls `addProduct` carries `data-final-action="add-product"`.
+
 **Manage-only command.** This runs in the Manage admin app, not the kaching POS runtime — there is no kaching command-frame handler for it.
 
 ## Parameters

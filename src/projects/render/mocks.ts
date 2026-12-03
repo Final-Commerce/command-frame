@@ -12,6 +12,10 @@ import { mockAddOrderNote } from '../../actions/add-order-note/mock';
 import { mockRemoveOrderNote } from '../../actions/remove-order-note/mock';
 import { mockAddProductDiscount } from '../../actions/add-product-discount/mock';
 import { mockAddProductFee } from '../../actions/add-product-fee/mock';
+import { mockGetProductModifierSelections } from '../../actions/get-product-modifier-selections/mock';
+import { mockGetCompositePrice } from '../../actions/get-composite-price/mock';
+import { mockGetCompositeAvailability } from '../../actions/get-composite-availability/mock';
+import { mockSetProductModifierSelections } from '../../actions/set-product-modifier-selections/mock';
 import { mockRemoveProductDiscount } from '../../actions/remove-product-discount/mock';
 import { mockRemoveProductFee } from '../../actions/remove-product-fee/mock';
 import { mockSetActiveProductFee } from '../../actions/set-active-product-fee/mock';
@@ -24,11 +28,45 @@ import { mockRemoveProductFromCart } from '../../actions/remove-product-from-car
 import { mockRemoveCartDiscount } from '../../actions/remove-cart-discount/mock';
 import { mockUpdateCartItemQuantity } from '../../actions/update-cart-item-quantity/mock';
 import { mockAdjustInventory } from '../../actions/adjust-inventory/mock';
+import { mockSetVariantUnavailable } from '../../actions/set-variant-unavailable/mock';
+import { mockGetCustomStockActions } from '../../actions/get-custom-stock-actions/mock';
 import { mockAssignCustomer } from '../../actions/assign-customer/mock';
 import { mockAuthenticateUser } from '../../actions/authenticate-user/mock';
 import { mockCalculateRefundTotal } from '../../actions/calculate-refund-total/mock';
 import { mockCashPayment } from '../../actions/cash-payment/mock';
+import { mockRecordExternalPayment } from '../../actions/record-external-payment/mock';
 import { mockGetCashRoundingAmount } from '../../actions/get-cash-rounding-amount/mock';
+import { mockGetCashChange } from '../../actions/get-cash-change/mock';
+import { mockGetOrdersSummary } from '../../actions/get-orders-summary/mock';
+import { mockCreatePaymentLink } from '../../actions/create-payment-link/mock';
+import { mockChargeMoto } from '../../actions/charge-moto/mock';
+import { mockStartCheckout } from '../../actions/start-checkout/mock';
+import { mockAttachCheckoutContact } from '../../actions/attach-checkout-contact/mock';
+import { mockGetAddressOptions } from '../../actions/get-address-options/mock';
+import { mockSetOrderAddress } from '../../actions/set-order-address/mock';
+import { mockGetShippingOptions } from '../../actions/get-shipping-options/mock';
+import { mockSelectShippingOption } from '../../actions/select-shipping-option/mock';
+import { mockGetOutlets } from '../../actions/get-outlets/mock';
+import { mockSetOutlet } from '../../actions/set-outlet/mock';
+import { mockResumeCheckout } from '../../actions/resume-checkout/mock';
+import { mockGetCheckoutStatus } from '../../actions/get-checkout-status/mock';
+import { mockGetShopperAccount } from '../../actions/get-shopper-account/mock';
+import { mockRequestShopperCode } from '../../actions/request-shopper-code/mock';
+import { mockSignInShopper } from '../../actions/sign-in-shopper/mock';
+import { mockSignOutShopper } from '../../actions/sign-out-shopper/mock';
+import { mockGetShopperOrders } from '../../actions/get-shopper-orders/mock';
+import { mockSearchAddresses } from '../../actions/search-addresses/mock';
+import { mockGetAddressDetails } from '../../actions/get-address-details/mock';
+import { mockGetShopperOrder } from '../../actions/get-shopper-order/mock';
+import { mockGetMotoConfig } from '../../actions/get-moto-config/mock';
+import { mockGetLoyalty } from '../../actions/get-loyalty/mock';
+import { mockFindLoyaltyMember } from '../../actions/find-loyalty-member/mock';
+import { mockStartLoyaltyCheck } from '../../actions/start-loyalty-check/mock';
+import { mockConfirmLoyaltyCheck } from '../../actions/confirm-loyalty-check/mock';
+import { mockJoinLoyalty } from '../../actions/join-loyalty/mock';
+import { mockApplyLoyaltyReward } from '../../actions/apply-loyalty-reward/mock';
+import { mockRemoveLoyaltyReward } from '../../actions/remove-loyalty-reward/mock';
+import { mockGetTimeClockStatus } from '../../actions/get-time-clock-status/mock';
 import { mockClearCart } from '../../actions/clear-cart/mock';
 import { mockDeleteParkedOrder } from '../../actions/delete-parked-order/mock';
 import { mockVoidOrder } from '../../actions/void-order/mock';
@@ -39,12 +77,21 @@ import { mockGetCurrentCart } from '../../actions/get-current-cart/mock';
 import { mockGetCustomers } from '../../actions/get-customers/mock';
 import { mockGetOrders } from '../../actions/get-orders/mock';
 import { mockGetProducts } from '../../actions/get-products/mock';
+import { mockGetBookingResources } from '../../actions/get-booking-resources/mock';
+import { mockGetBookingAvailability } from '../../actions/get-booking-availability/mock';
+import { mockGetBookingRentalEnds } from '../../actions/get-booking-rental-ends/mock';
+import { mockGetBookings } from '../../actions/get-bookings/mock';
+import { mockHoldBooking } from '../../actions/hold-booking/mock';
+import { mockAddBookingToCart } from '../../actions/add-booking-to-cart/mock';
+import { mockRemoveBookingFromCart } from '../../actions/remove-booking-from-cart/mock';
+import { mockCancelBooking } from '../../actions/cancel-booking/mock';
 import { mockGetRefunds } from '../../actions/get-refunds/mock';
 import { mockGetTaxTables } from '../../actions/get-tax-tables/mock';
 import { mockGetRemainingRefundableQuantities } from '../../actions/get-remaining-refundable-quantities/mock';
 import { mockGoToStationHome } from '../../actions/go-to-station-home/mock';
 import { mockInitiateRefund } from '../../actions/initiate-refund/mock';
 import { mockOpenCashDrawer } from '../../actions/open-cash-drawer/mock';
+import { mockOpenBarcodeScanner } from '../../actions/open-barcode-scanner/mock';
 import { mockParkOrder } from '../../actions/park-order/mock';
 import { mockPartialPayment } from '../../actions/partial-payment/mock';
 import { mockProcessPartialRefund } from '../../actions/process-partial-refund/mock';
@@ -54,6 +101,15 @@ import { mockCheckPermission } from '../../actions/check-permission/mock';
 import { mockRemoveCustomerFromCart } from '../../actions/remove-customer-from-cart/mock';
 import { mockResetRefundDetails } from '../../actions/reset-refund-details/mock';
 import { mockResumeParkedOrder } from '../../actions/resume-parked-order/mock';
+import { mockResumeOrder } from '../../actions/resume-order/mock';
+import { mockSetOrderMetadata } from '../../actions/set-order-metadata/mock';
+import { mockAssignOrderUser } from '../../actions/assign-order-user/mock';
+import { mockReleaseFromCart } from '../../actions/release-from-cart/mock';
+import { mockSetOrderType } from '../../actions/set-order-type/mock';
+import { mockSetScheduledFor } from '../../actions/set-scheduled-for/mock';
+import { mockSetTaxOverride } from '../../actions/set-tax-override/mock';
+import { mockSetOrderStatus } from '../../actions/set-order-status/mock';
+import { mockGetOrderStatuses } from '../../actions/get-order-statuses/mock';
 import { mockSelectAllRefundItems } from '../../actions/select-all-refund-items/mock';
 import { mockSetRefundStockAction } from '../../actions/set-refund-stock-action/mock';
 import { mockShowConfirmation } from '../../actions/show-confirmation/mock';
@@ -105,7 +161,6 @@ import { mockGetProductVariants } from '../../actions/get-product-variants/mock'
 import { mockGetInventory } from '../../actions/get-inventory/mock';
 import { mockGetStockHistory } from '../../actions/get-stock-history/mock';
 import { mockGetProductVisibility } from '../../actions/get-product-visibility/mock';
-import { mockGetOutlets } from '../../actions/get-outlets/mock';
 import { mockAddCategory } from '../../actions/add-category/mock';
 import { mockEditCategory } from '../../actions/edit-category/mock';
 import { mockDeleteCategory } from '../../actions/delete-category/mock';
@@ -137,6 +192,10 @@ export const RENDER_MOCKS: RenderProviderActions = {
   addOrderNote: mockAddOrderNote,
   addProductDiscount: mockAddProductDiscount,
   addProductFee: mockAddProductFee,
+  getProductModifierSelections: mockGetProductModifierSelections,
+  getCompositePrice: mockGetCompositePrice,
+  getCompositeAvailability: mockGetCompositeAvailability,
+  setProductModifierSelections: mockSetProductModifierSelections,
   setActiveProductFee: mockSetActiveProductFee,
   setActiveProductDiscount: mockSetActiveProductDiscount,
   getActiveProduct: mockGetActiveProduct,
@@ -146,11 +205,44 @@ export const RENDER_MOCKS: RenderProviderActions = {
   removeProductFromCart: mockRemoveProductFromCart,
   updateCartItemQuantity: mockUpdateCartItemQuantity,
   adjustInventory: mockAdjustInventory,
+  setVariantUnavailable: mockSetVariantUnavailable,
+  getCustomStockActions: mockGetCustomStockActions,
   assignCustomer: mockAssignCustomer,
   authenticateUser: mockAuthenticateUser,
   calculateRefundTotal: mockCalculateRefundTotal,
   cashPayment: mockCashPayment,
+  recordExternalPayment: mockRecordExternalPayment,
   getCashRoundingAmount: mockGetCashRoundingAmount,
+  getCashChange: mockGetCashChange,
+  getOrdersSummary: mockGetOrdersSummary,
+  createPaymentLink: mockCreatePaymentLink,
+  chargeMoto: mockChargeMoto,
+  startCheckout: mockStartCheckout,
+  attachCheckoutContact: mockAttachCheckoutContact,
+  getAddressOptions: mockGetAddressOptions,
+  searchAddresses: mockSearchAddresses,
+  getAddressDetails: mockGetAddressDetails,
+  setOrderAddress: mockSetOrderAddress,
+  getShippingOptions: mockGetShippingOptions,
+  selectShippingOption: mockSelectShippingOption,
+  getOutlets: mockGetOutlets,
+  setOutlet: mockSetOutlet,
+  resumeCheckout: mockResumeCheckout,
+  getCheckoutStatus: mockGetCheckoutStatus,
+  getShopperAccount: mockGetShopperAccount,
+  requestShopperCode: mockRequestShopperCode,
+  signInShopper: mockSignInShopper,
+  signOutShopper: mockSignOutShopper,
+  getShopperOrders: mockGetShopperOrders,
+  getShopperOrder: mockGetShopperOrder,
+  getMotoConfig: mockGetMotoConfig,
+  getLoyalty: mockGetLoyalty,
+  findLoyaltyMember: mockFindLoyaltyMember,
+  startLoyaltyCheck: mockStartLoyaltyCheck,
+  confirmLoyaltyCheck: mockConfirmLoyaltyCheck,
+  joinLoyalty: mockJoinLoyalty,
+  applyLoyaltyReward: mockApplyLoyaltyReward,
+  removeLoyaltyReward: mockRemoveLoyaltyReward,
   clearCart: mockClearCart,
   deleteParkedOrder: mockDeleteParkedOrder,
   voidOrder: mockVoidOrder,
@@ -161,12 +253,21 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getCustomers: mockGetCustomers,
   getOrders: mockGetOrders,
   getProducts: mockGetProducts,
+  getBookingResources: mockGetBookingResources,
+  getBookingAvailability: mockGetBookingAvailability,
+  getBookingRentalEnds: mockGetBookingRentalEnds,
+  getBookings: mockGetBookings,
+  holdBooking: mockHoldBooking,
+  addBookingToCart: mockAddBookingToCart,
+  removeBookingFromCart: mockRemoveBookingFromCart,
+  cancelBooking: mockCancelBooking,
   getRefunds: mockGetRefunds,
   getTaxTables: mockGetTaxTables,
   getRemainingRefundableQuantities: mockGetRemainingRefundableQuantities,
   goToStationHome: mockGoToStationHome,
   initiateRefund: mockInitiateRefund,
   openCashDrawer: mockOpenCashDrawer,
+  openBarcodeScanner: mockOpenBarcodeScanner,
   parkOrder: mockParkOrder,
   partialPayment: mockPartialPayment,
   processPartialRefund: mockProcessPartialRefund,
@@ -177,6 +278,15 @@ export const RENDER_MOCKS: RenderProviderActions = {
   removeCartDiscount: mockRemoveCartDiscount,
   resetRefundDetails: mockResetRefundDetails,
   resumeParkedOrder: mockResumeParkedOrder,
+  resumeOrder: mockResumeOrder,
+  setOrderMetadata: mockSetOrderMetadata,
+  assignOrderUser: mockAssignOrderUser,
+  releaseFromCart: mockReleaseFromCart,
+  setOrderType: mockSetOrderType,
+  setScheduledFor: mockSetScheduledFor,
+  setTaxOverride: mockSetTaxOverride,
+  setOrderStatus: mockSetOrderStatus,
+  getOrderStatuses: mockGetOrderStatuses,
   selectAllRefundItems: mockSelectAllRefundItems,
   setRefundStockAction: mockSetRefundStockAction,
   showConfirmation: mockShowConfirmation,
@@ -237,7 +347,6 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getInventory: mockGetInventory,
   getStockHistory: mockGetStockHistory,
   getProductVisibility: mockGetProductVisibility,
-  getOutlets: mockGetOutlets,
   // Category & attribute CRUD
   addCategory: mockAddCategory,
   editCategory: mockEditCategory,
@@ -257,4 +366,5 @@ export const RENDER_MOCKS: RenderProviderActions = {
   uploadImage: mockUploadImage,
   getImages: mockGetImages,
   deleteImage: mockDeleteImage,
+  getTimeClockStatus: mockGetTimeClockStatus,
 };

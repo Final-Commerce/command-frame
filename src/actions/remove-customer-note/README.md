@@ -2,6 +2,8 @@
 
 Removes a note from a customer's record using only the note's `_id`. The host (kaching) finds the customer that owns the note in the local database, updates the customer document, and refreshes active/selected customer state when applicable.
 
+**Action label:** a control whose press calls `removeCustomerNote` carries `data-final-action="remove-customer-note"`.
+
 You do **not** pass `customerId`; use the note id returned when the note was created (for example from [`addCustomerNote`](../add-customer-note/README.md) or from `getCustomers` / active customer `notes`).
 
 ## Parameters
@@ -12,19 +14,19 @@ You do **not** pass `customerId`; use the note id returned when the note was cre
 
 ```typescript
 {
-    success: boolean;
-    noteId: string;
-    timestamp: string;
+  success: boolean;
+  noteId: string;
+  timestamp: string;
 }
 ```
 
 ## Usage
 
 ```typescript
-import { command } from "@final-commerce/command-frame";
+import { command } from '@final-commerce/command-frame';
 
 await command.removeCustomerNote({
-    noteId: "691df9c6c478bada1fb23d32"
+  noteId: '691df9c6c478bada1fb23d32',
 });
 ```
 

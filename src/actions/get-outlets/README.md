@@ -2,7 +2,9 @@
 
 Retrieves the list of outlets (store locations) for the current company.
 
-> **Shared across projects.** Serves both Manage (outlet/station admin) and Render (product-domain outlet pickers, e.g. catalog-visibility dropdowns). Render call sites typically only need `_id`/`name`; Manage consumes the full `CFOutletInfo` shape below.
+**Action label:** a control whose press calls `getOutlets` carries `data-final-action="get-outlets"`.
+
+> **Manage-scoped command.** This is a Manage administrative command (outlet/station admin), not a kaching POS-runtime command — there is no kaching command-frame handler for it.
 
 ## Parameters
 

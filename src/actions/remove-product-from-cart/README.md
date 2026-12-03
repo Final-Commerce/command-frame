@@ -2,6 +2,8 @@
 
 Removes a product from the cart by its unique `internalId`. This action is useful for removing specific cart items when you know the exact cart item identifier.
 
+**Action label:** a control whose press calls `removeProductFromCart` carries `data-final-action="remove-product-from-cart"`.
+
 `internalId` is also matched against custom sale line items already in the cart as a fallback (products are checked first) — so this action can remove either a regular product line item or a custom sale line item. To remove a custom sale explicitly, use [`removeCustomSale`](../remove-custom-sale/README.md).
 
 ## Parameters
@@ -10,7 +12,7 @@ Removes a product from the cart by its unique `internalId`. This action is usefu
 
 ```typescript
 interface RemoveProductFromCartParams {
-    internalId: string;  // The unique identifier for the specific cart item to remove
+  internalId: string; // The unique identifier for the specific cart item to remove
 }
 ```
 
@@ -24,9 +26,9 @@ The unique identifier for the specific cart item instance to remove. This is the
 
 ```typescript
 interface RemoveProductFromCartResponse {
-    success: boolean;
-    internalId: string;  // The unique identifier of the removed cart item
-    timestamp: string;
+  success: boolean;
+  internalId: string; // The unique identifier of the removed cart item
+  timestamp: string;
 }
 ```
 
@@ -40,7 +42,7 @@ Remove a product using its internal ID:
 import { command } from '@final-commerce/command-frame';
 
 const result = await command.removeProductFromCart({
-    internalId: 'cart-item-internal-id-123'
+  internalId: 'cart-item-internal-id-123',
 });
 
 console.log(`Removed item with internal ID: ${result.internalId}`);
@@ -50,9 +52,9 @@ console.log(`Removed item with internal ID: ${result.internalId}`);
 
 ```typescript
 try {
-    await command.removeProductFromCart({ internalId: 'invalid-id' });
+  await command.removeProductFromCart({ internalId: 'invalid-id' });
 } catch (error) {
-    console.error('Cart item not found:', error.message);
+  console.error('Cart item not found:', error.message);
 }
 ```
 
@@ -62,6 +64,10 @@ The handler throws in the following cases:
 
 - Missing `internalId`: throws `"internalId is required"`
 - `internalId` does not match any product or custom sale line item in the cart: throws `` `Cart item with internalId ${internalId} not found` ``
+
+## Paid orders
+
+Refused while the order in this cart has any payment on it — a split leg, a part payment, or paid in full: its items, amounts and customer can no longer be changed. The call rejects with `removeProductFromCart: this order already has a payment on it, so its items, amounts and customer can no longer be changed…` (or `… is paid`), and the cart is left as it was. Check `itemsLocked` from [`getCurrentCart`](../get-current-cart/README.md) to disable the control up front. To move on: [`releaseFromCart`](../release-from-cart/README.md) (saves the order as it is), finish paying, or void the order.
 
 ## Events
 
