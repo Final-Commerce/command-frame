@@ -162,6 +162,8 @@ await command.previewVariants({
   selectedOptions: [{ name: 'Size', values: ['S', 'M'] }],
   defaults: { price: 2500, outletIds: [] },
 });
+const { changes } = await command.computeVariantChanges({ original: loadedVariants, edited: editedVariants });
+await command.saveProduct({ productId: 'product-123', variants: { change: changes } });
 
 // Stock
 await command.getInventory({ productId: 'product-123' });

@@ -51,7 +51,7 @@ const COMMANDS = [
     key: 'computeVariantChanges',
     title: 'Compute Variant Changes',
     description:
-      'Compares the variants as loaded with the variants as edited and returns what to add, change and remove, ready for the variants block of Save Product. Saves nothing.',
+      'Compares the variants as loaded with the variants as edited and returns only the fields that changed on each, ready for variants.change in Save Product. Saves nothing.',
     sample: { original: [], edited: [] },
     call: command.computeVariantChanges,
   }),
