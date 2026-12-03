@@ -212,6 +212,37 @@ A `tableName` that does not match any existing custom table is **not** an error 
 }
 ```
 
+## On a published website
+
+A website can only **read**, and only tables the store has shared with its websites. Nothing is shared until the store agrees: a table that is not shared answers exactly like a table that does not exist.
+
+- **Public table:** every row, with only the shared columns. No sign-in needed.
+- **Per-customer table:** only the signed-in shopper's own rows (matched to the store's customer records by the shopper's verified email or phone), with only the shared columns. Sign the shopper in first (`requestShopperCode`, `signInShopper`).
+- Rows have the same keys and value types as on the till (`_id`, `tableId`, `collectionName`, then the shared columns). `query`, `offset` and `limit` work as on the till, over the rows the website may read.
+- The data is read live from the server on each call. There is no copy to republish.
+- A website reads at most 1,000 rows of a table.
+
+When there are no rows to give, the call resolves (it never throws on a website):
+
+```typescript
+const result = await command.getCustomTableData({ tableName: 'little-loves-bagsey-accounts' });
+if (!result.success) {
+  // result.code: 'table_not_shared' | 'sign_in_required' | 'unavailable'
+  // result.reason: a short sentence to show the shopper, e.g. "Sign in to see this."
+  showMessage(result.reason);
+} else {
+  showBalance(result.data[0]?.pointsBalance ?? 0);
+}
+```
+
+| `code`             | Meaning                                               | What the page does                 |
+| ------------------ | ----------------------------------------------------- | ---------------------------------- |
+| `table_not_shared` | The store does not share this table with its websites | Show `reason`, or hide the section |
+| `sign_in_required` | A per-customer table and nobody is signed in          | Offer sign-in, then call again     |
+| `unavailable`      | Offline, or the server could not answer               | Show `reason`; try again later     |
+
+The flow preview does not apply these rules yet: there, every table answers. Check a page that reads tables on the published website.
+
 ## Notes
 
 - Custom table data is stored in the local IndexedDB database (LokiJS)
