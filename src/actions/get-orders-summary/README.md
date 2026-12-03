@@ -6,7 +6,7 @@ matched order (not a loaded page), so a dashboard tile never sums in the flow.
 ## Parameters
 
 The same filters as [`getOrders`](../get-orders/README.md) (`status`, `customerId`, `sessionId`, `paymentState`,
-`fulfillmentState`, `outletId`, `inCart`, `orderType`, `searchValue`, …). No paging or sorting.
+`fulfillmentState`, `outletId`, `source`, `inCart`, `orderType`, `searchValue`, …). No paging or sorting.
 
 ## Response
 
