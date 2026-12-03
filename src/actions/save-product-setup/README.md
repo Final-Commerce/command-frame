@@ -95,11 +95,12 @@ Partial<create> // edit
 ### `category`
 
 ```typescript
-{ name, description?, image?, parentId?, menuOrder? } // create
-{ name?, description?, image?, parentId?: string | null, menuOrder? } // edit
+{ name, description?, image?, parentId?, menuOrder?, taxType?, taxExceptions? } // create
+{ name?, description?, image?, parentId?: string | null, menuOrder?, taxType?: string | null, taxExceptions?: [] | null } // edit
 ```
 
 - `parentId` must be a live category and cannot be the category itself or one under it. `null` makes it top level.
+- `taxType` and `taxExceptions` follow saveProduct's rules: an active key of the automatic tax table, and provinces and codes from it; the host stamps who set an exception and when. Products in the category without their own inherit them. `null` clears them.
 
 ### `attribute`
 

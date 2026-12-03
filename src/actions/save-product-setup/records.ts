@@ -8,6 +8,7 @@ import type {
   WeeklyHours,
 } from '@final-commerce/common';
 import { CFAttribute, CFCategory, CFModifierSelectionType } from '../../CommonTypes';
+import type { CFTaxExceptionInput } from '../save-product/types';
 
 // The setup records that saveProductSetup, deleteProductSetup and getProductSetup work on. Each type
 // lists what a create takes, what an edit takes (only the fields sent change) and the record as stored.
@@ -171,9 +172,17 @@ export interface CFCategoryCreateFields {
   image?: string;
   parentId?: string;
   menuOrder?: number;
+  /** Automatic tax type (key of an active type in the tax table). Products in it without their own inherit it. */
+  taxType?: string;
+  /** Province tax exceptions for products in it; a product's own exception for the same place wins. */
+  taxExceptions?: CFTaxExceptionInput[];
 }
-/** `parentId: null` makes it a top-level category. */
-export type CFCategoryEditFields = Partial<Omit<CFCategoryCreateFields, 'parentId'>> & { parentId?: string | null };
+/** `parentId: null` makes it a top-level category. `taxType: null` / `taxExceptions: null` clear them. */
+export type CFCategoryEditFields = Partial<Omit<CFCategoryCreateFields, 'parentId' | 'taxType' | 'taxExceptions'>> & {
+  parentId?: string | null;
+  taxType?: string | null;
+  taxExceptions?: CFTaxExceptionInput[] | null;
+};
 
 export interface CFAttributeCreateFields {
   /** The option, e.g. "Size". */
