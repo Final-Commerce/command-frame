@@ -222,7 +222,7 @@ A website can only **read**, and only tables the store has shared with its websi
 - The data is read live from the server on each call. There is no copy to republish.
 - A website reads at most 1,000 rows of a table.
 
-When there are no rows to give, the call resolves (it never throws on a website):
+When there are no rows to give, the call resolves (a refusal never throws on a website; a `query` the engine cannot run still throws, as it does on a till):
 
 ```typescript
 const result = await command.getCustomTableData({ tableName: 'little-loves-bagsey-accounts' });
