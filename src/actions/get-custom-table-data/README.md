@@ -1,6 +1,6 @@
 # getCustomTableData
 
-Retrieves data from a specific custom table in the parent application's local database. Supports filtering, pagination, and MongoDB-style queries.
+Retrieves data from a specific custom table. On a till or in the App it reads the local database. On a published website it is read only and answers only for a table the store shares with its websites; anything else resolves `success: false` with a `code` and a `reason` to show. Supports filtering, pagination, and MongoDB-style queries.
 
 **Action label:** a control whose press calls `getCustomTableData` carries `data-final-action="get-custom-table-data"`.
 
