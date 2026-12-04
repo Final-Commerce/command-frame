@@ -1,4 +1,4 @@
-import { CFOrder } from '../../CommonTypes';
+import { CFOrder, CFPaymentTip } from '../../CommonTypes';
 
 // Terminal Payment Types
 export interface TerminalPaymentParams {
@@ -14,6 +14,14 @@ export interface TerminalPaymentParams {
   amount: number;
   /** "Bluetooth" or "Cloud". Only "Cloud" routes to the cloud processor; omitted or "Bluetooth" uses the native card reader. */
   paymentType?: 'Bluetooth' | 'Cloud';
+  /**
+   * A tip collected in the flow's own UI before the card is presented. Recorded ON
+   * TOP of `amount` (it never counts toward the balance due), added to what the card
+   * is charged, and stored on the payment like any card tip. Passing one REPLACES the
+   * POS's own tip prompt for this payment, on screen and on the reader. Omit to keep
+   * the POS's prompt.
+   */
+  tip?: CFPaymentTip;
   /** Override the fulfillment state the order lands in on full payment (validated against the fulfillment state machine; invalid values throw). Omitted: preserve advanced fulfillment, auto-fulfill from draft/pending/on_hold. */
   checkoutFulfillmentTarget?: string;
 }
@@ -21,6 +29,11 @@ export interface TerminalPaymentParams {
 export interface TerminalPaymentResponse {
   success: boolean;
   amount: number | null;
+  /**
+   * The tip recorded on this payment, in integer MINOR currency units; 0 when none.
+   * It is the tip passed in, or the one the POS's own prompt or the reader collected.
+   */
+  tip: number;
   paymentType: string;
   order: CFOrder | null; // ActiveOrder | null
   timestamp: string;
