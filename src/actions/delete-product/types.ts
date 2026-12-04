@@ -1,4 +1,4 @@
-// Soft delete; cascades to variants ONLY (§6.6).
+// Soft delete of the product and its variants. A composite also takes its parts and items with it.
 export interface DeleteProductParams {
   productId: string;
 }

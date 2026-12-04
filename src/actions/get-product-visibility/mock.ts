@@ -6,7 +6,7 @@ export const mockGetProductVisibility: GetProductVisibility = async (
 ): Promise<GetProductVisibilityResponse> => {
   console.log('[Mock] getProductVisibility called', params);
 
-  // Absence of a key = no CV docs = visible everywhere (§6.4).
+  // No entry for the product = visible everywhere.
   return {
     success: true,
     hiddenOutletIds: [...(MOCK_HIDDEN_OUTLETS[params.productId] ?? [])],

@@ -1,9 +1,8 @@
 import { CFProductVariant } from '../../CommonTypes';
 
-// previewVariants — PURE math (no writes): the variant matrix generator flows use
-// for the live preview table (spec §3.2). Ports deerlake's generateVariants /
-// computeVariantDiff, including the stable dedup key ("Color:Red|Size:S") and
-// client-side ObjectId generation for new combos.
+// previewVariants: pure math, no writes. The variant matrix a flow shows as a live
+// preview table while options are picked, with a stable dedup key ("Color:Red|Size:S")
+// and client-side ids for new combos.
 export interface PreviewVariantsParams {
   selectedOptions: { name: string; values: string[] }[];
   existingVariants?: CFProductVariant[];

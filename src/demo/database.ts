@@ -1260,10 +1260,10 @@ export const setMockActiveProduct = (activeProduct: CFActiveProduct) => {
 // round-trip layouts within a session.
 export const MOCK_SMART_GRID_LAYOUTS: Record<string, CFSmartGridLayout> = {};
 
-// Stock-changes audit trail (spec §6.5), read by mockGetStockHistory. Empty unless a caller seeds it.
+// Stock-changes audit trail, read by mockGetStockHistory. Empty unless a caller seeds it.
 export const MOCK_STOCK_CHANGES: CFStockChange[] = [];
 
-// Catalog-visibility (CV) reconcile state keyed by productId (spec §6.4):
+// Catalog visibility keyed by productId:
 // hidden outlet ids written by mockSetProductOutlets, read by
 // mockGetProductVisibility. Absence of a key = visible everywhere.
 export const MOCK_HIDDEN_OUTLETS: Record<string, string[]> = {};

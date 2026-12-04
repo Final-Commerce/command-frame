@@ -352,7 +352,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   saveProductSetup: mockSaveProductSetup,
   deleteProductSetup: mockDeleteProductSetup,
   getProductSetup: mockGetProductSetup,
-  // Product orchestrators (P3)
+  // Product commands
   previewVariants: mockPreviewVariants,
   computeVariantChanges: mockComputeVariantChanges,
   getTimeClockStatus: mockGetTimeClockStatus,
