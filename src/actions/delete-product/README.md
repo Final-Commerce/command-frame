@@ -34,13 +34,14 @@ interface DeleteProductParams {
 ```typescript
 interface DeleteProductResponse {
   success: boolean;
-  productId: string;
-  deletedVariantIds: string[];
+  productId?: string;
+  deletedVariantIds?: string[];
   timestamp: string;
 }
 ```
 
-`deletedVariantIds` lists the ids of the product's variants that were cascade soft-deleted along with it.
+`deletedVariantIds` lists the ids of the product's variants that were cascade soft-deleted along with it. The POS
+always sets it and `productId`; Manage may leave both out.
 
 ## Usage
 
