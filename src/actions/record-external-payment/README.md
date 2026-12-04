@@ -10,12 +10,12 @@ Omit `amount` to record the whole balance and complete the order. Pass an `amoun
 
 `params: RecordExternalPaymentParams`
 
-| Parameter                   | Type     | Required | Description                                                                                                                                                                          |
-| :-------------------------- | :------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`                     | `string` | `true`   | What the payment was, shown on the order and in reports (e.g. `Paid online`). Trimmed; not checked against a list — use consistent labels.                                           |
-| `amount`                    | `number` | `false`  | Integer minor units. Omitted → the full balance due. Below the balance → a partial payment (split leg). Above → error.                                                               |
-| `tip`                       | `object` | `false`  | A tip already paid with it: `{ amount, tipTo? }`. `amount` is positive integer minor units, recorded on top of `amount` (never toward the balance). `tipTo` defaults to the cashier. |
-| `checkoutFulfillmentTarget` | `string` | `false`  | Fulfillment state to land on after full payment — e.g. `'pending'` to keep the order going to the kitchen instead of completing it straight away.                                    |
+| Parameter                   | Type     | Required | Description                                                                                                                                                                                                                                       |
+| :-------------------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`                     | `string` | `true`   | What the payment was, shown on the order and in reports (e.g. `Paid online`). Trimmed; not checked against a list — use consistent labels.                                                                                                        |
+| `amount`                    | `number` | `false`  | Integer minor units. Omitted → the full balance due. Below the balance → a partial payment (split leg). Above → error.                                                                                                                            |
+| `tip`                       | `object` | `false`  | A tip already paid with it: `{ amount, tipTo? }`. `amount` is 0 ("no tip": the POS does not ask again and records none) or positive integer minor units, recorded on top of `amount` (never toward the balance). `tipTo` defaults to the cashier. |
+| `checkoutFulfillmentTarget` | `string` | `false`  | Fulfillment state to land on after full payment — e.g. `'pending'` to keep the order going to the kitchen instead of completing it straight away.                                                                                                 |
 
 ## Response
 
@@ -53,7 +53,7 @@ await command.cashPayment({ amount: remainingBalance });
 
 ## Error Handling
 
-Throws when `label` is missing or empty, `amount` is zero or negative (on a non-zero balance) or exceeds the balance due, `tip.amount` isn't a positive integer, `checkoutFulfillmentTarget` isn't a valid fulfillment state, or the cart is empty.
+Throws when `label` is missing or empty, `amount` is zero or negative (on a non-zero balance) or exceeds the balance due, `tip.amount` isn't 0 or a positive integer, `checkoutFulfillmentTarget` isn't a valid fulfillment state, or the cart is empty.
 
 ## Notes
 

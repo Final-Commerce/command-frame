@@ -25,8 +25,8 @@ export const mockRecordExternalPayment: RecordExternalPayment = async (
     throw new Error(`recordExternalPayment: amount ${amount} exceeds the balance due ${balanceDue}`);
   }
   const tip = params.tip?.amount ?? 0;
-  if (params.tip !== undefined && (!Number.isInteger(tip) || tip <= 0)) {
-    throw new Error('recordExternalPayment: tip.amount must be a positive integer (minor units)');
+  if (params.tip !== undefined && (!Number.isInteger(tip) || tip < 0)) {
+    throw new Error('recordExternalPayment: tip.amount must be 0 (no tip) or a positive integer (minor units)');
   }
 
   const order = applyMockPayment(amount, 'external', label, params.tip);
