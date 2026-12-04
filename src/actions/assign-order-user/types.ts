@@ -31,8 +31,9 @@ export interface AssignOrderUserParams {
    * Pass null or [] for an assignment that earns nothing (a kitchen queue). Omit it to use the
    * label's status setting (`credit` on the flow's order status; none if the status has none
    * or the label is not a status), or the sale and the tip when the flow defines no statuses.
-   * Re-assigning the current holder with a different `credit` changes theirs in place;
-   * omitting it keeps theirs.
+   * Re-assigning the current holder with a different `credit` changes theirs: their entry ends
+   * and a new one with the same `assignedAt` and the new credit follows it, so the list keeps
+   * what they earned before. Omitting it keeps theirs.
    */
   credit?: CFOrderAssignmentCreditKind[] | null;
 }
