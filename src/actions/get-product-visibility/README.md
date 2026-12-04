@@ -1,10 +1,10 @@
 # getProductVisibility
 
-Retrieves a product's per-outlet catalog visibility (CV) state.
+Retrieves the outlets where a product is hidden from the catalog.
 
 **Action label:** a control whose press calls `getProductVisibility` carries `data-final-action="get-product-visibility"`.
 
-CV semantics (spec §6.4): the returned outlet ids are the ones where the product is **hidden** — presence in the list means hidden, absence means visible.
+The returned outlet ids are the ones where the product is **hidden**: an outlet in the list is hidden, an outlet not in it is visible.
 
 ## Parameters
 

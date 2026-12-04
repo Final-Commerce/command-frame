@@ -1,4 +1,4 @@
-// get-stock-history — the stock-changes audit trail (spec §6.5), newest first
+// getStockHistory: the stock-changes audit trail of a product, newest first.
 export interface GetStockHistoryParams {
   productId: string;
   variantId?: string;

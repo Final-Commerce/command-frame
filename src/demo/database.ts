@@ -1260,10 +1260,10 @@ export const setMockActiveProduct = (activeProduct: CFActiveProduct) => {
 // round-trip layouts within a session.
 export const MOCK_SMART_GRID_LAYOUTS: Record<string, CFSmartGridLayout> = {};
 
-// Stock-changes audit trail (spec §6.5), read by mockGetStockHistory. Empty unless a caller seeds it.
+// Stock-changes audit trail, read by mockGetStockHistory. Empty unless a caller seeds it.
 export const MOCK_STOCK_CHANGES: CFStockChange[] = [];
 
-// Catalog-visibility (CV) reconcile state keyed by productId (spec §6.4):
+// Catalog visibility keyed by productId:
 // hidden outlet ids written by mockSetProductOutlets, read by
 // mockGetProductVisibility. Absence of a key = visible everywhere.
 export const MOCK_HIDDEN_OUTLETS: Record<string, string[]> = {};
@@ -1601,6 +1601,7 @@ export const createOrderFromCart = (
  * open with `amountToBeCharged` reset to what's left, and returns null.
  * A `tip` rides on the payment that completes the sale; the mock keeps no record
  * of earlier split legs, so a tip on a non-final leg is only echoed by its command.
+ * A tip of 0 is "no tip" and records nothing, as on the host.
  */
 export const applyMockPayment = (
   amount: number,
@@ -1622,7 +1623,7 @@ export const applyMockPayment = (
 
   // Fully paid — create the completed order (this also resets the cart).
   const orderTotal = MOCK_CART.total;
-  const order = createOrderFromCart(paymentType, orderTotal, processor, tip);
+  const order = createOrderFromCart(paymentType, orderTotal, processor, tip && tip.amount > 0 ? tip : undefined);
   mockPublishEvent('payments', 'payment-done', { order });
   return order;
 };

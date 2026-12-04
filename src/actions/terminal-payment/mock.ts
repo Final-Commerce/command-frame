@@ -15,10 +15,10 @@ export const mockTerminalPayment: TerminalPayment = async (
   );
 
   const due = params?.amount ?? MOCK_CART.amountToBeCharged ?? MOCK_CART.total;
-  // Same rule as the host: a tip is a positive integer, or the call is rejected.
+  // Same rule as the host: a tip is 0 ("no tip": no prompt, nothing recorded) or a positive integer.
   const tip = params?.tip?.amount ?? 0;
-  if (params?.tip !== undefined && (!Number.isInteger(tip) || tip <= 0)) {
-    throw new Error('terminalPayment: tip.amount must be a positive integer (minor units)');
+  if (params?.tip !== undefined && (!Number.isInteger(tip) || tip < 0)) {
+    throw new Error('terminalPayment: tip.amount must be 0 (no tip) or a positive integer (minor units)');
   }
   const order = applyMockPayment(due, 'card', 'stripe_terminal', params?.tip);
 

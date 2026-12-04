@@ -26,7 +26,7 @@ export * from './tax-override-changed/types';
 import type { CartCreatedPayload } from './cart-created/types';
 import type { CartCustomerAssignedPayload } from './customer-assigned/types';
 import type { ProductAddedPayload } from './product-added/types';
-import type { CartProductDeletedPayload } from './product-deleted/types';
+import type { ProductDeletedPayload } from './product-deleted/types';
 import type { CartProductUpdatedPayload } from './product-updated/types';
 import type { CartDiscountAddedPayload } from './cart-discount-added/types';
 import type { CartDiscountRemovedPayload } from './cart-discount-removed/types';
@@ -46,7 +46,7 @@ export type CartEventPayload =
   | CartCreatedPayload
   | CartCustomerAssignedPayload
   | ProductAddedPayload
-  | CartProductDeletedPayload
+  | ProductDeletedPayload
   | CartProductUpdatedPayload
   | CartDiscountAddedPayload
   | CartDiscountRemovedPayload

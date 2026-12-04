@@ -4,7 +4,7 @@ import type { TopicEvent } from '../../../types';
 /**
  * Payload for cart product-deleted event
  */
-export interface CartProductDeletedPayload {
+export interface ProductDeletedPayload {
   product: CFActiveProduct;
   internalId: string;
 }
@@ -12,4 +12,10 @@ export interface CartProductDeletedPayload {
 /**
  * Typed event for cart product-deleted
  */
-export type CartProductDeletedEvent = TopicEvent<CartProductDeletedPayload>;
+export type ProductDeletedEvent = TopicEvent<ProductDeletedPayload>;
+
+/** Alias of `ProductDeletedPayload`, kept for consumers of 0.21.1-preprod.x. */
+export type CartProductDeletedPayload = ProductDeletedPayload;
+
+/** Alias of `ProductDeletedEvent`, kept for consumers of 0.21.1-preprod.x. */
+export type CartProductDeletedEvent = ProductDeletedEvent;

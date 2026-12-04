@@ -1,5 +1,6 @@
 import { CFProduct, CFProductType, CFProductVariant, CurrencyCode } from '../../CommonTypes';
 import { MOCK_COMPANY, MOCK_OUTLETS, MOCK_PRODUCTS, safeSerialize } from '../../demo/database';
+import { assertSaveProductParams } from './mockChecks';
 import {
   SaveProduct,
   SaveProductUpdateFields,
@@ -66,12 +67,13 @@ const applyFields = (product: CFProduct, fields: SaveProductUpdateFields): CFPro
   tags: fields.tags ?? product.tags,
 });
 
-/** Mock of the one product save. Booking links, composite parts and outlets are accepted and not simulated. */
+/** Mock of the one product save. Booking links, composite parts and outlet visibility are checked lightly and not simulated. */
 export const mockSaveProduct: SaveProduct = async (params: SaveProductParams): Promise<SaveProductResponse> => {
   console.log('[Mock] saveProduct called', params);
 
   const existing = params.productId ? MOCK_PRODUCTS.find((p) => p._id === params.productId) : undefined;
   if (params.productId && !existing) throw new Error(`saveProduct: product ${params.productId} not found`);
+  assertSaveProductParams(params, existing);
 
   // A create only sends `add`; read both shapes as the update's.
   const variantSet: SaveProductUpdateParams['variants'] = params.variants;
@@ -90,12 +92,12 @@ export const mockSaveProduct: SaveProduct = async (params: SaveProductParams): P
   if (!existing) {
     const type = params.type ?? (additions.length > 0 ? 'variable' : 'simple');
     const inputs: SaveProductVariantInput[] =
-      type === 'variable'
+      additions.length > 0
         ? additions
         : [
             {
               name: params.fields?.name ?? '',
-              price: params.price ?? 0,
+              price: params.price ?? 0, // checked above: required when there is no variants.add
               costPrice: params.costPrice ?? undefined,
               salePrice: params.salePrice,
               manageStock: params.manageStock,

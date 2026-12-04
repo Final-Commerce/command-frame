@@ -23,7 +23,7 @@ import type { VariantUnavailabilityChangedPayload } from './variant-unavailabili
 import type { InventoryChangedPayload } from './inventory-changed/types';
 import type { ProductSetActivePayload } from './product-set-active/types';
 import type { ProductGetActivePayload } from './product-get-active/types';
-import type { ProductDeletedPayload } from './product-deleted/types';
+import type { ProductsProductDeletedPayload } from './product-deleted/types';
 
 // Union type for all product event payloads
 export type ProductsEventPayload =
@@ -35,7 +35,7 @@ export type ProductsEventPayload =
   | InventoryChangedPayload
   | ProductSetActivePayload
   | ProductGetActivePayload
-  | ProductDeletedPayload;
+  | ProductsProductDeletedPayload;
 
 // Literal types for event IDs
 export type ProductsEventType =

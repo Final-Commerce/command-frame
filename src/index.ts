@@ -190,7 +190,7 @@ import { getProductVisibility } from './actions/get-product-visibility/action';
 import { saveProductSetup } from './actions/save-product-setup/action';
 import { deleteProductSetup } from './actions/delete-product-setup/action';
 import { getProductSetup } from './actions/get-product-setup/action';
-// Product orchestrators (P3)
+// Product commands
 import { previewVariants } from './actions/preview-variants/action';
 import { computeVariantChanges } from './actions/compute-variant-changes/action';
 // Entity Actions
@@ -384,7 +384,7 @@ export const command = {
   saveProductSetup,
   deleteProductSetup,
   getProductSetup,
-  // Product orchestrators (P3)
+  // Product commands
   previewVariants,
   computeVariantChanges,
   // Entity Actions
@@ -556,7 +556,7 @@ export type {
   GetProductSetupResponse,
 } from './actions/get-product-setup/types';
 
-// Product orchestrators (P3)
+// Product commands
 export type { PreviewVariants, PreviewVariantsParams, PreviewVariantsResponse } from './actions/preview-variants/types';
 export type {
   ComputeVariantChanges,
@@ -1180,12 +1180,12 @@ export type {
   ProductUpdatedPayload,
   ProductSetActivePayload,
   ProductGetActivePayload,
-  ProductDeletedPayload,
+  ProductsProductDeletedPayload,
   ProductCreatedEvent,
   ProductUpdatedEvent,
   ProductSetActiveEvent,
   ProductGetActiveEvent,
-  ProductDeletedEvent,
+  ProductsProductDeletedEvent,
   ProductsEventType,
   ProductsEventPayload,
 } from './pubsub/topics/products/types';
@@ -1291,6 +1291,7 @@ export type {
   CartCreatedPayload,
   CartCustomerAssignedPayload,
   ProductAddedPayload,
+  ProductDeletedPayload,
   CartProductDeletedPayload,
   CartDiscountAddedPayload,
   CartDiscountRemovedPayload,
@@ -1306,6 +1307,7 @@ export type {
   CartCreatedEvent,
   CartCustomerAssignedEvent,
   ProductAddedEvent,
+  ProductDeletedEvent,
   CartProductDeletedEvent,
   CartDiscountAddedEvent,
   CartDiscountRemovedEvent,

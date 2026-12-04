@@ -22,7 +22,7 @@ All parameters are optional. `openCashDrawer()` with nothing behaves as before.
 ```typescript
 {
   success: boolean;
-  entry: CashEntry | null; // the ledger line, or null when nothing was logged
+  entry?: CashEntry | null; // the ledger line, or null when nothing was logged. Absent on hosts without logging
   timestamp: string;
 }
 ```

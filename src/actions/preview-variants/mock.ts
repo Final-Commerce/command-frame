@@ -5,7 +5,7 @@ import { PreviewVariants, PreviewVariantsParams, PreviewVariantsResponse } from 
 // (a per-call index would repeat `mock-variant-0` on every invocation).
 let variantIdCounter = 0;
 
-// Stable dedup key for an attribute set, e.g. "Color:Red|Size:S" (spec §3.2 serializeAttributes).
+// Stable dedup key for an attribute set, e.g. "Color:Red|Size:S".
 const serializeAttributes = (attributes: { name: string; value?: string }[]): string =>
   attributes
     .map((a) => `${a.name}:${a.value ?? ''}`)

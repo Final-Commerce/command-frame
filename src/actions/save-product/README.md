@@ -22,7 +22,7 @@ interface SaveProductCreateParams {
   salePrice?: number;
   manageStock?: boolean;
   variants?: { add: SaveProductVariantInput[] };
-  outlets?: string[]; // absent or [] = every outlet
+  outlets?: string[]; // absent = every outlet, [] = hidden everywhere
   booking?: { bookingRulesId?: string; resourceIds?: string[] };
   composite?: { parts: SaveCompositePartInput[] }; // required for a composite
 }
@@ -39,7 +39,7 @@ interface SaveProductUpdateParams {
     change?: { _id: string; changes: CFVariantChanges }[];
     remove?: string[];
   };
-  outlets?: string[]; // [] = hidden everywhere
+  outlets?: string[]; // absent = leave as is, [] = hidden everywhere
   booking?: { bookingRulesId?: string | null; resourceIds?: string[] };
   composite?: { parts: SaveCompositePartInput[] };
 }
@@ -69,7 +69,7 @@ Required and optional, field by field:
 | `variants.add`                                   | New variants. Each gets an inventory row at every active outlet, with opening stock from its `inventory` (active outlets only, each once). Adding to a simple product makes it `variable`.                                                                                                                           |
 | `variants.change`                                | Per-variant field changes, the shape `computeVariantChanges` returns. `costPrice: null` clears the cost, `stockVariantId: null` gives the variant its own stock again.                                                                                                                                               |
 | `variants.remove`                                | Soft-deletes the variants and their inventory rows.                                                                                                                                                                                                                                                                  |
-| `outlets`                                        | Absent leaves visibility alone. An array sells the product at exactly those outlets. On create `[]` means every outlet; on an edit `[]` hides it everywhere.                                                                                                                                                         |
+| `outlets`                                        | An array sells the product at exactly those outlets, and `[]` hides it everywhere, on create and on an edit alike. Absent means every outlet on create and leaves visibility alone on an edit.                                                                                                                       |
 | `booking`                                        | Booking products only. `bookingRulesId` picks the shared rule set (`null` detaches it). `resourceIds` replaces the resources that can serve the product.                                                                                                                                                             |
 | `composite`                                      | Composite products only, required on create. Replaces every part and item, the way hub-api's composite save does: a part sent with its `_id` is kept, one left out is removed; an item is kept when its part is kept and it offers the same variant or category.                                                     |
 

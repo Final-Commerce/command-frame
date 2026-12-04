@@ -44,7 +44,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
   const [tapToPayLoading, setTapToPayLoading] = useState(false);
   const [tapToPayResponse, setTapToPayResponse] = useState<string>('');
 
-  // Card Payment — picks the reader (Bluetooth, then cloud terminal, then Tap to Pay)
+  // Card Payment: picks the reader (Bluetooth, then cloud terminal, then Tap to Pay)
   const [cardAmount, setCardAmount] = useState<string>('');
   const [cardLoading, setCardLoading] = useState(false);
   const [cardResponse, setCardResponse] = useState<string>('');
@@ -285,7 +285,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
               step="1"
               value={cardAmount}
               onChange={(e) => setCardAmount(e.target.value)}
-              placeholder="Minor units — empty = balance due"
+              placeholder="Minor units, empty = balance due"
             />
           </div>
         </div>

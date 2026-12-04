@@ -373,7 +373,7 @@ export interface RenderProviderActions {
   saveProductSetup: SaveProductSetup;
   deleteProductSetup: DeleteProductSetup;
   getProductSetup: GetProductSetup;
-  // Product orchestrators (P3)
+  // Product commands
   previewVariants: PreviewVariants;
   computeVariantChanges: ComputeVariantChanges;
   getTimeClockStatus: GetTimeClockStatus;
