@@ -68,10 +68,20 @@ describe.each([
     expect(response.tip).toBe(0);
   });
 
-  it('refuses a tip that is not a positive integer', async () => {
-    for (const amount of [0, -100, 2.5]) {
+  // FC-2047: the flow's own tip row said "None"; the reader must not ask again.
+  it('a tip of 0 is "no tip": nothing added, nothing recorded, 0 reported', async () => {
+    const response = await pay({ amount: 2550, tip: { amount: 0 } });
+
+    expect(response.tip).toBe(0);
+    const payment = response.order?.paymentMethods?.[0];
+    expect(payment?.amount).toBe(2550);
+    expect(payment?.tip ?? null).toBeNull();
+  });
+
+  it('refuses a tip that is not 0 or a positive integer', async () => {
+    for (const amount of [-100, 2.5]) {
       await expect(pay({ amount: 2550, tip: { amount } })).rejects.toThrow(
-        `${name}: tip.amount must be a positive integer`,
+        `${name}: tip.amount must be 0 (no tip) or a positive integer`,
       );
     }
     expect(MOCK_CART.remainingBalance).toBe(2550);

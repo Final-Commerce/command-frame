@@ -1601,6 +1601,7 @@ export const createOrderFromCart = (
  * open with `amountToBeCharged` reset to what's left, and returns null.
  * A `tip` rides on the payment that completes the sale; the mock keeps no record
  * of earlier split legs, so a tip on a non-final leg is only echoed by its command.
+ * A tip of 0 is "no tip" and records nothing, as on the host.
  */
 export const applyMockPayment = (
   amount: number,
@@ -1622,7 +1623,7 @@ export const applyMockPayment = (
 
   // Fully paid — create the completed order (this also resets the cart).
   const orderTotal = MOCK_CART.total;
-  const order = createOrderFromCart(paymentType, orderTotal, processor, tip);
+  const order = createOrderFromCart(paymentType, orderTotal, processor, tip && tip.amount > 0 ? tip : undefined);
   mockPublishEvent('payments', 'payment-done', { order });
   return order;
 };

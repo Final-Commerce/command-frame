@@ -31,10 +31,10 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     return fail(`amount ${params.amount} exceeds balance due ${balanceDue}`);
   }
 
-  // A tip rides on top of `amount`: same rule as the host (positive integer).
+  // A tip rides on top of `amount`: same rule as the host (0 = no tip, else a positive integer).
   const tip = params.tip?.amount ?? 0;
-  if (params.tip !== undefined && (!Number.isInteger(tip) || tip <= 0)) {
-    return fail('tip.amount must be a positive integer (minor units)');
+  if (params.tip !== undefined && (!Number.isInteger(tip) || tip < 0)) {
+    return fail('tip.amount must be 0 (no tip) or a positive integer (minor units)');
   }
   const charge = params.amount + tip;
 
