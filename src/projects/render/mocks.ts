@@ -68,6 +68,7 @@ import { mockApplyLoyaltyReward } from '../../actions/apply-loyalty-reward/mock'
 import { mockRemoveLoyaltyReward } from '../../actions/remove-loyalty-reward/mock';
 import { mockGetTimeClockStatus } from '../../actions/get-time-clock-status/mock';
 import { mockGetTimeClockEntries } from '../../actions/get-time-clock-entries/mock';
+import { mockGetTipSettings } from '../../actions/get-tip-settings/mock';
 import { mockClearCart } from '../../actions/clear-cart/mock';
 import { mockDeleteParkedOrder } from '../../actions/delete-parked-order/mock';
 import { mockVoidOrder } from '../../actions/void-order/mock';
@@ -316,4 +317,5 @@ export const RENDER_MOCKS: RenderProviderActions = {
   sendSms: mockSendSms,
   getTimeClockStatus: mockGetTimeClockStatus,
   getTimeClockEntries: mockGetTimeClockEntries,
+  getTipSettings: mockGetTipSettings,
 };

@@ -11,7 +11,7 @@ Extension-driven payment for Stripe-style integrations. The extension processes 
 | `amount`  | `number`             | Minor units of the captured amount. The host won't fall back to cart total — caller must specify.                                                                                                                                                                   |
 | `emvData` | `IntegrationEmvData` | Typed card display fields (object, not string). Host maps to the platform's canonical EMV keys and JSON-serializes onto `paymentMethod.emv` — same persisted shape as the native card flow. All inner fields are optional; pass `{}` if you genuinely have nothing. |
 
-Optional: `label`, `extensionId`, `processor` (defaults to `"integration"`), `referenceId`, `metadata`, `processorFee`, `checkoutFulfillmentTarget` (overrides the fulfillment landing on full payment; omitted preserves advanced fulfillment / auto-fulfills from draft, pending, or on_hold — an invalid value is a hard error, not silently dropped).
+Optional: `label`, `extensionId`, `processor` (defaults to `"integration"`), `referenceId`, `metadata`, `processorFee`, `tip` (`{ amount, tipTo? }`, a tip the integration captured with the payment: positive integer minor units, recorded on top of `amount` and stored like a card tip), `checkoutFulfillmentTarget` (overrides the fulfillment landing on full payment; omitted preserves advanced fulfillment / auto-fulfills from draft, pending, or on_hold — an invalid value is a hard error, not silently dropped).
 
 ### `IntegrationEmvData`
 
@@ -33,7 +33,8 @@ camelCase on the wire; the host translates to the platform's canonical persisted
 | Field              | Type              | Description                                                                        |
 | :----------------- | :---------------- | :--------------------------------------------------------------------------------- |
 | `success`          | `boolean`         | `true` when host payment handling completed successfully.                          |
-| `amount`           | `number \| null`  | Processed amount reported by host, in integer minor currency units.                |
+| `amount`           | `number \| null`  | Processed amount reported by host, in integer minor currency units. No tip.        |
+| `tip`              | `number`          | Tip recorded on top, integer minor units; `0` when none.                           |
 | `paymentType`      | `string`          | Always `"integration"`.                                                            |
 | `order`            | `CFOrder \| null` | Order snapshot after payment processing. `null` for a non-final split-payment leg. |
 | `change`           | `number`          | Always `0` — no cash tender on an integration payment.                             |

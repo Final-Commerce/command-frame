@@ -1,4 +1,4 @@
-import { CFOrder } from '../../CommonTypes';
+import { CFOrder, CFPaymentTip } from '../../CommonTypes';
 
 // Tap to Pay Payment Types
 export interface TapToPayPaymentParams {
@@ -15,6 +15,14 @@ export interface TapToPayPaymentParams {
    *   - more than balance  → error
    */
   amount?: number;
+  /**
+   * A tip collected in the flow's own UI before the card is presented. Recorded ON
+   * TOP of `amount` (it never counts toward the balance due), added to what the card
+   * is charged, and stored on the payment like any card tip. Passing one REPLACES the
+   * POS's own tip prompt for this payment, on screen and on the reader. Omit to keep
+   * the POS's prompt.
+   */
+  tip?: CFPaymentTip;
   /** Override the fulfillment state after full payment. kaching resolves the cascade. */
   checkoutFulfillmentTarget?: string;
 }
@@ -22,6 +30,11 @@ export interface TapToPayPaymentParams {
 export interface TapToPayPaymentResponse {
   success: boolean;
   amount: number | null;
+  /**
+   * The tip recorded on this payment, in integer MINOR currency units; 0 when none.
+   * It is the tip passed in, or the one the POS's own prompt or the reader collected.
+   */
+  tip: number;
   paymentType: string;
   order: CFOrder | null; // ActiveOrder | null
   timestamp: string;
