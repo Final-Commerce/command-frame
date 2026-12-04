@@ -9,6 +9,7 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     return {
       success: false,
       amount: 0,
+      tip: 0,
       openChangeCalculator: params?.openChangeCalculator ?? false,
       change: 0,
       cashRounding: 0,
@@ -30,33 +31,41 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     return fail(`amount ${params.amount} exceeds balance due ${balanceDue}`);
   }
 
+  // A tip rides on top of `amount`: same rule as the host (positive integer).
+  const tip = params.tip?.amount ?? 0;
+  if (params.tip !== undefined && (!Number.isInteger(tip) || tip <= 0)) {
+    return fail('tip.amount must be a positive integer (minor units)');
+  }
+  const charge = params.amount + tip;
+
   // Flow-owned tender: compute change here (no rounding in the mock).
   let change = 0;
   if (params.tenderedAmount !== undefined) {
-    if (params.tenderedAmount < params.amount) {
-      return fail(`tenderedAmount ${params.tenderedAmount} is less than amount ${params.amount}`);
+    if (params.tenderedAmount < charge) {
+      return fail(`tenderedAmount ${params.tenderedAmount} is less than the charge ${charge}`);
     }
-    change = params.tenderedAmount - params.amount;
+    change = params.tenderedAmount - charge;
   } else if (params.openChangeCalculator) {
     // Deprecated legacy path: simulate the POS-owned change calculator.
     try {
       const input = window.prompt(
-        `Amount due: $${(params.amount / 100).toFixed(2)}\nEnter amount tendered (dollars):`,
-        (params.amount / 100).toFixed(2),
+        `Amount due: $${(charge / 100).toFixed(2)}\nEnter amount tendered (dollars):`,
+        (charge / 100).toFixed(2),
       );
       if (input === null) return fail('cancelled');
       const tendered = parseFloat(input);
-      if (!isNaN(tendered)) change = Math.round(tendered * 100) - params.amount;
+      if (!isNaN(tendered)) change = Math.round(tendered * 100) - charge;
     } catch (e) {
       console.warn('Could not open prompt/alert (possibly in non-interactive environment)', e);
     }
   }
 
-  const order = applyMockPayment(params.amount, 'cash', 'cash');
+  const order = applyMockPayment(params.amount, 'cash', 'cash', params.tip);
 
   return {
     success: true,
     amount: params.amount,
+    tip,
     openChangeCalculator: params.openChangeCalculator ?? false,
     change,
     tenderedAmount: params.tenderedAmount,

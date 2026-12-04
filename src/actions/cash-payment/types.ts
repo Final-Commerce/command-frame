@@ -1,4 +1,4 @@
-import { CFOrder } from '../../CommonTypes';
+import { CFOrder, CFPaymentTip } from '../../CommonTypes';
 
 // Cash Payment Types
 export interface CashPaymentParams {
@@ -33,19 +33,31 @@ export interface CashPaymentParams {
    * POS still opens its legacy change-calculator modal.
    */
   openChangeCalculator?: boolean;
+  /**
+   * A cash tip collected in the flow's own UI ("keep the change"). Recorded ON
+   * TOP of `amount` (it never counts toward the balance due) and stored on the
+   * payment like a card tip, so tip reports and tip-outs see it. The charge
+   * becomes the (cash-rounded) `amount` plus the tip, so `tenderedAmount` must
+   * cover both and `change` is what is left after both. Cash rounding applies
+   * to `amount` only, never to the tip. Omit for no tip.
+   */
+  tip?: CFPaymentTip;
   /** Override the fulfillment state after full payment. kaching resolves the cascade. */
   checkoutFulfillmentTarget?: string;
 }
 
 export interface CashPaymentResponse {
   success: boolean;
-  /** The amount paid with this tender, in integer MINOR currency units. */
+  /** The amount paid with this tender, in integer MINOR currency units. Excludes the tip. */
   amount: number;
+  /** The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none. */
+  tip: number;
   /** @deprecated Mirror of the deprecated request flag. */
   openChangeCalculator: boolean;
   /**
    * Change due back to the customer in integer MINOR currency units.
-   * Non-zero only when `tenderedAmount` exceeded the (cash-rounded) charge.
+   * Non-zero only when `tenderedAmount` exceeded the (cash-rounded) charge
+   * plus any `tip`.
    * Display this — don't recompute it client-side: it accounts for cash
    * rounding.
    */
