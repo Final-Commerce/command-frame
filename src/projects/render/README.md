@@ -129,6 +129,7 @@ The library provides a `command` namespace object containing all available comma
 
 - **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - Read-only: the active employee's current time-clock state (out, clocked in, or on break). No clock-in/out commands exist.
 - **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
+- **[getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)** - Read-only: the tips setting this station runs on (on/off, presets, labels), resolved station → outlet → flow → company → default, as the POS's own tip prompt reads it.
 
 #### Active outlet, station, and session
 
@@ -569,6 +570,10 @@ Checks whether the ACTIVE user's role grants a permission (canonical keys such a
 ### [getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)
 
 Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling. No clock-in/out commands exist in this library.
+
+### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
+
+Read-only: the tips setting this station runs on, as the POS resolved it (the station's own setting, else its outlet's, the running flow's, the company's, else the built-in default). Returns `enabled` and the configured `presets` (`{ percent, label? }`), plus `noTipLabel` / `customTipLabel` when saved. A flow that collects tips itself shows its tip step only when `enabled`.
 
 ### [getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)
 

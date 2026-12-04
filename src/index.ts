@@ -189,6 +189,7 @@ import { getBranding } from './actions/get-branding/action';
 // Time Clock Actions
 import { getTimeClockStatus } from './actions/get-time-clock-status/action';
 import { getTimeClockEntries } from './actions/get-time-clock-entries/action';
+import { getTipSettings } from './actions/get-tip-settings/action';
 
 // Export actions as command object
 export const command = {
@@ -374,6 +375,7 @@ export const command = {
   // Time Clock Actions
   getTimeClockStatus,
   getTimeClockEntries,
+  getTipSettings,
   // State Machine Queries
   canTransition,
   getAvailableTransitions,
@@ -863,6 +865,7 @@ export type {
   TimeClockShift,
   TimeClockShiftStatus,
 } from './actions/get-time-clock-entries/types';
+export type { GetTipSettings, GetTipSettingsResponse, CFTipPreset } from './actions/get-tip-settings/types';
 export type {
   ShowConfirmation,
   ShowConfirmationParams,
