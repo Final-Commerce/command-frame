@@ -1,12 +1,10 @@
-import { CFOrder } from '../../CommonTypes';
+import { CFOrder, CFPaymentTip } from '../../CommonTypes';
 
-/** A tip the customer already paid wherever the money was taken (the website, a delivery app). */
-export interface RecordExternalPaymentTip {
-  /** Tip in integer MINOR currency units. Must be positive. */
-  amount: number;
-  /** User id the tip belongs to. Defaults to the cashier recording the payment. */
-  tipTo?: string;
-}
+/**
+ * A tip the customer already paid wherever the money was taken (the website, a delivery app).
+ * Same shape every tip-carrying payment command takes; kept under this name for existing imports.
+ */
+export type RecordExternalPaymentTip = CFPaymentTip;
 
 export interface RecordExternalPaymentParams {
   /**
