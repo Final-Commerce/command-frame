@@ -12,6 +12,8 @@ import type {
   Address,
   MetadataItem,
   OrderAssignedUser,
+  OrderAssignmentCreditKind,
+  OrderTipShare,
   OrderInCart,
   OrderCustomStatus,
   PosDataItem,
@@ -106,6 +108,10 @@ export type CFCustomFee = CustomFee;
 export type CFAddress = Address;
 export type CFMetadataItem = MetadataItem;
 export type CFOrderAssignedUser = OrderAssignedUser;
+/** What an assignment earns: 'sales' and/or 'tips' (`assignOrderUser`'s `credit`). */
+export type CFOrderAssignmentCreditKind = OrderAssignmentCreditKind;
+/** One person's share of a tip (`tip.shares`), in minor units. */
+export type CFOrderTipShare = OrderTipShare;
 export type CFOrderInCart = OrderInCart;
 export type CFOrderCustomStatus = OrderCustomStatus;
 export type CFTax = Tax;

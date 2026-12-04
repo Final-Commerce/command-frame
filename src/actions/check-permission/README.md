@@ -27,9 +27,12 @@ Truth source is the runtime's hydrated active user — role and permissions come
 
 ## Known permissions
 
-| Permission      | Gates                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `issue_refunds` | `processPartialRefund`, `redeemRefund` — enforced runtime-side with a `REFUND_PERMISSION_DENIED: `-prefixed throw. |
+| Permission                    | Gates                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `issue_refunds`               | `processPartialRefund`, `redeemRefund` — enforced runtime-side with a `REFUND_PERMISSION_DENIED: `-prefixed throw.                                  |
+| `claim_orders`                | `assignOrderUser` assigning (or unassigning) the signed-in user. Held unless the role switches it off. `ASSIGN_PERMISSION_DENIED: `-prefixed throw. |
+| `assign_orders`               | `assignOrderUser` for anyone else, and `userId: null`. Held unless the role switches it off.                                                        |
+| `change_credit_after_payment` | `assignOrderUser` changes that move who earns a paid order's sale or tip. Held unless the role switches it off.                                     |
 
 ## Example — pre-gating a refund dialog
 

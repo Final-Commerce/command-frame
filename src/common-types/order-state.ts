@@ -55,4 +55,9 @@ export interface CFOrderStatusDefinition {
   icon?: string;
   fulfillmentState?: string;
   requiresPaymentState?: string[];
+  /**
+   * What people assigned at this status earn when assignOrderUser names no `credit`:
+   * 'none', 'tips' or 'sales_and_tips'. Absent = 'none'.
+   */
+  credit?: 'none' | 'tips' | 'sales_and_tips';
 }
