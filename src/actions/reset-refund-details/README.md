@@ -12,10 +12,10 @@ None.
 
 `Promise<ResetRefundDetailsResponse>`
 
-| Field       | Type     | Description                               |
-| :---------- | :------- | :---------------------------------------- |
+| Field       | Type      | Description                                           |
+| :---------- | :-------- | :---------------------------------------------------- |
 | `success`   | `boolean` | `true` if the refund details were reset successfully. |
-| `timestamp` | `string` | ISO date string of when the action occurred. |
+| `timestamp` | `string`  | ISO date string of when the action occurred.          |
 
 ## Example Usage
 
@@ -31,7 +31,6 @@ try {
   //   success: true,
   //   timestamp: '2023-10-27T10:00:00.000Z'
   // }
-
 } catch (error) {
   console.error('Failed to reset refund details:', error);
 }
@@ -45,4 +44,3 @@ This action typically does not throw errors unless there's an underlying system 
 
 - This clears all refund selections and resets the refund state.
 - Useful when starting a new refund or canceling the current refund process.
-

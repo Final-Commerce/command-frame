@@ -10,7 +10,7 @@ Selects all remaining refundable items (line items, custom sales, cart fees, and
 
 ```typescript
 interface SelectAllRefundItemsParams {
-    orderId?: string; // Optional, set specific order as active before selecting
+  orderId?: string; // Optional, set specific order as active before selecting
 }
 ```
 
@@ -22,11 +22,11 @@ The ID of the order to select items from. If provided, the system will first set
 
 `Promise<SelectAllRefundItemsResponse>`
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `success` | `boolean` | `true` if all items were selected successfully. |
-| `selectedItemsCount` | `number` | The number of items selected (line items + custom sales). |
-| `timestamp` | `string` | ISO date string of when the action occurred. |
+| Field                | Type      | Description                                               |
+| :------------------- | :-------- | :-------------------------------------------------------- |
+| `success`            | `boolean` | `true` if all items were selected successfully.           |
+| `selectedItemsCount` | `number`  | The number of items selected (line items + custom sales). |
+| `timestamp`          | `string`  | ISO date string of when the action occurred.              |
 
 ## Example Usage
 
@@ -36,7 +36,7 @@ import { command } from '@final-commerce/command-frame';
 try {
   // Select all refundable items for a specific order
   const result = await command.selectAllRefundItems({
-      orderId: 'order-123'
+    orderId: 'order-123',
   });
   console.log('All items selected:', result);
   // Expected output:
@@ -45,7 +45,6 @@ try {
   //   selectedItemsCount: 5,
   //   timestamp: '2023-10-27T10:00:00.000Z'
   // }
-
 } catch (error) {
   console.error('Failed to select all items:', error);
 }

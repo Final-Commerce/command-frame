@@ -44,6 +44,7 @@ set, and WHERE it works is a separate list the host filters by. Local time comes
 being sold from, then the company — never from the resource.
 
 ```
+
 ```
 
 ## Example
