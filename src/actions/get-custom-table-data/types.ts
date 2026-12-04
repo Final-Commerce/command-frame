@@ -38,8 +38,10 @@ export interface GetCustomTableDataParams {
  * On a till or in the App: every row of the store's table, from the local copy.
  *
  * On a published website (read only): only a table the store has shared with its websites. A public
- * table gives every row; a per-customer table gives only the signed-in shopper's own rows. Either way a
- * row carries only the shared columns. Anything else resolves `success: false` with `code` and `reason`;
+ * table is published on the internet and gives every row to anyone, so it never holds anything about one
+ * person; a per-customer table gives only the signed-in shopper's own rows. Either way a row carries only
+ * the shared columns (see the README's "Designing a table for websites"). Anything else resolves
+ * `success: false` with `code` and `reason`;
  * a refusal never throws on a website, so a page shows `reason` instead of breaking. A `query` the engine
  * cannot run still throws, as it does on a till.
  */
