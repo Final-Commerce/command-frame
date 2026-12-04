@@ -501,10 +501,12 @@ Tip details within a payment transaction.
 
 A tip the caller already collected, passed in with the payment command that carries it (`cashPayment`, `terminalPayment`, `tapToPayPayment`, `redeemPayment`, `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded on top of the payment's `amount`, never toward the balance due, and comes back on the order as that payment's [`CFTipPayment`](#cftippayment).
 
-| Field    | Type     | Required | Description                                                |
-| -------- | -------- | -------- | ---------------------------------------------------------- |
-| `amount` | `number` | Yes      | Tip in integer minor units. Must be a positive integer.    |
-| `tipTo`  | `string` | No       | User id the tip belongs to. Defaults to the acting cashier |
+Passing one replaces the POS's own tip prompt, on screen and on the card reader. `{ amount: 0 }` means "no tip": your screen asked and the customer declined, so the POS does not ask again and records no tip. Leave `tip` out only when your screen did not ask.
+
+| Field    | Type     | Required | Description                                                   |
+| -------- | -------- | -------- | ------------------------------------------------------------- |
+| `amount` | `number` | Yes      | Tip in integer minor units: 0 (no tip) or a positive integer. |
+| `tipTo`  | `string` | No       | User id the tip belongs to. Defaults to the acting cashier    |
 
 ### CFPaymentStatus
 

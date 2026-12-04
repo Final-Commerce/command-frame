@@ -72,12 +72,12 @@ describe('recordExternalPayment mock', () => {
     expect(response.tip).toBe(0);
   });
 
-  it('refuses a tip that is not a positive integer', async () => {
-    await expect(mockRecordExternalPayment({ label: 'Paid online', tip: { amount: 0 } })).rejects.toThrow(
-      'tip.amount must be a positive integer',
+  it('refuses a tip that is not 0 or a positive integer', async () => {
+    await expect(mockRecordExternalPayment({ label: 'Paid online', tip: { amount: -1 } })).rejects.toThrow(
+      'tip.amount must be 0 (no tip) or a positive integer',
     );
     await expect(mockRecordExternalPayment({ label: 'Paid online', tip: { amount: 2.5 } })).rejects.toThrow(
-      'tip.amount must be a positive integer',
+      'tip.amount must be 0 (no tip) or a positive integer',
     );
   });
 

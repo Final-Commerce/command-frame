@@ -69,8 +69,14 @@ describe('cashPayment mock', () => {
     expect(MOCK_CART.remainingBalance).toBe(4740);
   });
 
-  it('refuses a tip that is not a positive integer', async () => {
-    for (const amount of [0, -100, 2.5]) {
+  it('a tip of 0 is "no tip" (FC-2047)', async () => {
+    const response = await mockCashPayment({ amount: 4740, tip: { amount: 0 } });
+
+    expect(response).toMatchObject({ success: true, tip: 0 });
+  });
+
+  it('refuses a tip that is not 0 or a positive integer', async () => {
+    for (const amount of [-100, 2.5]) {
       const response = await mockCashPayment({ amount: 4740, tip: { amount } });
 
       expect(response.success).toBe(false);

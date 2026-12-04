@@ -95,12 +95,18 @@ describe('extensionPayment mock', () => {
     expect(response.tip).toBe(0);
   });
 
-  it('refuses a tip that is not a positive integer', async () => {
-    await expect(mockRedeemPayment({ amount: 8000, tip: { amount: 0 } })).rejects.toThrow(
-      'redeemPayment: tip.amount must be a positive integer',
+  it('a tip of 0 is "no tip" and reports 0 (FC-2047)', async () => {
+    const response = await mockExtensionPayment({ paymentType: 'integration', amount: 4250, tip: { amount: 0 } });
+
+    expect(response.tip).toBe(0);
+  });
+
+  it('refuses a tip that is not 0 or a positive integer', async () => {
+    await expect(mockRedeemPayment({ amount: 8000, tip: { amount: -1 } })).rejects.toThrow(
+      'redeemPayment: tip.amount must be 0 (no tip) or a positive integer',
     );
     await expect(
       mockExtensionPayment({ paymentType: 'integration', amount: 4250, tip: { amount: 2.5 } }),
-    ).rejects.toThrow('integrationPayment: tip.amount must be a positive integer');
+    ).rejects.toThrow('integrationPayment: tip.amount must be 0 (no tip) or a positive integer');
   });
 });

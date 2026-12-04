@@ -18,13 +18,13 @@ tip-outs see it.
 
 `params: CashPaymentParams`
 
-| Parameter                   | Type      | Required | Description                                                                                                                                                                                                                                      |
-| :-------------------------- | :-------- | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`                    | `number`  | `true`\* | Amount to pay with this tender (minor units). Must be a positive integer. Less than the balance due → partial payment (fixed split leg). Equal → full payment. More → error.                                                                     |
-| `tenderedAmount`            | `number`  | `false`  | Cash handed over by the customer (minor units). Must cover the (cash-rounded) charge; the POS computes `change` and skips its own modal.                                                                                                         |
-| `openChangeCalculator`      | `boolean` | `false`  | **@deprecated** — legacy POS-owned change calculator. Use `tenderedAmount` instead.                                                                                                                                                              |
-| `tip`                       | `object`  | `false`  | A cash tip collected in your UI: `{ amount, tipTo? }` ([`CFPaymentTip`](../../types/README.md#cfpaymenttip)). `amount` is positive integer minor units, recorded on top of `amount` (never toward the balance). `tipTo` defaults to the cashier. |
-| `checkoutFulfillmentTarget` | `string`  | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted.                                                                                                  |
+| Parameter                   | Type      | Required | Description                                                                                                                                                                                                                                                                                                   |
+| :-------------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `amount`                    | `number`  | `true`\* | Amount to pay with this tender (minor units). Must be a positive integer. Less than the balance due → partial payment (fixed split leg). Equal → full payment. More → error.                                                                                                                                  |
+| `tenderedAmount`            | `number`  | `false`  | Cash handed over by the customer (minor units). Must cover the (cash-rounded) charge; the POS computes `change` and skips its own modal.                                                                                                                                                                      |
+| `openChangeCalculator`      | `boolean` | `false`  | **@deprecated** — legacy POS-owned change calculator. Use `tenderedAmount` instead.                                                                                                                                                                                                                           |
+| `tip`                       | `object`  | `false`  | A cash tip collected in your UI: `{ amount, tipTo? }` ([`CFPaymentTip`](../../types/README.md#cfpaymenttip)). `amount` is 0 ("no tip": the POS does not ask again and records none) or positive integer minor units, recorded on top of `amount` (never toward the balance). `tipTo` defaults to the cashier. |
+| `checkoutFulfillmentTarget` | `string`  | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted.                                                                                                                                                               |
 
 \* Optional (and may be `0`) when the cart already nets to a `$0` balance due
 (e.g. fully discounted) — a negative `amount` is still rejected in that case.
@@ -134,4 +134,4 @@ resolves with `success: false`.
 - `checkoutFulfillmentTarget` is set to a value that isn't a valid fulfillment
   state.
 - `tenderedAmount` is below the (rounded) charge plus the tip.
-- `tip.amount` is not a positive integer.
+- `tip.amount` is not 0 or a positive integer.

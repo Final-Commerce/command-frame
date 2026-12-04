@@ -528,10 +528,15 @@ export interface CFLoyaltyOutcome {
  * (`cashPayment`, `terminalPayment`, `tapToPayPayment`, `redeemPayment`,
  * `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded ON TOP of the payment's `amount` (it never
  * counts toward the balance due) and stored on the payment like a card tip, so tip
- * reports, tip-outs and refunds see it. Passing one skips the POS's own tip prompt.
+ * reports, tip-outs and refunds see it. Passing one skips the POS's own tip prompt —
+ * on screen and on the card reader.
+ *
+ * `{ amount: 0 }` means "no tip": your UI asked and the customer declined. The POS does
+ * not ask again (no on-screen prompt, no prompt on the card reader) and records no tip.
+ * Leave `tip` out only when your UI did not ask: the POS then applies its own tip prompt.
  */
 export interface CFPaymentTip {
-  /** Tip in integer MINOR currency units. Must be a positive integer. */
+  /** Tip in integer MINOR currency units: 0 (no tip) or a positive integer. */
   amount: number;
   /** User id the tip belongs to. Defaults to the cashier taking the payment. */
   tipTo?: string;
