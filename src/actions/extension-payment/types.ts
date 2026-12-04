@@ -1,4 +1,4 @@
-import { CFOrder } from '../../CommonTypes';
+import { CFOrder, CFPaymentTip } from '../../CommonTypes';
 
 /** Params for extension-initiated payments; host routes by `paymentType`. */
 export interface ExtensionPaymentParams {
@@ -21,11 +21,21 @@ export interface ExtensionPaymentParams {
   emvData?: unknown;
   /** Processor fee in integer MINOR currency units; recorded on the order's paymentMethod.processorFee. */
   processorFee?: number;
+  /**
+   * A tip the extension collected with this payment. Recorded ON TOP of `amount`
+   * (it never counts toward the balance due) and stored on the payment like a
+   * card tip, so tip reports and tip-outs see it. The host only RECORDS it: the
+   * extension must already have taken `amount` plus the tip from wherever the
+   * money comes from (the gift card, its own card provider). Omit for no tip.
+   */
+  tip?: CFPaymentTip;
 }
 
 export interface ExtensionPaymentResponse {
   success: boolean;
   amount: number | null;
+  /** The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none. */
+  tip: number;
   paymentType: string;
   order: CFOrder | null;
   timestamp: string;

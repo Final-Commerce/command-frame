@@ -31,6 +31,7 @@ import {
   CFProdModifierBreakdown,
   CFModifierSelection,
   CFResolvedModifier,
+  CFPaymentTip,
 } from '../CommonTypes';
 import {
   cheapestCompositeItem,
@@ -1351,7 +1352,12 @@ export const mockSubscribeToTopic = (topic: string, callback: MockEventCallback)
 };
 
 // Helper to create order from cart
-export const createOrderFromCart = (paymentType: string, amount: number, processor: string = 'cash'): CFActiveOrder => {
+export const createOrderFromCart = (
+  paymentType: string,
+  amount: number,
+  processor: string = 'cash',
+  tip?: CFPaymentTip,
+): CFActiveOrder => {
   const primaryOutlet = MOCK_OUTLETS[0] ?? MOCK_OUTLET_MAIN;
   const primaryStation = MOCK_STATIONS[0] ?? MOCK_STATION;
   const employeeUser = MOCK_USERS.find((u) => u.type === CFUserTypes.CASHIER) ?? MOCK_USERS[0] ?? MOCK_USER;
@@ -1432,6 +1438,8 @@ export const createOrderFromCart = (paymentType: string, amount: number, process
         amount,
         timestamp: new Date().toISOString(),
         processor,
+        // Beside `amount`, never inside it — the shape the host stores a tip in.
+        ...(tip ? { tip: { amount: tip.amount, percentage: 0, tipTo: tip.tipTo ?? employeeUser.id } } : {}),
       },
     ],
     source: 'pos',
@@ -1505,11 +1513,14 @@ export const createOrderFromCart = (paymentType: string, amount: number, process
  * Decrements the remaining balance; when it reaches zero the sale completes
  * (creates the order, resets the cart, returns it). Otherwise the cart stays
  * open with `amountToBeCharged` reset to what's left, and returns null.
+ * A `tip` rides on the payment that completes the sale; the mock keeps no record
+ * of earlier split legs, so a tip on a non-final leg is only echoed by its command.
  */
 export const applyMockPayment = (
   amount: number,
   paymentType: string,
   processor: string = 'cash',
+  tip?: CFPaymentTip,
 ): CFActiveOrder | null => {
   const remainingBefore = MOCK_CART.remainingBalance ?? MOCK_CART.total;
   const charge = Math.min(Math.max(0, amount || remainingBefore), remainingBefore);
@@ -1525,7 +1536,7 @@ export const applyMockPayment = (
 
   // Fully paid — create the completed order (this also resets the cart).
   const orderTotal = MOCK_CART.total;
-  const order = createOrderFromCart(paymentType, orderTotal, processor);
+  const order = createOrderFromCart(paymentType, orderTotal, processor, tip);
   mockPublishEvent('payments', 'payment-done', { order });
   return order;
 };

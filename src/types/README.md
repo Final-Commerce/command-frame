@@ -19,7 +19,7 @@ import type { CFOrder, CFLineItem, CFDiscountDetail /* ... */ } from '@final-com
 - [Line Item Types](#line-item-types) -- CFLineItem, CFCustomSale, CFRefundedLineItem, CFRefundedCustomSale
 - [Discount Types](#discount-types) -- CFDiscount, CFDiscountDetail, CFDiscountLineItem
 - [Fee Types](#fee-types) -- CFCustomFee, CFFeeDetail, CFFeeLineItem
-- [Summary & Payment Types](#summary--payment-types) -- CFSummary, CFTip, CFPaymentMethod, CFTipPayment, CFPaymentStatus, CFSplitPayment, CFCartDiscountItem, CFCartFeeItem, CFCartFeeTaxEntry
+- [Summary & Payment Types](#summary--payment-types) -- CFSummary, CFTip, CFPaymentMethod, CFTipPayment, CFPaymentTip, CFPaymentStatus, CFSplitPayment, CFCartDiscountItem, CFCartFeeItem, CFCartFeeTaxEntry
 - [Customer Types](#customer-types) -- CFCustomer, CFActiveCustomer, CFCustomerNote
 - [Cart Types](#cart-types) -- CFActiveCart, CFActivePark, CFNonRevenueItem, CFActiveProduct, CFActiveCustomSales
 - [Product Types](#product-types) -- CFProduct, CFProductVariant, CFCategory, CFInventory
@@ -495,6 +495,15 @@ Tip details within a payment transaction.
 | `amount`     | `number` | Yes      | Tip amount           |
 | `tipTo`      | `string` | Yes      | Recipient of the tip |
 | `percentage` | `number` | Yes      | Tip percentage       |
+
+### CFPaymentTip
+
+A tip the caller already collected, passed in with the payment command that carries it (`cashPayment`, `redeemPayment`, `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded on top of the payment's `amount`, never toward the balance due, and comes back on the order as that payment's [`CFTipPayment`](#cftippayment).
+
+| Field    | Type     | Required | Description                                                |
+| -------- | -------- | -------- | ---------------------------------------------------------- |
+| `amount` | `number` | Yes      | Tip in integer minor units. Must be a positive integer.    |
+| `tipTo`  | `string` | No       | User id the tip belongs to. Defaults to the acting cashier |
 
 ### CFPaymentStatus
 
