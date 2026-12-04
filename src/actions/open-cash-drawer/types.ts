@@ -15,8 +15,11 @@ export interface OpenCashDrawerParams {
 
 export interface OpenCashDrawerResponse {
   success: boolean;
-  /** The ledger entry that was recorded, or null when nothing was logged (not asked for, or no open session). */
-  entry: CashEntry | null;
+  /**
+   * The ledger entry that was recorded, or null when nothing was logged (not
+   * asked for, or no open session). Absent on hosts that do not support logging.
+   */
+  entry?: CashEntry | null;
   timestamp: string;
 }
 
