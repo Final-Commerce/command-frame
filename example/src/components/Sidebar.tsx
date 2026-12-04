@@ -15,6 +15,8 @@ export type SectionId =
   | 'outlet'
   | 'station'
   | 'session'
+  | 'cash-drawer'
+  | 'time-clock'
   | 'refunds'
   | 'payments'
   | 'split-payments'
@@ -30,7 +32,11 @@ export type SectionId =
   | 'roles'
   | 'variants'
   | 'transactions'
-  | 'attributes';
+  | 'attributes'
+  | 'save-product'
+  | 'variant-setup'
+  | 'stock'
+  | 'setup';
 
 interface SidebarProps {
   activeSection: SectionId;
@@ -57,6 +63,8 @@ const sections: Section[] = [
   { id: 'outlet', label: 'Outlet' },
   { id: 'station', label: 'Station' },
   { id: 'session', label: 'Session' },
+  { id: 'cash-drawer', label: 'Cash Drawer' },
+  { id: 'time-clock', label: 'Time Clock' },
   { id: 'refunds', label: 'Refunds' },
   { id: 'payments', label: 'Payments' },
   { id: 'split-payments', label: 'Split Payments' },
@@ -73,6 +81,10 @@ const sections: Section[] = [
   { id: 'variants', label: 'Variants' },
   { id: 'transactions', label: 'Transactions' },
   { id: 'attributes', label: 'Attributes' },
+  { id: 'save-product', label: 'Save Product' },
+  { id: 'variant-setup', label: 'Variant Setup' },
+  { id: 'stock', label: 'Stock' },
+  { id: 'setup', label: 'Product Setup: units, modifiers, booking, categories' },
 ];
 
 export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {

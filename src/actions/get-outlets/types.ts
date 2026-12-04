@@ -1,4 +1,4 @@
-import { CFOutletInfo } from "../../CommonTypes";
+import { CFOutletInfo } from '../../CommonTypes';
 
 export interface GetOutletsParams {
     /**
@@ -10,8 +10,8 @@ export interface GetOutletsParams {
 }
 
 export interface GetOutletsResponse {
-    outlets: CFOutletInfo[];
-    timestamp: string;
+  outlets: CFOutletInfo[];
+  timestamp: string;
 }
 
 /**

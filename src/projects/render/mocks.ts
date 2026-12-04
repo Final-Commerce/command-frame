@@ -67,6 +67,11 @@ import { mockJoinLoyalty } from '../../actions/join-loyalty/mock';
 import { mockApplyLoyaltyReward } from '../../actions/apply-loyalty-reward/mock';
 import { mockRemoveLoyaltyReward } from '../../actions/remove-loyalty-reward/mock';
 import { mockGetTimeClockStatus } from '../../actions/get-time-clock-status/mock';
+import { mockClockIn } from '../../actions/clock-in/mock';
+import { mockClockOut } from '../../actions/clock-out/mock';
+import { mockStartBreak } from '../../actions/start-break/mock';
+import { mockEndBreak } from '../../actions/end-break/mock';
+import { mockGetClockedInEmployees } from '../../actions/get-clocked-in-employees/mock';
 import { mockGetTimeClockEntries } from '../../actions/get-time-clock-entries/mock';
 import { mockGetTipSettings } from '../../actions/get-tip-settings/mock';
 import { mockClearCart } from '../../actions/clear-cart/mock';
@@ -93,6 +98,10 @@ import { mockGetRemainingRefundableQuantities } from '../../actions/get-remainin
 import { mockGoToStationHome } from '../../actions/go-to-station-home/mock';
 import { mockInitiateRefund } from '../../actions/initiate-refund/mock';
 import { mockOpenCashDrawer } from '../../actions/open-cash-drawer/mock';
+import { mockAddCash } from '../../actions/add-cash/mock';
+import { mockRemoveCash } from '../../actions/remove-cash/mock';
+import { mockGetCashTransactions } from '../../actions/get-cash-transactions/mock';
+import { mockGetCashDrawerBalance } from '../../actions/get-cash-drawer-balance/mock';
 import { mockOpenBarcodeScanner } from '../../actions/open-barcode-scanner/mock';
 import { mockParkOrder } from '../../actions/park-order/mock';
 import { mockPartialPayment } from '../../actions/partial-payment/mock';
@@ -119,6 +128,7 @@ import { mockShowNotification } from '../../actions/show-notification/mock';
 import { mockSwitchUser } from '../../actions/switch-user/mock';
 import { mockTapToPayPayment } from '../../actions/tap-to-pay-payment/mock';
 import { mockTerminalPayment } from '../../actions/terminal-payment/mock';
+import { mockCardPayment } from '../../actions/card-payment/mock';
 import { mockExtensionPayment } from '../../actions/extension-payment/mock';
 import { mockRedeemPayment } from '../../actions/redeem-payment/mock';
 import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
@@ -155,6 +165,17 @@ import { mockGetSmartGridLayout } from '../../actions/get-smart-grid-layout/mock
 import { mockSaveSmartGridLayout } from '../../actions/save-smart-grid-layout/mock';
 import { mockSendEmail } from '../../actions/send-email/mock';
 import { mockSendSms } from '../../actions/send-sms/mock';
+import { mockSaveProduct } from '../../actions/save-product/mock';
+import { mockDeleteProduct } from '../../actions/delete-product/mock';
+import { mockGetProductVariants } from '../../actions/get-product-variants/mock';
+import { mockGetInventory } from '../../actions/get-inventory/mock';
+import { mockGetStockHistory } from '../../actions/get-stock-history/mock';
+import { mockGetProductVisibility } from '../../actions/get-product-visibility/mock';
+import { mockSaveProductSetup } from '../../actions/save-product-setup/mock';
+import { mockDeleteProductSetup } from '../../actions/delete-product-setup/mock';
+import { mockGetProductSetup } from '../../actions/get-product-setup/mock';
+import { mockPreviewVariants } from '../../actions/preview-variants/mock';
+import { mockComputeVariantChanges } from '../../actions/compute-variant-changes/mock';
 import { RenderProviderActions } from './types';
 
 export const RENDER_MOCKS: RenderProviderActions = {
@@ -244,6 +265,10 @@ export const RENDER_MOCKS: RenderProviderActions = {
   goToStationHome: mockGoToStationHome,
   initiateRefund: mockInitiateRefund,
   openCashDrawer: mockOpenCashDrawer,
+  addCash: mockAddCash,
+  removeCash: mockRemoveCash,
+  getCashTransactions: mockGetCashTransactions,
+  getCashDrawerBalance: mockGetCashDrawerBalance,
   openBarcodeScanner: mockOpenBarcodeScanner,
   parkOrder: mockParkOrder,
   partialPayment: mockPartialPayment,
@@ -271,6 +296,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   switchUser: mockSwitchUser,
   tapToPayPayment: mockTapToPayPayment,
   terminalPayment: mockTerminalPayment,
+  cardPayment: mockCardPayment,
   extensionPayment: mockExtensionPayment,
   redeemPayment: mockRedeemPayment,
   integrationPayment: mockIntegrationPayment,
@@ -315,7 +341,26 @@ export const RENDER_MOCKS: RenderProviderActions = {
   saveSmartGridLayout: mockSaveSmartGridLayout,
   sendEmail: mockSendEmail,
   sendSms: mockSendSms,
+  saveProduct: mockSaveProduct,
+  deleteProduct: mockDeleteProduct,
+  // Product domain reads
+  getProductVariants: mockGetProductVariants,
+  getInventory: mockGetInventory,
+  getStockHistory: mockGetStockHistory,
+  getProductVisibility: mockGetProductVisibility,
+  // Category & attribute CRUD
+  saveProductSetup: mockSaveProductSetup,
+  deleteProductSetup: mockDeleteProductSetup,
+  getProductSetup: mockGetProductSetup,
+  // Product orchestrators (P3)
+  previewVariants: mockPreviewVariants,
+  computeVariantChanges: mockComputeVariantChanges,
   getTimeClockStatus: mockGetTimeClockStatus,
+  clockIn: mockClockIn,
+  clockOut: mockClockOut,
+  startBreak: mockStartBreak,
+  endBreak: mockEndBreak,
+  getClockedInEmployees: mockGetClockedInEmployees,
   getTimeClockEntries: mockGetTimeClockEntries,
   getTipSettings: mockGetTipSettings,
 };

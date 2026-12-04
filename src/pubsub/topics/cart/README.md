@@ -39,8 +39,8 @@ Per-event READMEs exist for the first nine rows; the rest are documented via Typ
 ### Subscribe to All Cart Events
 
 ```typescript
-import { topics } from "@final-commerce/command-frame";
-import type { TopicEvent } from "@final-commerce/command-frame";
+import { topics } from '@final-commerce/command-frame';
+import type { TopicEvent } from '@final-commerce/command-frame';
 
 const subscriptionId = topics.subscribe("cart", (event: TopicEvent) => {
     switch (event.type) {
@@ -103,8 +103,8 @@ import type {
     CustomerUnassignedEvent,
     ProductAddedPayload,
     ProductAddedEvent,
-    ProductDeletedPayload,
-    ProductDeletedEvent,
+    CartProductDeletedPayload,
+    CartProductDeletedEvent,
     CartProductUpdatedPayload,
     CartProductUpdatedEvent,
     CartDiscountAddedPayload,
