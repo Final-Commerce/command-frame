@@ -498,7 +498,7 @@ Tip details within a payment transaction.
 
 ### CFPaymentTip
 
-A tip the caller already collected, passed in with the payment command that carries it (`cashPayment`, `redeemPayment`, `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded on top of the payment's `amount`, never toward the balance due, and comes back on the order as that payment's [`CFTipPayment`](#cftippayment).
+A tip the caller already collected, passed in with the payment command that carries it (`cashPayment`, `terminalPayment`, `tapToPayPayment`, `redeemPayment`, `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded on top of the payment's `amount`, never toward the balance due, and comes back on the order as that payment's [`CFTipPayment`](#cftippayment).
 
 | Field    | Type     | Required | Description                                                |
 | -------- | -------- | -------- | ---------------------------------------------------------- |

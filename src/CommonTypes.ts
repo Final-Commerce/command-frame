@@ -510,8 +510,8 @@ export interface CFLoyaltyOutcome {
 
 /**
  * A tip the caller already collected, passed in with the payment that carries it
- * (`cashPayment`, `redeemPayment`, `extensionPayment`, `integrationPayment`,
- * `recordExternalPayment`). It is recorded ON TOP of the payment's `amount` (it never
+ * (`cashPayment`, `terminalPayment`, `tapToPayPayment`, `redeemPayment`,
+ * `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded ON TOP of the payment's `amount` (it never
  * counts toward the balance due) and stored on the payment like a card tip, so tip
  * reports, tip-outs and refunds see it. Passing one skips the POS's own tip prompt.
  */
