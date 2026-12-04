@@ -154,7 +154,7 @@ export interface SaveProductCreateParams {
   manageStock?: boolean;
   /** Variable products: the variants to create. */
   variants?: { add: SaveProductVariantInput[] };
-  /** Absent or `[]` = sold at every outlet. */
+  /** Absent = sold at every outlet. An array = sold at exactly these outlets; `[]` hides it everywhere. */
   outlets?: string[];
   /** Booking products. */
   booking?: SaveProductBookingInput;
@@ -180,7 +180,7 @@ export interface SaveProductUpdateParams {
     /** Soft-deletes the variants and their inventory rows. */
     remove?: string[];
   };
-  /** Absent = leave as is. An array = sold at exactly these outlets; `[]` hides it everywhere. */
+  /** Absent = leave as is. An array = sold at exactly these outlets; `[]` hides it everywhere, as on create. */
   outlets?: string[];
   /** Booking products. */
   booking?: SaveProductBookingInput;
