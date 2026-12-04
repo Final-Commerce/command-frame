@@ -1,17 +1,13 @@
+import type { TaxException } from '@final-commerce/common';
 import { CFProduct } from '../../CommonTypes';
 
 /**
  * A province tax exception as sent: turns some automatic out-of-province taxes off for one ship-to
- * province, e.g. `{ place: 'CA-QC', skip: ['CA-QC-QST'] }`. The host adds `setBy` and `setAt`.
+ * province, e.g. `{ place: 'CA-QC', skip: ['CA-QC-QST'] }`. Common's `TaxException` without `setBy` and
+ * `setAt`, which the host adds. `place` is a province code `CA-XX` with automatic rates in the tax table;
+ * `skip` lists tax codes charged there, at least one, no repeats; `reason` is at most 200 characters.
  */
-export interface CFTaxExceptionInput {
-  /** Province code `CA-XX` with automatic rates in the tax table. */
-  place: string;
-  /** Tax codes charged in that province, at least one, no repeats. */
-  skip: string[];
-  /** At most 200 characters. */
-  reason?: string | null;
-}
+export type CFTaxExceptionInput = Omit<TaxException, 'setBy' | 'setAt' | 'reason'> & { reason?: string | null };
 
 /**
  * Product fields an update may change: the updatable fields of the data-layer `Product` (what public-api's
