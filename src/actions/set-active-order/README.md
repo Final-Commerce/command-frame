@@ -8,7 +8,7 @@ Sets an order as the active order in the store by fetching it from the database 
 
 ```typescript
 interface SetActiveOrderParams {
-    orderId: string;
+  orderId: string;
 }
 ```
 
@@ -16,9 +16,9 @@ interface SetActiveOrderParams {
 
 ```typescript
 {
-    success: boolean;
-    order: CFOrder;
-    timestamp: string;
+  success: boolean;
+  order: CFOrder;
+  timestamp: string;
 }
 ```
 
@@ -27,7 +27,7 @@ interface SetActiveOrderParams {
 ```typescript
 import { command } from '@final-commerce/command-frame';
 
-await command.setActiveOrder({ orderId: "order-123" });
+await command.setActiveOrder({ orderId: 'order-123' });
 ```
 
 ## Notes
@@ -39,5 +39,6 @@ await command.setActiveOrder({ orderId: "order-123" });
 ## Error Handling
 
 The command will throw an error if:
+
 - Order ID is not provided
 - Order with the given ID is not found in the database

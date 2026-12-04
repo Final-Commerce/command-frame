@@ -1,6 +1,6 @@
 # getProducts
 
-Retrieves a list of products: from the host's local database on a POS, and from the Final POS public API on a website (the local copy fills in the details). A composite whose `composite.needsDate` is true holds a bookable item: show "By date" instead of a ready Add button and route Add through a date and time picker (`getCompositeAvailability`); its items reading `unavailable: 'by_date'` stay pickable.
+Retrieves a list of products: from the host's local database on a POS, and from the Final POS public API on a website (the local copy fills in the details). A composite whose `composite.needsDate` is true holds a bookable item, at any depth: show "By date" instead of a ready Add button and route Add through a date and time picker (`getCompositeAvailability`); its items reading `unavailable: 'by_date'` stay pickable.
 
 **Action label:** a control whose press calls `getProducts` carries `data-final-action="get-products"`.
 
@@ -144,11 +144,18 @@ from each shelf (pick × item × line, plain lines on the same pool included) an
 move arrives as `products` / `inventory-changed` — refetch.
 
 _Bookable items_ (B41): an item whose product is bookable is judged by seats, never stock. `composite.needsDate` is
-true when the composite offers one: show "By date" instead of a ready-to-add state. Until a date and time is chosen
-such an item reads `unavailable: 'by_date'` — it still has its `choices` and does NOT make the composite unavailable.
+true when the composite offers one, inside an inner composite too (BOM 1.7): show "By date" instead of a ready-to-add
+state. Until a date and time is chosen such an item reads `unavailable: 'by_date'` — it still has its `choices` and
+does NOT make the composite unavailable.
 Ask `getCompositeAvailability` for the start times free for all of them, then `getCompositePrice` /
 `addProductToCart` with `compositeSlot: { startAt }`; there an item without enough seats reads `'fully_booked'`.
 A category item never hands out bookables.
+
+_A composite inside a composite_ (BOM): an item whose variant is a composite's carries `composite` — that composite's
+own `parts`, `basePrice`, `fromPrice` and `defaultPick`s, decided by the host; render it one layer down and collect
+one list of picks per unit (see `addProductToCart`). The outer `fromPrice` already counts the inner one's cheapest
+picks. An item whose composite holds, at some depth, the composite it sits in reads `unavailable: 'contains_itself'`
+(a loop in the data): it is not offered. A category item never hands out a composite.
 
 Each part's `defaultPick` (`{ itemId, variantId }`) is the pick to show
 preselected (B29 = D36): only on a required "pick 1" part (`required`, `min = max = 1`) — its cheapest available item
