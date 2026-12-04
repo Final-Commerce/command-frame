@@ -133,7 +133,7 @@ export type CFProduct = Omit<FullProduct, 'variants'> & { variants: CFProductVar
 /** Composite products (FT-83): `CFProduct.composite`, the picks `addProductToCart` takes, the cart/order line's
  *  components. The host decides availability, prices and tax; a flow renders them and sends picks. */
 /**
- * B41: `needsDate: true` — the composite holds a bookable item and CANNOT be sold without a time. Show "By date" and a
+ * B41: `needsDate: true` — the composite holds a bookable item (at any depth, BOM 1.7) and CANNOT be sold without a time. Show "By date" and a
  * date and time picker filled from `getCompositeAvailability`, then pass the chosen `compositeSlot` to `addProductToCart`.
  * Until a time is chosen its bookable items read `unavailable: 'by_date'` — still pickable, never greyed out.
  * INTERIM here until `common/pos-types` Composite carries it (ob_agent).

@@ -34,4 +34,3 @@ await command.openCashDrawer();
 ## Error Handling
 
 None (always succeeds, but may not have effect if no drawer is connected)
-
