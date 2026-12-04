@@ -1,14 +1,15 @@
 import type { TopicEvent } from '../../../types';
 
 /**
- * Payload for product-deleted event
+ * Payload for the products topic's product-deleted event (a catalog product
+ * was deleted). Not to be confused with the cart topic's `ProductDeletedPayload`.
  */
-export interface ProductDeletedPayload {
+export interface ProductsProductDeletedPayload {
   productId: string;
   deletedVariantIds: string[];
 }
 
 /**
- * Typed event for product-deleted
+ * Typed event for the products topic's product-deleted
  */
-export type ProductDeletedEvent = TopicEvent<ProductDeletedPayload>;
+export type ProductsProductDeletedEvent = TopicEvent<ProductsProductDeletedPayload>;

@@ -12,7 +12,7 @@ Published when a product is soft-deleted from the catalog (for example after the
 ## Payload
 
 ```typescript
-interface ProductDeletedPayload {
+interface ProductsProductDeletedPayload {
   productId: string;
   deletedVariantIds: string[];
 }
@@ -20,10 +20,10 @@ interface ProductDeletedPayload {
 
 ### Payload Fields
 
-| Field               | Type       | Description                                                                             |
-| ------------------- | ---------- | --------------------------------------------------------------------------------------- |
-| `productId`         | `string`   | The ID of the deleted product.                                                          |
-| `deletedVariantIds` | `string[]` | Ids of the product's variants that were cascade soft-deleted along with it (spec §6.6). |
+| Field               | Type       | Description                                                                 |
+| ------------------- | ---------- | --------------------------------------------------------------------------- |
+| `productId`         | `string`   | The ID of the deleted product.                                              |
+| `deletedVariantIds` | `string[]` | Ids of the product's variants that were cascade soft-deleted along with it. |
 
 ## Example Usage
 
@@ -31,9 +31,9 @@ interface ProductDeletedPayload {
 
 ```typescript
 import { topics } from '@final-commerce/command-frame';
-import type { ProductDeletedEvent } from '@final-commerce/command-frame';
+import type { ProductsProductDeletedEvent } from '@final-commerce/command-frame';
 
-const subscriptionId = topics.subscribe('products', (event: ProductDeletedEvent) => {
+const subscriptionId = topics.subscribe('products', (event: ProductsProductDeletedEvent) => {
   if (event.type === 'product-deleted') {
     console.log('Product deleted:', event.data.productId);
     console.log('Deleted variants:', event.data.deletedVariantIds);
@@ -46,13 +46,13 @@ const subscriptionId = topics.subscribe('products', (event: ProductDeletedEvent)
 
 ```typescript
 import { topicPublisher } from '@render/command-frame';
-import type { ProductDeletedPayload } from '@final-commerce/command-frame';
+import type { ProductsProductDeletedPayload } from '@final-commerce/command-frame';
 
 // When a product is soft-deleted
 topicPublisher.publish('products', 'product-deleted', {
   productId: deletedProductId,
   deletedVariantIds,
-} as ProductDeletedPayload);
+} as ProductsProductDeletedPayload);
 ```
 
 ## Related commands
@@ -61,5 +61,7 @@ topicPublisher.publish('products', 'product-deleted', {
 
 ## Related Types
 
-- `ProductDeletedPayload` - Event payload type
-- `ProductDeletedEvent` - Full event type with topic, type, data, and timestamp
+- `ProductsProductDeletedPayload` - Event payload type
+- `ProductsProductDeletedEvent` - Full event type with topic, type, data, and timestamp
+
+The cart topic has its own `product-deleted` event (a line removed from the cart); its types are `ProductDeletedPayload` and `ProductDeletedEvent`.

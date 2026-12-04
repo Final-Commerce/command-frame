@@ -67,8 +67,8 @@ import type {
   ProductSetActiveEvent,
   ProductGetActivePayload,
   ProductGetActiveEvent,
-  ProductDeletedPayload,
-  ProductDeletedEvent,
+  ProductsProductDeletedPayload,
+  ProductsProductDeletedEvent,
   ProductsEventType,
   ProductsEventPayload,
 } from '@final-commerce/command-frame';
