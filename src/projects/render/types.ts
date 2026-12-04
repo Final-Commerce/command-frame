@@ -177,6 +177,8 @@ import type {
   StartBreak,
   EndBreak,
   GetClockedInEmployees,
+  GetTimeClockEntries,
+  GetTipSettings,
 } from '../../index';
 
 export interface RenderProviderActions {
@@ -380,4 +382,6 @@ export interface RenderProviderActions {
   startBreak: StartBreak;
   endBreak: EndBreak;
   getClockedInEmployees: GetClockedInEmployees;
+  getTimeClockEntries: GetTimeClockEntries;
+  getTipSettings: GetTipSettings;
 }

@@ -213,6 +213,8 @@ import { clockOut } from './actions/clock-out/action';
 import { startBreak } from './actions/start-break/action';
 import { endBreak } from './actions/end-break/action';
 import { getClockedInEmployees } from './actions/get-clocked-in-employees/action';
+import { getTimeClockEntries } from './actions/get-time-clock-entries/action';
+import { getTipSettings } from './actions/get-tip-settings/action';
 
 // Export actions as command object
 export const command = {
@@ -422,6 +424,8 @@ export const command = {
   startBreak,
   endBreak,
   getClockedInEmployees,
+  getTimeClockEntries,
+  getTipSettings,
   // State Machine Queries
   canTransition,
   getAvailableTransitions,
@@ -983,6 +987,14 @@ export type {
   GetTimeClockStatusResponse,
   TimeClockEntry,
 } from './actions/get-time-clock-status/types';
+export type {
+  GetTimeClockEntries,
+  GetTimeClockEntriesParams,
+  GetTimeClockEntriesResponse,
+  TimeClockShift,
+  TimeClockShiftStatus,
+} from './actions/get-time-clock-entries/types';
+export type { GetTipSettings, GetTipSettingsResponse, CFTipPreset } from './actions/get-tip-settings/types';
 export type {
   ShowConfirmation,
   ShowConfirmationParams,

@@ -29,7 +29,7 @@ export const mockRecordExternalPayment: RecordExternalPayment = async (
     throw new Error('recordExternalPayment: tip.amount must be a positive integer (minor units)');
   }
 
-  const order = applyMockPayment(amount, 'external', label);
+  const order = applyMockPayment(amount, 'external', label, params.tip);
   const remainingBalance = MOCK_CART.remainingBalance ?? 0;
 
   return {

@@ -12,6 +12,8 @@ import type {
   Address,
   MetadataItem,
   OrderAssignedUser,
+  OrderAssignmentCreditKind,
+  OrderTipShare,
   OrderInCart,
   OrderCustomStatus,
   PosDataItem,
@@ -106,6 +108,10 @@ export type CFCustomFee = CustomFee;
 export type CFAddress = Address;
 export type CFMetadataItem = MetadataItem;
 export type CFOrderAssignedUser = OrderAssignedUser;
+/** What an assignment earns: 'sales' and/or 'tips' (`assignOrderUser`'s `credit`). */
+export type CFOrderAssignmentCreditKind = OrderAssignmentCreditKind;
+/** One person's share of a tip (`tip.shares`), in minor units. */
+export type CFOrderTipShare = OrderTipShare;
 export type CFOrderInCart = OrderInCart;
 export type CFOrderCustomStatus = OrderCustomStatus;
 export type CFTax = Tax;
@@ -515,4 +521,18 @@ export interface CFLoyaltyOutcome {
   reason?: string;
   refusal?: CFLoyaltyRefusal;
   timestamp: string;
+}
+
+/**
+ * A tip the caller already collected, passed in with the payment that carries it
+ * (`cashPayment`, `terminalPayment`, `tapToPayPayment`, `redeemPayment`,
+ * `extensionPayment`, `integrationPayment`, `recordExternalPayment`). It is recorded ON TOP of the payment's `amount` (it never
+ * counts toward the balance due) and stored on the payment like a card tip, so tip
+ * reports, tip-outs and refunds see it. Passing one skips the POS's own tip prompt.
+ */
+export interface CFPaymentTip {
+  /** Tip in integer MINOR currency units. Must be a positive integer. */
+  amount: number;
+  /** User id the tip belongs to. Defaults to the cashier taking the payment. */
+  tipTo?: string;
 }

@@ -140,6 +140,8 @@ The library provides a `command` namespace object containing all available comma
 - **[startBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-break/README.md)** - Start a break on the active employee's shift
 - **[endBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/end-break/README.md)** - End the active employee's break
 - **[getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)** - List everyone who has an open shift
+- **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
+- **[getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)** - Read-only: the tips setting this station runs on (on/off, presets, labels), resolved station → outlet → flow → company → default, as the POS's own tip prompt reads it.
 
 #### Active outlet, station, and session
 
@@ -453,7 +455,7 @@ Returns the running flow's status definitions `{ id, key, label, color?, icon?, 
 
 ### [assignOrderUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/assign-order-user/README.md)
 
-Sets `order.assignedUser` to `{ userId, assignedAt }` (or `null` to unassign) on an order by id or the live cart's existing order. Separate from `posData.employee`. Filter with `getOrders({ assignedUserId })`.
+Assigns (or unassigns, with `userId: null`) a user to an order by id or the live cart's existing order, under an optional `label`. `order.assignedUser` keeps everyone who had the order; entries without `unassignedAt` are current — one per label, or up to 10 with `mode: 'add'`; `unassign: true` takes one named user off. Separate from `posData.employee`. `credit: ['sales', 'tips']` makes the assignee earn a share of the order's sales and/or tips (tips are stored on each payment as `tip.shares`); omitted, a new assignment gets its label's status `credit` setting (the sale and the tip when the flow has no statuses). Filter with `getOrders({ assignedUserId, assignedUserLabel })`.
 
 ### [releaseFromCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/release-from-cart/README.md)
 
@@ -628,6 +630,14 @@ Ends the active employee's break and adds its whole minutes to the shift's break
 ### [getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)
 
 Lists everyone in the company who has an open shift, on a break or not, earliest clock-in first. Optional `outletId` filter.
+
+### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
+
+Read-only: the tips setting this station runs on, as the POS resolved it (the station's own setting, else its outlet's, the running flow's, the company's, else the built-in default). Returns `enabled` and the configured `presets` (`{ percent, label? }`), plus `noTipLabel` / `customTipLabel` when saved. A flow that collects tips itself shows its tip step only when `enabled`.
+
+### [getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)
+
+Read-only query of the shifts that clocked in between two of the shop's local days (`from` / `to`, `YYYY-MM-DD`, inclusive), filterable by `employeeIds`, `roleIds` (the employee's current role) and `outletId`. Completed shifts only unless `status: 'all'`. Each row carries `workedMs` (clock-out − clock-in − breaks); the response names the `timeZone` and exact range searched. Reads the station's local copy, so it works offline.
 
 ### [switchUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/switch-user/README.md)
 

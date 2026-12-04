@@ -72,6 +72,8 @@ import { mockClockOut } from '../../actions/clock-out/mock';
 import { mockStartBreak } from '../../actions/start-break/mock';
 import { mockEndBreak } from '../../actions/end-break/mock';
 import { mockGetClockedInEmployees } from '../../actions/get-clocked-in-employees/mock';
+import { mockGetTimeClockEntries } from '../../actions/get-time-clock-entries/mock';
+import { mockGetTipSettings } from '../../actions/get-tip-settings/mock';
 import { mockClearCart } from '../../actions/clear-cart/mock';
 import { mockDeleteParkedOrder } from '../../actions/delete-parked-order/mock';
 import { mockVoidOrder } from '../../actions/void-order/mock';
@@ -359,4 +361,6 @@ export const RENDER_MOCKS: RenderProviderActions = {
   startBreak: mockStartBreak,
   endBreak: mockEndBreak,
   getClockedInEmployees: mockGetClockedInEmployees,
+  getTimeClockEntries: mockGetTimeClockEntries,
+  getTipSettings: mockGetTipSettings,
 };

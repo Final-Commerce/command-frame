@@ -16,10 +16,11 @@ If there is none, the command throws and no payment is started. To force one rea
 
 `params?: CardPaymentParams`
 
-| Parameter                   | Type     | Required | Description                                                                                                                                        |
-| :-------------------------- | :------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`                    | `number` | `true`   | Integer minor units. Below the balance due is a partial payment (fixed split leg); above it is an error. May be omitted only on a $0 balance.      |
-| `checkoutFulfillmentTarget` | `string` | `false`  | Overrides the fulfillment state the order lands in on full payment. Invalid values throw. Omitted: the same default as the other payment commands. |
+| Parameter                   | Type     | Required | Description                                                                                                                                                                                                                                    |
+| :-------------------------- | :------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amount`                    | `number` | `true`   | Integer minor units. Below the balance due is a partial payment (fixed split leg); above it is an error. May be omitted only on a $0 balance.                                                                                                  |
+| `tip`                       | `object` | `false`  | A tip collected in your UI before the card is presented: `{ amount, tipTo? }` ([`CFPaymentTip`](../../types/README.md#cfpaymenttip)), as on `terminalPayment`. Added to the card charge on top of `amount`; replaces the POS's own tip prompt. |
+| `checkoutFulfillmentTarget` | `string` | `false`  | Overrides the fulfillment state the order lands in on full payment. Invalid values throw. Omitted: the same default as the other payment commands.                                                                                             |
 
 ## Response
 
@@ -29,7 +30,8 @@ If there is none, the command throws and no payment is started. To force one rea
 | :----------------- | :------------------------------------- | :------------------------------------------------------------------------------------ |
 | `success`          | `boolean`                              | Always `true`. A failed payment rejects the promise.                                  |
 | `reader`           | `'bluetooth' \| 'cloud' \| 'tapToPay'` | The reader that took the payment.                                                     |
-| `amount`           | `number \| null`                       | The payment amount, in integer minor units.                                           |
+| `amount`           | `number \| null`                       | The payment amount, in integer minor units. Excludes the tip.                         |
+| `tip`              | `number`                               | Tip recorded on this payment, integer minor units; `0` when none.                     |
 | `paymentType`      | `string`                               | `'terminal'` for a Bluetooth reader or cloud terminal, `'tapToPay'` for Tap to Pay.   |
 | `order`            | `ActiveOrder \| null`                  | The order after payment. `null` on a split-payment leg that does not finish the sale. |
 | `change`           | `number`                               | Always `0` for card payments.                                                         |

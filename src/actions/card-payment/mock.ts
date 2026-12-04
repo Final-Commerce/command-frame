@@ -10,11 +10,17 @@ export const mockCardPayment: CardPayment = async (params?: CardPaymentParams): 
   window.alert('Demo: Processing card payment on the cloud terminal...\n(Please tap, insert, or swipe card)');
 
   const due = params?.amount ?? MOCK_CART.amountToBeCharged ?? MOCK_CART.total;
-  const order = applyMockPayment(due, 'card', 'stripe_terminal');
+  // Same rule as the host: a tip is a positive integer, or the call is rejected.
+  const tip = params?.tip?.amount ?? 0;
+  if (params?.tip !== undefined && (!Number.isInteger(tip) || tip <= 0)) {
+    throw new Error('cardPayment: tip.amount must be a positive integer (minor units)');
+  }
+  const order = applyMockPayment(due, 'card', 'stripe_terminal', params?.tip);
 
   return {
     success: true,
     amount: due,
+    tip,
     paymentType: 'terminal',
     reader: 'cloud',
     order,
