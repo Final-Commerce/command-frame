@@ -32,7 +32,7 @@ interface GetProductVariantsResponse {
 }
 ```
 
-`variants` is the product's [`CFProductVariant`](../../types/README.md#cfproductvariant)[] array — soft-deleted variants are excluded unless `includeDeleted` is `true`.
+`variants` is the product's [`CFProductVariant`](../../types/README.md#cfproductvariant)[] array. Soft-deleted variants are excluded unless `includeDeleted` is `true`.
 
 ## Usage
 

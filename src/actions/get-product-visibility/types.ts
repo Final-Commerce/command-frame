@@ -1,4 +1,4 @@
-// get-product-visibility — CV semantics: listed outletIds are HIDDEN (presence = hidden, §6.4)
+// getProductVisibility: the listed outlet ids are the ones where the product is hidden.
 export interface GetProductVisibilityParams {
   productId: string;
 }

@@ -10,8 +10,8 @@ Soft delete of the product and its variants; stock rows are kept. A composite al
 
 Refused, the same as hub-api, when:
 
+- no product has that id: `deleteProduct: product <id> not found`
 - the product still has a booking ahead of it (held or confirmed, not yet ended): `"<name>" has 2 bookings still ahead of it. Cancel or move them before deleting it.`
-- the product is a composite: it is deleted with its parts and items by the composite commands.
 
 ## Parameters
 

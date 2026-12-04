@@ -1,10 +1,10 @@
 # previewVariants
 
-Pure math — **no writes**. Generates the live variant-matrix preview table the create/edit flows render while an operator is picking attribute options (spec §3.2), porting deerlake's `generateVariants` / `computeVariantDiff` (`variant-utils.ts:89,162`).
+Pure math, **no writes**. Generates the live variant-matrix preview table a create or edit screen shows while an operator picks attribute options.
 
 **Action label:** a control whose press calls `previewVariants` carries `data-final-action="preview-variants"`.
 
-> **Render-side command.** Handled by kaching's command-frame handler — a read-only helper so the blueprint UI never has to reimplement matrix/diff math client-side.
+> **Host-side helper.** Answered by the host, so an edit screen never has to reimplement the matrix math itself.
 
 ## Parameters
 
@@ -41,11 +41,11 @@ interface PreviewVariantsResponse {
 }
 ```
 
-- **`additions`** — every combo in the cartesian product of `selectedOptions` that doesn't already exist, as ready-to-submit variant docs: a client-generated `_id` (stable per call, not a real ObjectId), `price`/`salePrice`/`manageStock` seeded from `defaults`, and `inventory` pre-seeded `outletIds.map(outletId => ({ outletId, stock: 0 }))`. `attributes` always carry concrete values (every combo is generated from `selectedOptions`), so the entries type-check directly against `SaveProductVariantInput.attributes`. Feed these straight into `saveProduct`'s `variants.add`.
-- **`existing`** — entries from `existingVariants` whose attribute combo still exists in the new `selectedOptions` set (matched by a stable dedup key, e.g. `"Color:Red|Size:S"` — order-independent, so renaming an option's declared order doesn't false-positive a diff). These survive unchanged; don't resubmit them as additions.
-- **`autoDeleteIds`** — ids of attribute-less placeholder variants in `existingVariants` (the mandatory default variant on a still-simple product, §6.2) that become stale once `additions` lands — pass them as `variantDeletions` on the same save. Empty whenever `additions` is empty (nothing is replacing the placeholder yet).
+- **`additions`**: every combo in the cartesian product of `selectedOptions` that doesn't already exist, as ready-to-submit variant docs: a client-generated `_id` (stable per call, not a real ObjectId), `price`/`salePrice`/`manageStock` seeded from `defaults`, and `inventory` pre-seeded `outletIds.map(outletId => ({ outletId, stock: 0 }))`. `attributes` always carry concrete values (every combo is generated from `selectedOptions`), so the entries type-check directly against `SaveProductVariantInput.attributes`. Feed these straight into `saveProduct`'s `variants.add`.
+- **`existing`**: entries from `existingVariants` whose attribute combo still exists in the new `selectedOptions` set (matched by a stable dedup key, e.g. `"Color:Red|Size:S"`, order-independent, so renaming an option's declared order doesn't false-positive a diff). These survive unchanged; don't resubmit them as additions.
+- **`autoDeleteIds`**: ids of attribute-less placeholder variants in `existingVariants` (the default variant every simple product has) that become stale once `additions` lands. Pass them in `saveProduct`'s `variants.remove` on the same save. Empty whenever `additions` is empty (nothing is replacing the placeholder yet).
 
-Known limitation: an existing variant whose combo disappears from the newly generated set (a deselected attribute value, or `selectedOptions` emptied out) is **not** returned in any of the three arrays — it's not in `additions` (not new), not in `existing` (its combo no longer matches), and not in `autoDeleteIds` (that list is scoped to attribute-less placeholders only, §6.2). Callers must handle these orphaned variants explicitly — e.g. diff `existingVariants` against the returned `existing` + `autoDeleteIds` via `computeVariantChanges`, or delete them manually — before submitting `variantDeletions`.
+Known limitation: an existing variant whose combo disappears from the newly generated set (a deselected attribute value, or `selectedOptions` emptied out) is **not** returned in any of the three arrays: it is not in `additions` (not new), not in `existing` (its combo no longer matches), and not in `autoDeleteIds` (that list only holds attribute-less placeholders). Callers must handle these orphaned variants themselves, for example by comparing `existingVariants` with the returned `existing` and `autoDeleteIds`, and put the ones to delete in `saveProduct`'s `variants.remove`.
 
 ## Usage
 
@@ -62,9 +62,9 @@ const preview = await command.previewVariants({
 });
 
 console.log(preview.additions.length); // 4 combos: Red/S, Red/M, Blue/S, Blue/M
-console.log(preview.autoDeleteIds); // [] — nothing existed to clean up yet
+console.log(preview.autoDeleteIds); // []: nothing existed to clean up yet
 
-// Feed straight into the orchestrator
+// Save them as new variants
 await command.saveProduct({
   fields: { name: 'T-Shirt' },
   variants: {
