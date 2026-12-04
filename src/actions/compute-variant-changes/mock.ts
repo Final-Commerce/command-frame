@@ -1,9 +1,56 @@
 import { CFProductVariant } from '../../CommonTypes';
+import type { CFVariantChanges } from '../save-product/types';
 import { ComputeVariantChanges, ComputeVariantChangesParams, ComputeVariantChangesResponse } from './types';
 
-// Deep-equal via JSON — every diffed field is plain JSON-serializable data
-// (numbers, strings, booleans, or arrays/objects of those).
-const isEqual = <T>(a: T, b: T): boolean => JSON.stringify(a) === JSON.stringify(b);
+type Attribute = { name: string; value: string };
+
+const sameAttributes = (a: Attribute[], b: Attribute[]): boolean => {
+  const key = (attrs: Attribute[]) =>
+    attrs
+      .map((x) => `${x.name}:${x.value}`)
+      .sort()
+      .join('|');
+  return key(a) === key(b);
+};
+
+/** A variant read as `CFVariantChanges`: an absent field reads as its default, so absent and default never differ. */
+const asChanges = (v: CFProductVariant): Required<Omit<CFVariantChanges, 'price' | 'salePrice'>> => ({
+  sku: v.sku ?? '',
+  barcode: v.barcode ?? '',
+  costPrice: v.costPrice ?? null,
+  isOnSale: v.isOnSale ?? false,
+  images: v.images ?? [],
+  attributes: (v.attributes ?? []).map((a) => ({ name: a.name, value: a.value ?? '' })),
+  allowBackorder: v.allowBackorder ?? false,
+  notSoldInPos: v.notSoldInPos ?? false,
+  notSoldOnline: v.notSoldOnline ?? false,
+  manageStock: v.manageStock ?? false,
+  unitId: v.unitId || 'EA',
+  stockVariantId: v.stockVariantId || null,
+});
+
+const diff = (original: CFProductVariant, edited: CFProductVariant): CFVariantChanges => {
+  const was = asChanges(original);
+  const now = asChanges(edited);
+  const changes: CFVariantChanges = {};
+  if (typeof edited.price === 'number' && edited.price !== original.price) changes.price = edited.price;
+  if (typeof edited.salePrice === 'number' && edited.salePrice !== original.salePrice) {
+    changes.salePrice = edited.salePrice;
+  }
+  if (now.sku !== was.sku) changes.sku = now.sku;
+  if (now.barcode !== was.barcode) changes.barcode = now.barcode;
+  if (now.costPrice !== was.costPrice) changes.costPrice = now.costPrice;
+  if (now.isOnSale !== was.isOnSale) changes.isOnSale = now.isOnSale;
+  if (now.images.join('|') !== was.images.join('|')) changes.images = now.images;
+  if (!sameAttributes(now.attributes, was.attributes)) changes.attributes = now.attributes;
+  if (now.allowBackorder !== was.allowBackorder) changes.allowBackorder = now.allowBackorder;
+  if (now.notSoldInPos !== was.notSoldInPos) changes.notSoldInPos = now.notSoldInPos;
+  if (now.notSoldOnline !== was.notSoldOnline) changes.notSoldOnline = now.notSoldOnline;
+  if (now.manageStock !== was.manageStock) changes.manageStock = now.manageStock;
+  if (now.unitId !== was.unitId) changes.unitId = now.unitId;
+  if (now.stockVariantId !== was.stockVariantId) changes.stockVariantId = now.stockVariantId;
+  return changes;
+};
 
 export const mockComputeVariantChanges: ComputeVariantChanges = async (
   params: ComputeVariantChangesParams,
@@ -11,33 +58,13 @@ export const mockComputeVariantChanges: ComputeVariantChanges = async (
   console.log('[Mock] computeVariantChanges called', params);
 
   const originalById = new Map(params.original.map((v) => [v._id, v]));
-  const changes: { _id: string; changes: Partial<CFProductVariant> }[] = [];
-
-  params.edited.forEach((edited) => {
+  const changes: ComputeVariantChangesResponse['changes'] = [];
+  for (const edited of params.edited) {
     const original = originalById.get(edited._id);
-    if (!original) return;
+    if (!original) continue;
+    const fieldChanges = diff(original, edited);
+    if (Object.keys(fieldChanges).length > 0) changes.push({ _id: edited._id, changes: fieldChanges });
+  }
 
-    // Fields diffed (spec §3.2 findVariantChanges).
-    const fieldChanges: Partial<CFProductVariant> = {};
-    if (!isEqual(original.price, edited.price)) fieldChanges.price = edited.price;
-    if (!isEqual(original.costPrice, edited.costPrice)) fieldChanges.costPrice = edited.costPrice;
-    if (!isEqual(original.salePrice, edited.salePrice)) fieldChanges.salePrice = edited.salePrice;
-    if (!isEqual(original.sku, edited.sku)) fieldChanges.sku = edited.sku;
-    if (!isEqual(original.barcode, edited.barcode)) fieldChanges.barcode = edited.barcode;
-    if (!isEqual(original.isOnSale, edited.isOnSale)) fieldChanges.isOnSale = edited.isOnSale;
-    if (!isEqual(original.images, edited.images)) fieldChanges.images = edited.images;
-    if (!isEqual(original.attributes, edited.attributes)) fieldChanges.attributes = edited.attributes;
-    if (!isEqual(original.manageStock, edited.manageStock)) fieldChanges.manageStock = edited.manageStock;
-    if (!isEqual(original.inventory, edited.inventory)) fieldChanges.inventory = edited.inventory;
-
-    if (Object.keys(fieldChanges).length > 0) {
-      changes.push({ _id: edited._id, changes: fieldChanges });
-    }
-  });
-
-  return {
-    success: true,
-    changes,
-    timestamp: new Date().toISOString(),
-  };
+  return { success: true, changes, timestamp: new Date().toISOString() };
 };
