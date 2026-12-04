@@ -4,6 +4,7 @@
  */
 
 import type { CFOrderStatusDefinition } from '../common-types/order-state';
+import type { CashEntry } from '../actions/get-cash-transactions/types';
 import {
   CFActiveCompany,
   CFActiveUser,
@@ -18,6 +19,7 @@ import {
   CFUserTypes,
   CFActiveCart,
   CFCategory,
+  CFAttribute,
   CurrencyCode,
   CFActiveProduct,
   CFSession,
@@ -33,6 +35,7 @@ import {
   CFResolvedModifier,
   CFPaymentTip,
 } from '../CommonTypes';
+import { CFStockChange } from '../actions/get-stock-history/types';
 import {
   cheapestCompositeItem,
   cheapestCompositePrice,
@@ -55,6 +58,7 @@ export interface MockDatabaseConfig {
   users?: CFActiveUser[];
   customers?: CFCustomer[];
   categories?: CFCategory[];
+  attributes?: CFAttribute[];
   products?: CFProduct[];
   orders?: CFActiveOrder[];
   parkedOrders?: CFActiveOrder[];
@@ -158,6 +162,38 @@ export const MOCK_SESSION: CFSession = {
   openedBy: 'user_mario',
   currency: CurrencyCode.USD,
   minorUnits: 2,
+};
+
+// --- CASH LEDGER (cash entries of the mock session) ---
+export const MOCK_CASH_ENTRIES: CashEntry[] = [];
+
+/** Expected cash in the mock drawer: the opening amount plus and minus every entry. */
+export const mockCashBalance = (): number =>
+  MOCK_CASH_ENTRIES.length > 0 ? MOCK_CASH_ENTRIES[0].balance : Number(MOCK_SESSION.openingAmount) || 0;
+
+/** Records a mock ledger entry, newest first, with its running balance. */
+export const mockRecordCashEntry = (
+  type: 'add' | 'withdrawal' | 'cash-drawer-opened',
+  amount: number,
+  note?: string,
+): CashEntry => {
+  const previous = mockCashBalance();
+  const balance = type === 'add' ? previous + amount : type === 'withdrawal' ? previous - amount : previous;
+  const entry: CashEntry = {
+    id: `mock_cash_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    type,
+    amount,
+    balance,
+    currency: MOCK_SESSION.currency ?? CurrencyCode.USD,
+    note: note?.trim() || null,
+    employeeId: MOCK_SESSION.openedBy ?? null,
+    orderId: null,
+    refundId: null,
+    sessionId: MOCK_SESSION.id,
+    createdAt: new Date().toISOString(),
+  };
+  MOCK_CASH_ENTRIES.unshift(entry);
+  return entry;
 };
 
 // --- ACTIVE REFUND DETAILS (refund UI state) ---
@@ -309,6 +345,34 @@ export const MOCK_CATEGORY_SPICY: CFCategory = {
   name: 'Spicy',
   externalId: 'ext_cat_spicy',
   companyId: MOCK_COMPANY.id!,
+};
+
+// --- ATTRIBUTES ---
+export const MOCK_ATTRIBUTE_SIZE: CFAttribute = {
+  id: 'attr_size',
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2024-01-01T00:00:00.000Z',
+  companyId: MOCK_COMPANY.id!,
+  optionName: 'Size',
+  sortingOrder: 0,
+  options: [
+    { name: 'S', order: 0 },
+    { name: 'M', order: 1 },
+    { name: 'L', order: 2 },
+  ],
+};
+
+export const MOCK_ATTRIBUTE_COLOR: CFAttribute = {
+  id: 'attr_color',
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2024-01-01T00:00:00.000Z',
+  companyId: MOCK_COMPANY.id!,
+  optionName: 'Color',
+  sortingOrder: 1,
+  options: [
+    { name: 'Red', order: 0 },
+    { name: 'Blue', order: 1 },
+  ],
 };
 
 // --- PRODUCTS ---
@@ -898,6 +962,7 @@ export const MOCK_CATEGORIES = [
   MOCK_CATEGORY_VEGAN,
   MOCK_CATEGORY_SPICY,
 ];
+export const MOCK_ATTRIBUTES: CFAttribute[] = [MOCK_ATTRIBUTE_SIZE, MOCK_ATTRIBUTE_COLOR];
 // A service, not a thing on a shelf: no stock, sold as a slot of somebody's time.
 // `bookingRulesId` is what tells a catalogue screen to ask for slots instead of stock.
 export const MOCK_PRODUCT_HAIRCUT: CFProduct = {
@@ -1195,6 +1260,14 @@ export const setMockActiveProduct = (activeProduct: CFActiveProduct) => {
 // round-trip layouts within a session.
 export const MOCK_SMART_GRID_LAYOUTS: Record<string, CFSmartGridLayout> = {};
 
+// Stock-changes audit trail (spec §6.5), read by mockGetStockHistory. Empty unless a caller seeds it.
+export const MOCK_STOCK_CHANGES: CFStockChange[] = [];
+
+// Catalog-visibility (CV) reconcile state keyed by productId (spec §6.4):
+// hidden outlet ids written by mockSetProductOutlets, read by
+// mockGetProductVisibility. Absence of a key = visible everywhere.
+export const MOCK_HIDDEN_OUTLETS: Record<string, string[]> = {};
+
 // Helper to reset cart
 export const resetMockCart = () => {
   MOCK_CART = {
@@ -1271,6 +1344,9 @@ export function setMockDatabase(config: Partial<MockDatabaseConfig>): void {
   }
   if (config.categories !== undefined) {
     MOCK_CATEGORIES.splice(0, MOCK_CATEGORIES.length, ...config.categories);
+  }
+  if (config.attributes !== undefined) {
+    MOCK_ATTRIBUTES.splice(0, MOCK_ATTRIBUTES.length, ...config.attributes);
   }
   if (config.products !== undefined) {
     MOCK_PRODUCTS.splice(0, MOCK_PRODUCTS.length, ...config.products);

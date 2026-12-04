@@ -64,6 +64,7 @@ import { getCashChange } from './actions/get-cash-change/action';
 import { getOrdersSummary } from './actions/get-orders-summary/action';
 import { tapToPayPayment } from './actions/tap-to-pay-payment/action';
 import { terminalPayment } from './actions/terminal-payment/action';
+import { cardPayment } from './actions/card-payment/action';
 import { extensionPayment } from './actions/extension-payment/action';
 import { redeemPayment } from './actions/redeem-payment/action';
 import { integrationPayment } from './actions/integration-payment/action';
@@ -104,6 +105,10 @@ import { removeCartDiscount } from './actions/remove-cart-discount/action';
 // System Actions
 import { goToStationHome } from './actions/go-to-station-home/action';
 import { openCashDrawer } from './actions/open-cash-drawer/action';
+import { addCash } from './actions/add-cash/action';
+import { removeCash } from './actions/remove-cash/action';
+import { getCashTransactions } from './actions/get-cash-transactions/action';
+import { getCashDrawerBalance } from './actions/get-cash-drawer-balance/action';
 import { openBarcodeScanner } from './actions/open-barcode-scanner/action';
 import { showNotification } from './actions/show-notification/action';
 import { showConfirmation } from './actions/show-confirmation/action';
@@ -174,7 +179,20 @@ import { applyTransition } from './actions/apply-transition/action';
 import { addProduct } from './actions/add-product/action';
 import { editProduct } from './actions/edit-product/action';
 import { editProductVariants } from './actions/edit-product-variants/action';
+import { saveProduct } from './actions/save-product/action';
 import { deleteProduct } from './actions/delete-product/action';
+// Product domain reads
+import { getProductVariants } from './actions/get-product-variants/action';
+import { getInventory } from './actions/get-inventory/action';
+import { getStockHistory } from './actions/get-stock-history/action';
+import { getProductVisibility } from './actions/get-product-visibility/action';
+// Category & attribute CRUD
+import { saveProductSetup } from './actions/save-product-setup/action';
+import { deleteProductSetup } from './actions/delete-product-setup/action';
+import { getProductSetup } from './actions/get-product-setup/action';
+// Product orchestrators (P3)
+import { previewVariants } from './actions/preview-variants/action';
+import { computeVariantChanges } from './actions/compute-variant-changes/action';
 // Entity Actions
 import { getOutlets } from './actions/get-outlets/action';
 import { getStations } from './actions/get-stations/action';
@@ -190,6 +208,11 @@ import { getTaxTables } from './actions/get-tax-tables/action';
 import { getBranding } from './actions/get-branding/action';
 // Time Clock Actions
 import { getTimeClockStatus } from './actions/get-time-clock-status/action';
+import { clockIn } from './actions/clock-in/action';
+import { clockOut } from './actions/clock-out/action';
+import { startBreak } from './actions/start-break/action';
+import { endBreak } from './actions/end-break/action';
+import { getClockedInEmployees } from './actions/get-clocked-in-employees/action';
 import { getTimeClockEntries } from './actions/get-time-clock-entries/action';
 import { getTipSettings } from './actions/get-tip-settings/action';
 
@@ -262,6 +285,7 @@ export const command = {
   getOrdersSummary,
   tapToPayPayment,
   terminalPayment,
+  cardPayment,
   extensionPayment,
   redeemPayment,
   integrationPayment,
@@ -301,6 +325,10 @@ export const command = {
   // System Actions
   goToStationHome,
   openCashDrawer,
+  addCash,
+  removeCash,
+  getCashTransactions,
+  getCashDrawerBalance,
   openBarcodeScanner,
   showNotification,
   showConfirmation,
@@ -345,7 +373,20 @@ export const command = {
   addProduct,
   editProduct,
   editProductVariants,
+  saveProduct,
   deleteProduct,
+  // Product domain reads
+  getProductVariants,
+  getInventory,
+  getStockHistory,
+  getProductVisibility,
+  // Product setup: units, modifiers, booking setup, categories, attributes
+  saveProductSetup,
+  deleteProductSetup,
+  getProductSetup,
+  // Product orchestrators (P3)
+  previewVariants,
+  computeVariantChanges,
   // Entity Actions
   getOutlets,
   getStations,
@@ -378,6 +419,11 @@ export const command = {
   getBranding,
   // Time Clock Actions
   getTimeClockStatus,
+  clockIn,
+  clockOut,
+  startBreak,
+  endBreak,
+  getClockedInEmployees,
   getTimeClockEntries,
   getTipSettings,
   // State Machine Queries
@@ -441,16 +487,82 @@ export type { EditCustomer, EditCustomerParams, EditCustomerResponse } from './a
 export type { GetCategories, GetCategoriesParams, GetCategoriesResponse } from './actions/get-categories/types';
 
 export type { AddProduct, AddProductParams, AddProductResponse } from './actions/add-product/types';
-
 export type { EditProduct, EditProductParams, EditProductResponse } from './actions/edit-product/types';
-
 export type {
   EditProductVariants,
   EditProductVariantsParams,
   EditProductVariantsResponse,
 } from './actions/edit-product-variants/types';
 
+export type {
+  CFTaxExceptionInput,
+  CFVariantChanges,
+  SaveCompositeItemInput,
+  SaveCompositePartInput,
+  SaveProduct,
+  SaveProductBookingInput,
+  SaveProductCreateFields,
+  SaveProductCreateParams,
+  SaveProductParams,
+  SaveProductResponse,
+  SaveProductUpdateFields,
+  SaveProductUpdateParams,
+  SaveProductVariantInput,
+} from './actions/save-product/types';
+
 export type { DeleteProduct, DeleteProductParams, DeleteProductResponse } from './actions/delete-product/types';
+
+// Product domain reads
+export type {
+  GetProductVariants,
+  GetProductVariantsParams,
+  GetProductVariantsResponse,
+} from './actions/get-product-variants/types';
+export type {
+  GetInventory,
+  GetInventoryParams,
+  GetInventoryResponse,
+  CFInventoryRow,
+} from './actions/get-inventory/types';
+export type {
+  GetStockHistory,
+  GetStockHistoryParams,
+  GetStockHistoryResponse,
+  CFStockChange,
+} from './actions/get-stock-history/types';
+export type {
+  GetProductVisibility,
+  GetProductVisibilityParams,
+  GetProductVisibilityResponse,
+} from './actions/get-product-visibility/types';
+
+// Product setup: units, modifiers, booking setup, categories, attributes
+export type * from './actions/save-product-setup/records';
+export type {
+  SaveProductSetup,
+  SaveProductSetupParams,
+  SaveProductSetupResponse,
+} from './actions/save-product-setup/types';
+export type {
+  CFDeletableProductSetupType,
+  DeleteProductSetup,
+  DeleteProductSetupParams,
+  DeleteProductSetupResponse,
+} from './actions/delete-product-setup/types';
+export type {
+  CFListableProductSetupType,
+  GetProductSetup,
+  GetProductSetupParams,
+  GetProductSetupResponse,
+} from './actions/get-product-setup/types';
+
+// Product orchestrators (P3)
+export type { PreviewVariants, PreviewVariantsParams, PreviewVariantsResponse } from './actions/preview-variants/types';
+export type {
+  ComputeVariantChanges,
+  ComputeVariantChangesParams,
+  ComputeVariantChangesResponse,
+} from './actions/compute-variant-changes/types';
 
 export type { GetOutlets, GetOutletsParams, GetOutletsResponse } from './actions/get-outlets/types';
 
@@ -684,6 +796,7 @@ export type {
   TapToPayPaymentResponse,
 } from './actions/tap-to-pay-payment/types';
 export type { TerminalPayment, TerminalPaymentParams, TerminalPaymentResponse } from './actions/terminal-payment/types';
+export type { CardPayment, CardPaymentParams, CardPaymentResponse, CardReaderType } from './actions/card-payment/types';
 export type {
   ExtensionPayment,
   ExtensionPaymentParams,
@@ -840,7 +953,17 @@ export type { RemoveCustomerFromCart, RemoveCustomerFromCartResponse } from './a
 export type { RemoveCartDiscount, RemoveCartDiscountResponse } from './actions/remove-cart-discount/types';
 // System Actions
 export type { GoToStationHome, GoToStationHomeResponse } from './actions/go-to-station-home/types';
-export type { OpenCashDrawer, OpenCashDrawerResponse } from './actions/open-cash-drawer/types';
+export type { OpenCashDrawer, OpenCashDrawerParams, OpenCashDrawerResponse } from './actions/open-cash-drawer/types';
+export type { AddCash, AddCashParams, AddCashResponse } from './actions/add-cash/types';
+export type { RemoveCash, RemoveCashParams, RemoveCashResponse } from './actions/remove-cash/types';
+export type {
+  CashEntry,
+  CashEntryType,
+  GetCashTransactions,
+  GetCashTransactionsParams,
+  GetCashTransactionsResponse,
+} from './actions/get-cash-transactions/types';
+export type { GetCashDrawerBalance, GetCashDrawerBalanceResponse } from './actions/get-cash-drawer-balance/types';
 export type { OpenBarcodeScanner, OpenBarcodeScannerResponse } from './actions/open-barcode-scanner/types';
 export type {
   ShowNotification,
@@ -1057,10 +1180,12 @@ export type {
   ProductUpdatedPayload,
   ProductSetActivePayload,
   ProductGetActivePayload,
+  ProductDeletedPayload,
   ProductCreatedEvent,
   ProductUpdatedEvent,
   ProductSetActiveEvent,
   ProductGetActiveEvent,
+  ProductDeletedEvent,
   ProductsEventType,
   ProductsEventPayload,
 } from './pubsub/topics/products/types';
@@ -1107,6 +1232,8 @@ export type {
   VariantCreatedEvent,
   VariantUpdatedPayload,
   VariantUpdatedEvent,
+  VariantDeletedPayload,
+  VariantDeletedEvent,
   VariantsEventType,
   VariantsEventPayload,
 } from './pubsub/topics/variants/types';
@@ -1143,6 +1270,8 @@ export type {
   CategoryCreatedEvent,
   CategoryUpdatedPayload,
   CategoryUpdatedEvent,
+  CategoryDeletedPayload,
+  CategoryDeletedEvent,
   CategoriesEventType,
   CategoriesEventPayload,
 } from './pubsub/topics/categories/types';
@@ -1151,6 +1280,8 @@ export type {
   AttributeCreatedEvent,
   AttributeUpdatedPayload,
   AttributeUpdatedEvent,
+  AttributeDeletedPayload,
+  AttributeDeletedEvent,
   AttributesEventType,
   AttributesEventPayload,
 } from './pubsub/topics/attributes/types';
@@ -1160,7 +1291,7 @@ export type {
   CartCreatedPayload,
   CartCustomerAssignedPayload,
   ProductAddedPayload,
-  ProductDeletedPayload,
+  CartProductDeletedPayload,
   CartDiscountAddedPayload,
   CartDiscountRemovedPayload,
   CartFeeAddedPayload,
@@ -1175,7 +1306,7 @@ export type {
   CartCreatedEvent,
   CartCustomerAssignedEvent,
   ProductAddedEvent,
-  ProductDeletedEvent,
+  CartProductDeletedEvent,
   CartDiscountAddedEvent,
   CartDiscountRemovedEvent,
   CartFeeAddedEvent,
@@ -1329,3 +1460,13 @@ export type { ApplyTransition, ApplyTransitionParams, ApplyTransitionResponse } 
 
 // State Machine Fragments
 export { preorderNoDepositFragment } from './fragments';
+export type { ClockIn, ClockInResponse } from './actions/clock-in/types';
+export type { ClockOut, ClockOutResponse } from './actions/clock-out/types';
+export type { StartBreak, StartBreakResponse } from './actions/start-break/types';
+export type { EndBreak, EndBreakResponse } from './actions/end-break/types';
+export type {
+  ClockedInEmployee,
+  GetClockedInEmployees,
+  GetClockedInEmployeesParams,
+  GetClockedInEmployeesResponse,
+} from './actions/get-clocked-in-employees/types';

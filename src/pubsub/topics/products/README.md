@@ -22,6 +22,7 @@ The `products` topic provides events related to product lifecycle. Subscribe to 
 | [inventory-changed](./inventory-changed/README.md)                           | Published when a variant's stock at an outlet syncs — re-ask `getProducts`                  | [View Details](./inventory-changed/README.md)              |
 | [set-active-product](./product-set-active/README.md)                         | Published when a product is set as the active product                                       | [View Details](./product-set-active/README.md)             |
 | [get-active-product](./product-get-active/README.md)                         | Published when the active product is retrieved                                              | [View Details](./product-get-active/README.md)             |
+| [product-deleted](./product-deleted/README.md)                               | Published when a product is soft-deleted                                                    | [View Details](./product-deleted/README.md)                |
 
 ## Quick Start
 
@@ -45,6 +46,9 @@ const subscriptionId = topics.subscribe('products', (event: TopicEvent) => {
     case 'get-active-product':
       console.log('Active product retrieved:', event.data.product);
       break;
+    case 'product-deleted':
+      console.log('Product deleted:', event.data.productId);
+      break;
   }
 });
 ```
@@ -63,6 +67,8 @@ import type {
   ProductSetActiveEvent,
   ProductGetActivePayload,
   ProductGetActiveEvent,
+  ProductDeletedPayload,
+  ProductDeletedEvent,
   ProductsEventType,
   ProductsEventPayload,
 } from '@final-commerce/command-frame';

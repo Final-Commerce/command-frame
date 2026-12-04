@@ -102,6 +102,7 @@ The library provides a `command` namespace object containing all available comma
 - **[removeLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-loyalty-reward/README.md)** - Take an applied reward off the cart and give its stamps or points back
 - **[tapToPayPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/tap-to-pay-payment/README.md)** - Initiate a tap-to-pay payment
 - **[terminalPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/terminal-payment/README.md)** - Initiate a terminal payment
+- **[cardPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/card-payment/README.md)** - Take a card payment on whichever reader the station has (Bluetooth reader, then cloud terminal, then Tap to Pay)
 - **[partialPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/partial-payment/README.md)** - Initiate a partial/split payment
 - **[setActiveOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-order/README.md)** - Load an order by id and set it as the active order
 
@@ -117,7 +118,11 @@ The library provides a `command` namespace object containing all available comma
 #### System Actions
 
 - **[goToStationHome](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/go-to-station-home/README.md)** - Navigate to the station home page
-- **[openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)** - Open the cash drawer
+- **[openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)** - Open the cash drawer, and optionally log the opening in the cash ledger
+- **[addCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-cash/README.md)** - Record cash put into the drawer
+- **[removeCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cash/README.md)** - Record cash taken out of the drawer
+- **[getCashTransactions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-transactions/README.md)** - Read the cash ledger of a register session
+- **[getCashDrawerBalance](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-balance/README.md)** - Read the expected cash in the drawer
 - **[openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)** - Open the device's camera barcode scanner
 - **[print](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/print/README.md)** - Print content to a connected printer or open browser print dialog (supports images, HTML, selectors, and receipts)
 - **[showNotification](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-notification/README.md)** - Show a notification message
@@ -129,7 +134,12 @@ The library provides a `command` namespace object containing all available comma
 
 #### Time Clock
 
-- **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - Read-only: the active employee's current time-clock state (out, clocked in, or on break). No clock-in/out commands exist.
+- **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - The active employee's current time-clock state (out, clocked in, or on break)
+- **[clockIn](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-in/README.md)** - Start a shift for the active employee
+- **[clockOut](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-out/README.md)** - End the active employee's shift
+- **[startBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-break/README.md)** - Start a break on the active employee's shift
+- **[endBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/end-break/README.md)** - End the active employee's break
+- **[getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)** - List everyone who has an open shift
 - **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
 - **[getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)** - Read-only: the tips setting this station runs on (on/off, presets, labels), resolved station → outlet → flow → company → default, as the POS's own tip prompt reads it.
 
@@ -173,7 +183,7 @@ The `command` object also exports several actions that are documented in their o
 
 - **Manage / optional host actions:** [generateAPIKey](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/generate-api-key/README.md), [navigateTo](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/navigate-to/README.md), [refreshResource](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/refresh-resource/README.md), [getMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-media/README.md), [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md), [getTaxTables](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tax-tables/README.md), [getBranding](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-branding/README.md)
 - **Entity / company lookups:** [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md), [getStations](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stations/README.md), [getUsers](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-users/README.md), [getRoles](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-roles/README.md)
-- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md)
+- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [saveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product/README.md), [saveProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product-setup/README.md), [deleteProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product-setup/README.md), [getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md), [getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md), [getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md), [getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md), [getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md), [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md), [previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md), [computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)
 - **Refund/payment variants:** [getRefunds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-refunds/README.md), [redeemPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/redeem-payment/README.md), [extensionPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/extension-payment/README.md), [integrationPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/integration-payment/README.md) (`redeemRefund` and `getRefundPlan` are listed under Refund Actions above)
 - **Messaging & layout:** [sendEmail](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-email/README.md), [sendSms](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-sms/README.md), [getSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-smart-grid-layout/README.md), [saveSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-smart-grid-layout/README.md)
 
@@ -527,6 +537,10 @@ Initiates a tap-to-pay payment for the current cart. May request tip if tip func
 
 Initiates a terminal payment for the current cart. May request tip if tip functionality is enabled.
 
+### [cardPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/card-payment/README.md)
+
+Takes a card payment on whichever card reader the station has: a connected Bluetooth reader first, then the station's cloud terminal, then Tap to Pay on the device. Same parameters and response as `terminalPayment` (without `paymentType`), plus `reader` in the response. Throws `CARD_READER_NOT_FOUND` when there is no reader.
+
 ### [partialPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/partial-payment/README.md)
 
 Initiates a partial/split payment for the current cart. Can open the split payment UI or process a payment with a specified amount.
@@ -553,7 +567,23 @@ Navigates to the station home page.
 
 ### [openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)
 
-Opens the cash drawer (if connected to a compatible device).
+Opens the cash drawer (if connected to a compatible device). Pass `log: true` or a `note` to write a "drawer opened" line in the cash ledger.
+
+### [addCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-cash/README.md)
+
+Records cash put into the drawer (a float top-up) in the open session's cash ledger. It does not open the drawer.
+
+### [removeCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cash/README.md)
+
+Records cash taken out of the drawer (a pay-out or a cash drop) in the open session's cash ledger. It does not open the drawer.
+
+### [getCashTransactions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-transactions/README.md)
+
+Returns the cash ledger of a register session, newest first: cash sales, cash refunds, cash added and removed, and logged drawer openings.
+
+### [getCashDrawerBalance](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-balance/README.md)
+
+Returns the cash the drawer should hold now, as the POS computes it.
 
 ### [openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)
 
@@ -579,7 +609,27 @@ Checks whether the ACTIVE user's role grants a permission (canonical keys such a
 
 ### [getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)
 
-Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling. No clock-in/out commands exist in this library.
+Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling.
+
+### [clockIn](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-in/README.md)
+
+Starts a shift for the active employee. Throws if the employee already has an open shift. Returns the same shape as `getTimeClockStatus`.
+
+### [clockOut](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-out/README.md)
+
+Ends the active employee's shift. A break must be ended first. Returns the same shape as `getTimeClockStatus`.
+
+### [startBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-break/README.md)
+
+Starts a break on the active employee's shift. Returns the same shape as `getTimeClockStatus`.
+
+### [endBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/end-break/README.md)
+
+Ends the active employee's break and adds its whole minutes to the shift's break time. Returns the same shape as `getTimeClockStatus`.
+
+### [getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)
+
+Lists everyone in the company who has an open shift, on a break or not, earliest clock-in first. Optional `outletId` filter.
 
 ### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
 
@@ -935,6 +985,10 @@ import type {
   TerminalPaymentParams,
   TerminalPaymentResponse,
   TerminalPayment,
+  CardPaymentParams,
+  CardPaymentResponse,
+  CardPayment,
+  CardReaderType,
   PartialPaymentParams,
   PartialPaymentResponse,
   PartialPayment,
@@ -953,8 +1007,21 @@ import type {
   // System Actions
   GoToStationHomeResponse,
   GoToStationHome,
+  OpenCashDrawerParams,
   OpenCashDrawerResponse,
   OpenCashDrawer,
+  AddCashParams,
+  AddCashResponse,
+  AddCash,
+  RemoveCashParams,
+  RemoveCashResponse,
+  RemoveCash,
+  CashEntry,
+  GetCashTransactionsParams,
+  GetCashTransactionsResponse,
+  GetCashTransactions,
+  GetCashDrawerBalanceResponse,
+  GetCashDrawerBalance,
   OpenBarcodeScannerResponse,
   OpenBarcodeScanner,
   ShowNotificationParams,
@@ -973,6 +1040,18 @@ import type {
   GetTimeClockStatusResponse,
   GetTimeClockStatus,
   TimeClockEntry,
+  ClockInResponse,
+  ClockIn,
+  ClockOutResponse,
+  ClockOut,
+  StartBreakResponse,
+  StartBreak,
+  EndBreakResponse,
+  EndBreak,
+  ClockedInEmployee,
+  GetClockedInEmployeesParams,
+  GetClockedInEmployeesResponse,
+  GetClockedInEmployees,
   // Refund Actions
   InitiateRefundParams,
   InitiateRefundResponse,

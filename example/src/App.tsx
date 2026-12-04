@@ -13,6 +13,8 @@ import { ModifiersSection } from './components/sections/ModifiersSection';
 import { OutletSection } from './components/sections/OutletSection';
 import { StationSection } from './components/sections/StationSection';
 import { SessionSection } from './components/sections/SessionSection';
+import { CashDrawerSection } from './components/sections/CashDrawerSection';
+import { TimeClockSection } from './components/sections/TimeClockSection';
 import { RefundsSection } from './components/sections/RefundsSection';
 import { PaymentsSection } from './components/sections/PaymentsSection';
 import { SplitPaymentsSection } from './components/sections/SplitPaymentsSection';
@@ -30,6 +32,10 @@ import { StateMachineSection } from './components/sections/StateMachineSection';
 import { VariantsSection } from './components/sections/VariantsSection';
 import { TransactionsSection } from './components/sections/TransactionsSection';
 import { AttributesSection } from './components/sections/AttributesSection';
+import { SaveProductSection } from './components/sections/SaveProductSection';
+import { VariantSetupSection } from './components/sections/VariantSetupSection';
+import { StockSection } from './components/sections/StockSection';
+import { SetupSection } from './components/sections/SetupSection';
 
 function App() {
   const [activeSection, setActiveSection] = useState<SectionId>('environment');
@@ -66,6 +72,10 @@ function App() {
         return <StationSection isInIframe={isInIframe} />;
       case 'session':
         return <SessionSection isInIframe={isInIframe} />;
+      case 'cash-drawer':
+        return <CashDrawerSection isInIframe={isInIframe} />;
+      case 'time-clock':
+        return <TimeClockSection isInIframe={isInIframe} />;
       case 'refunds':
         return <RefundsSection isInIframe={isInIframe} />;
       case 'payments':
@@ -98,6 +108,14 @@ function App() {
         return <TransactionsSection isInIframe={isInIframe} />;
       case 'attributes':
         return <AttributesSection isInIframe={isInIframe} />;
+      case 'save-product':
+        return <SaveProductSection isInIframe={isInIframe} />;
+      case 'variant-setup':
+        return <VariantSetupSection isInIframe={isInIframe} />;
+      case 'stock':
+        return <StockSection isInIframe={isInIframe} />;
+      case 'setup':
+        return <SetupSection isInIframe={isInIframe} />;
       default:
         return <EnvironmentSection isInIframe={isInIframe} />;
     }
