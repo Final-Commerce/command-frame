@@ -18,7 +18,9 @@ export interface CFStockChange {
   userId?: string;
   baseAction: 'ADD' | 'REMOVE' | 'RECOUNT' | 'SKIP';
   specificAction: string;
+  /** The change, in the unit the variant is sold in. */
   quantity: number;
+  /** The stock after the change, in the same unit: whole sellable units, never rounded up. */
   updatedQuantity: number;
   createdAt?: string;
 }

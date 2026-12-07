@@ -43,6 +43,8 @@ interface GetInventoryResponse {
 }
 ```
 
+`quantity` is in the unit the variant is sold in, the same unit `adjustInventory` takes and the Hub shows: 36 for 36 bottles, 4.25 for 4.25 kg. It counts whole sellable units and is never rounded up. A variant sold by the piece is a plain count.
+
 Each `CFInventoryRow` is a flattened product/variant/outlet inventory reading.
 
 ## Usage
