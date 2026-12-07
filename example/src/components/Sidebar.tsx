@@ -20,6 +20,7 @@ export type SectionId =
   | 'media'
   | 'time-clock'
   | 'refunds'
+  | 'return-requests'
   | 'payments'
   | 'split-payments'
   | 'system'
@@ -70,6 +71,7 @@ const sections: Section[] = [
   { id: 'media', label: 'Media' },
   { id: 'time-clock', label: 'Time Clock' },
   { id: 'refunds', label: 'Refunds' },
+  { id: 'return-requests', label: 'Return Requests' },
   { id: 'payments', label: 'Payments' },
   { id: 'split-payments', label: 'Split Payments' },
   { id: 'system', label: 'System' },

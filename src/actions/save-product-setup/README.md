@@ -1,8 +1,8 @@
 # saveProductSetup
 
-Creates or edits one setup record: a unit, unit family, modifier, booking rule set, booking resource, category or attribute.
+Creates or edits one setup record: a unit, unit family, modifier, booking rule set, booking resource, category, attribute or custom stock action.
 
-Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. What is required on a create and what may change on an edit follow the backend: hub-api's DTOs for units, families, modifiers, categories and attributes, and the data-layer schemas (the generated DTOs) for booking rule sets and resources. Products are saved with `saveProduct`. Read records with `getProductSetup` (categories with `getCategories`) and delete them with `deleteProductSetup`.
+Leave `id` out to create a record of `type` from `fields`. Send `id` to edit it: only the fields sent change. What is required on a create and what may change on an edit follow the backend: hub-api's DTOs for units, families, modifiers, categories and attributes, and the data-layer schemas (the generated DTOs) for booking rule sets and resources. Products are saved with `saveProduct`. Read records with `getProductSetup` (categories with `getCategories`, custom stock actions with `getCustomStockActions`) and delete them with `deleteProductSetup`.
 
 **Action label:** a control whose press calls `saveProductSetup` carries `data-final-action="save-product-setup"`.
 
@@ -21,14 +21,15 @@ type SaveProductSetupParams =
   | { type: 'bookingRuleSet'; ... }
   | { type: 'bookingResource'; ... }
   | { type: 'category'; ... }
-  | { type: 'attribute'; ... };
+  | { type: 'attribute'; ... }
+  | { type: 'customStockAction'; ... };
 ```
 
-| Param    | Type     | Required | Notes                                                                                               |
-| -------- | -------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `type`   | `string` | yes      | `unit`, `unitFamily`, `modifier`, `bookingRuleSet`, `bookingResource`, `category` or `attribute`.   |
-| `id`     | `string` | no       | The record to edit. Absent = create. For units and families this is the `unitId` / `familyId` code. |
-| `fields` | `object` | yes      | The create fields or edit fields of `type`, below. Money is integer minor units.                    |
+| Param    | Type     | Required | Notes                                                                                                                  |
+| -------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `type`   | `string` | yes      | `unit`, `unitFamily`, `modifier`, `bookingRuleSet`, `bookingResource`, `category`, `attribute` or `customStockAction`. |
+| `id`     | `string` | no       | The record to edit. Absent = create. For units and families this is the `unitId` / `familyId` code.                    |
+| `fields` | `object` | yes      | The create fields or edit fields of `type`, below. Money is integer minor units.                                       |
 
 ## Types
 
@@ -110,6 +111,17 @@ Partial<create> // edit
 ```
 
 - `options` replaces them all.
+
+### `customStockAction`
+
+```typescript
+{ name, baseAction: 'ADD' | 'REMOVE' | 'RECOUNT' } // create
+{ name } // edit
+```
+
+- A company's own stock adjustment reason ("Exhibition loan"). List them with `getCustomStockActions` and use one in `adjustInventory`.
+- `name` is at most 40 characters and unique among the company's actions.
+- `baseAction` is set once: an edit only renames. Stock changes already made keep the name they were made with.
 
 ## Response
 

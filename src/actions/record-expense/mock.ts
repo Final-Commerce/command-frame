@@ -14,10 +14,13 @@ export const mockRecordExpense: RecordExpense = (params: RecordExpenseParams): P
   }
 
   const now = new Date().toISOString();
+  // The stored expense does not list its receipts.
+  const fields = { ...params };
+  delete fields.receiptIds;
   return Promise.resolve({
     success: true,
     expense: {
-      ...params,
+      ...fields,
       _id: `mock_expense_${Date.now()}`,
       currency: 'USD',
       minorUnits: 2,

@@ -1,7 +1,7 @@
 import type { CFProductSetupRecord, CFProductSetupType } from '../save-product-setup/records';
 
-/** Categories are read with `getCategories`. */
-export type CFListableProductSetupType = Exclude<CFProductSetupType, 'category'>;
+/** Categories are read with `getCategories`, custom stock actions with `getCustomStockActions`. */
+export type CFListableProductSetupType = Exclude<CFProductSetupType, 'category' | 'customStockAction'>;
 
 export interface GetProductSetupParams<T extends CFListableProductSetupType = CFListableProductSetupType> {
   type: T;

@@ -112,6 +112,10 @@ import { getCashDrawerBalance } from './actions/get-cash-drawer-balance/action';
 import { getCashDrawerSetting } from './actions/get-cash-drawer-setting/action';
 import { recordExpense } from './actions/record-expense/action';
 import { getExpenseOptions } from './actions/get-expense-options/action';
+import { uploadExpenseReceipt } from './actions/upload-expense-receipt/action';
+import { getReturnRequests } from './actions/get-return-requests/action';
+import { acceptReturnRequest } from './actions/accept-return-request/action';
+import { declineReturnRequest } from './actions/decline-return-request/action';
 import { openBarcodeScanner } from './actions/open-barcode-scanner/action';
 import { showNotification } from './actions/show-notification/action';
 import { showConfirmation } from './actions/show-confirmation/action';
@@ -335,6 +339,10 @@ export const command = {
   getCashDrawerSetting,
   recordExpense,
   getExpenseOptions,
+  uploadExpenseReceipt,
+  getReturnRequests,
+  acceptReturnRequest,
+  declineReturnRequest,
   openBarcodeScanner,
   showNotification,
   showConfirmation,
@@ -443,7 +451,13 @@ export type { ExampleFunction, ExampleFunctionParams, ExampleFunctionResponse } 
 
 export type { GenerateAPIKey, GenerateAPIKeyParams, GenerateAPIKeyResponse } from './actions/generate-api-key/types';
 
-export type { GetProducts, GetProductsParams, GetProductsResponse } from './actions/get-products/types';
+export type {
+  GetProducts,
+  GetProductsParams,
+  GetProductsResponse,
+  GetProductsSort,
+  GetProductsSortField,
+} from './actions/get-products/types';
 export type {
   GetBookingResources,
   GetBookingResourcesParams,
@@ -983,6 +997,28 @@ export type {
   GetExpenseOptions,
   GetExpenseOptionsResponse,
 } from './actions/get-expense-options/types';
+export type {
+  CFExpenseReceipt,
+  UploadExpenseReceipt,
+  UploadExpenseReceiptParams,
+  UploadExpenseReceiptResponse,
+} from './actions/upload-expense-receipt/types';
+export type {
+  CFReturnRequest,
+  GetReturnRequests,
+  GetReturnRequestsParams,
+  GetReturnRequestsResponse,
+} from './actions/get-return-requests/types';
+export type {
+  AcceptReturnRequest,
+  AcceptReturnRequestParams,
+  AcceptReturnRequestResponse,
+} from './actions/accept-return-request/types';
+export type {
+  DeclineReturnRequest,
+  DeclineReturnRequestParams,
+  DeclineReturnRequestResponse,
+} from './actions/decline-return-request/types';
 export type { OpenBarcodeScanner, OpenBarcodeScannerResponse } from './actions/open-barcode-scanner/types';
 export type {
   ShowNotification,

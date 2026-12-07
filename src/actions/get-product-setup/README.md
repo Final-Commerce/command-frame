@@ -2,7 +2,7 @@
 
 Lists the live setup records of one type: units, unit families, modifiers, booking rule sets, booking resources or attributes.
 
-Categories are read with `getCategories`. Units and unit families include the ones that ship with the platform (`companyId: null`). Create and edit records with `saveProductSetup`.
+Categories are read with `getCategories` and custom stock actions with `getCustomStockActions`. Units and unit families include the ones that ship with the platform (`companyId: null`). Create and edit records with `saveProductSetup`.
 
 **Action label:** a control whose press calls `getProductSetup` carries `data-final-action="get-product-setup"`.
 

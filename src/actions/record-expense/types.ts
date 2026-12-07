@@ -2,7 +2,7 @@ import type { ExpenseDefaultCategoryKey } from '@final-commerce/common';
 
 /**
  * An expense to record: money the store spent outside the POS (driver gas, rent, supplies). The same
- * fields Manage's expense form saves (hub-api `CreateExpenseDto`), without receipts.
+ * fields Manage's expense form saves (hub-api `CreateExpenseDto`).
  */
 export interface RecordExpenseParams {
   /** Day the money was spent, in the store's time zone, as `YYYY-MM-DD`. Never in the future. */
@@ -27,6 +27,8 @@ export interface RecordExpenseParams {
   outletId?: string;
   /** Reference number from the receipt or invoice, at most 60 characters. */
   refNumber?: string;
+  /** Receipts to attach: `receipt._id` of uploadExpenseReceipt. Each one belongs to a single expense. */
+  receiptIds?: string[];
 }
 
 /** An expense as the server stored it. */

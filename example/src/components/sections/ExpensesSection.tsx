@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { renderClient as command } from '@final-commerce/command-frame';
-import type { RecordExpenseParams } from '@final-commerce/command-frame';
+import type { RecordExpenseParams, UploadExpenseReceiptParams } from '@final-commerce/command-frame';
 import { CommandSection } from '../CommandSection';
 import { CommandResult } from './CommandResult';
 import { useCommandRunner } from './useCommandRunner';
@@ -29,6 +29,32 @@ export function ExpensesSection({ isInIframe }: ExpensesSectionProps) {
   const [description, setDescription] = useState('Gas for delivery driver');
   const [outletId, setOutletId] = useState('');
   const [refNumber, setRefNumber] = useState('');
+  const [receiptIds, setReceiptIds] = useState('');
+  const [receipt, setReceipt] = useState<UploadExpenseReceiptParams | null>(null);
+
+  const pickReceipt = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0];
+    if (!picked) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      // A data URL is "data:<type>;base64,<content>": the command takes the content only.
+      const dataUrl = String(reader.result);
+      setReceipt({ base64: dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl, filename: picked.name });
+    };
+    reader.readAsDataURL(picked);
+  };
+
+  /** Uploads the picked file and adds its id to the expense form. */
+  const uploadReceipt = async (file: UploadExpenseReceiptParams) => {
+    const result = await command.uploadExpenseReceipt(file);
+    setReceiptIds((current) =>
+      [...current.split(','), result.receipt._id]
+        .map((id) => id.trim())
+        .filter(Boolean)
+        .join(', '),
+    );
+    return result;
+  };
 
   const expense = (): RecordExpenseParams => ({
     spentOn,
@@ -42,6 +68,10 @@ export function ExpensesSection({ isInIframe }: ExpensesSectionProps) {
     description: text(description),
     outletId: text(outletId),
     refNumber: text(refNumber),
+    receiptIds: text(receiptIds)
+      ?.split(',')
+      .map((id) => id.trim())
+      .filter(Boolean),
   });
 
   return (
@@ -59,6 +89,27 @@ export function ExpensesSection({ isInIframe }: ExpensesSectionProps) {
           {loading.options ? 'Loading...' : 'Get Expense Options'}
         </button>
         <CommandResult text={responses.options} />
+      </CommandSection>
+
+      <CommandSection title="Upload Expense Receipt">
+        <p className="section-description">
+          Stores a receipt photo or PDF (JPG, PNG, WebP, HEIC or PDF, at most 20 MB) and adds its id to the expense form
+          below. Needs a connection. Receipts are private, so there is no URL.
+        </p>
+        <div className="form-group">
+          <div className="form-field">
+            <label>File:</label>
+            <input type="file" accept="image/*,.heic,.heif,application/pdf" onChange={pickReceipt} />
+          </div>
+        </div>
+        <button
+          onClick={() => receipt && run('receipt', () => uploadReceipt(receipt))}
+          disabled={!receipt || loading.receipt}
+          className="btn btn--primary"
+        >
+          {loading.receipt ? 'Uploading...' : 'Upload Expense Receipt'}
+        </button>
+        <CommandResult text={responses.receipt} />
       </CommandSection>
 
       <CommandSection title="Record Expense">
@@ -125,6 +176,15 @@ export function ExpensesSection({ isInIframe }: ExpensesSectionProps) {
               value={refNumber}
               onChange={(e) => setRefNumber(e.target.value)}
               placeholder="INV-2291"
+            />
+          </div>
+          <div className="form-field">
+            <label>Receipt IDs (optional, comma separated):</label>
+            <input
+              type="text"
+              value={receiptIds}
+              onChange={(e) => setReceiptIds(e.target.value)}
+              placeholder="receipt._id from Upload Expense Receipt"
             />
           </div>
         </div>
