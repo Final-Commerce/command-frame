@@ -58,6 +58,8 @@ interface GetStockHistoryResponse {
 }
 ```
 
+`quantity` (the change) and `updatedQuantity` (the stock after it) are in the unit the variant is sold in, the same unit `getInventory` answers in and `adjustInventory` takes: adding 6 bottles reads `quantity: 6`. `updatedQuantity` counts whole sellable units and is never rounded up.
+
 `entries` is ordered newest first. `baseAction` is the coarse kind of change; `specificAction` is the finer-grained reason string. `specificAction` (and the `actions` filter param) is deliberately typed `string` rather than a union of reasons: the history legitimately carries server-only reasons that clients can't emit (e.g. `APPLIED_FROM_WOO`, written by third-party sync), so narrowing it to the client-facing enum would reject valid rows.
 
 ## Usage

@@ -9,6 +9,7 @@ export interface CFInventoryRow {
   productId: string;
   variantId: string;
   outletId: string;
+  /** In the unit the variant is sold in (36 bottles, 4.25 kg): whole sellable units, never rounded up. */
   quantity: number;
   manageStock: boolean;
   isDeleted?: boolean;
