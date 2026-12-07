@@ -283,7 +283,7 @@ Retrieves a list of customers from the parent application's local database. Supp
 
 ### [getProducts](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-products/README.md)
 
-Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, source, tax type and more, a `sort` applied before paging (`name`, `sku`, `barcode`, `createdAt`), and on a POS another outlet's catalogue (`outletId`) and the products sold out at an outlet (`unavailableAt`).
+Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, source, tax type and more, a `sort` applied before paging (`name`, `sku`, `barcode`, `status`, `createdAt`), inactive and draft products when `query.status` names them (only active otherwise), and on a POS another outlet's catalogue (`outletId`) and the products sold out at an outlet (`unavailableAt`).
 
 ### [addCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-customer/README.md)
 

@@ -2,8 +2,11 @@ import { CFProduct } from '../../CommonTypes';
 
 // Get Products Types
 
-/** Product fields `getProducts` can order by. Sorting by status has no use: only active products are returned. */
-export type GetProductsSortField = 'name' | 'sku' | 'barcode' | 'createdAt';
+/** Product fields `getProducts` can order by. `status` orders active, draft, inactive; it needs `query.status` to return more than active products. */
+export type GetProductsSortField = 'name' | 'sku' | 'barcode' | 'status' | 'createdAt';
+
+/** A product's status. */
+export type GetProductsStatus = 'active' | 'inactive' | 'draft';
 
 export interface GetProductsSort {
   field: GetProductsSortField;
@@ -36,7 +39,12 @@ export interface GetProductsParams {
     // MongoDB query fields
     name?: string | { $regex?: string; $options?: string };
     sku?: string | { $regex?: string; $options?: string };
-    status?: string;
+    /**
+     * Left out, only `active` products are returned. Named, it is used as written (POS only), so a product
+     * list can show inactive and draft products: one status, `{ $in: [...] }` or `{ $ne: ... }`. On a website
+     * only active products are ever returned.
+     */
+    status?: GetProductsStatus | { $in?: GetProductsStatus[]; $ne?: GetProductsStatus };
     /**
      * `simple` | `variable` | `booking` | `composite`. Naming it at all switches OFF the default exclusion
      * of bookable services — including `{ $ne: 'booking' }`, which then means what it says.

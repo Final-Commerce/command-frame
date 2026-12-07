@@ -457,6 +457,7 @@ export type {
   GetProductsResponse,
   GetProductsSort,
   GetProductsSortField,
+  GetProductsStatus,
 } from './actions/get-products/types';
 export type {
   GetBookingResources,
