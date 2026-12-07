@@ -123,6 +123,10 @@ The library provides a `command` namespace object containing all available comma
 - **[removeCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cash/README.md)** - Record cash taken out of the drawer
 - **[getCashTransactions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-transactions/README.md)** - Read the cash ledger of a register session
 - **[getCashDrawerBalance](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-balance/README.md)** - Read the expected cash in the drawer
+- **[getCashDrawerSetting](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-setting/README.md)** - Read the station's "When to open the cash drawer" setting
+- **[recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)** - Record an expense (money spent outside the POS). Needs a connection
+- **[getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)** - Read the expense categories and payment method names
+- **[uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)** - Upload a file and get its URL, for product images. Needs a connection
 - **[openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)** - Open the device's camera barcode scanner
 - **[print](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/print/README.md)** - Print content to a connected printer or open browser print dialog (supports images, HTML, selectors, and receipts)
 - **[showNotification](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-notification/README.md)** - Show a notification message
@@ -585,6 +589,22 @@ Returns the cash ledger of a register session, newest first: cash sales, cash re
 
 Returns the cash the drawer should hold now, as the POS computes it.
 
+### [getCashDrawerSetting](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-setting/README.md)
+
+Returns the station's "When to open the cash drawer" printer setting as `policy`: `everySale`, `never`, or `null` when the station never sent one. The POS never opens the drawer by itself after a sale, so a flow reads this and calls `openCashDrawer` when it should.
+
+### [recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)
+
+Records an expense, the same record Manage's Expenses page saves: `spentOn` (`YYYY-MM-DD`), `grossAmountMinor`, one of `categoryId` or `defaultCategoryKey`, and optional payee, payment method, description, tax, outlet and reference number. Saved by the server, so it needs a connection, and the server applies Manage's rules. It does not touch the cash ledger: call `removeCash` too when cash left the drawer.
+
+### [getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)
+
+Returns the built-in expense categories, the company's own categories and the payment method names, for an expense form. Needs a connection.
+
+### [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)
+
+Uploads a file (`base64`, `filename`, `mimeType`) and returns its public `url`, to put in a product's or variant's `images` with `saveProduct`. Needs a connection. `folder` is not used on a station.
+
 ### [openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)
 
 Opens the camera barcode scanner on an Adyen S1F4 Pro or S1F2. The scanned code reaches the register like a hardware scanner's (focused field, otherwise the cart); it is not returned.
@@ -1022,6 +1042,17 @@ import type {
   GetCashTransactions,
   GetCashDrawerBalanceResponse,
   GetCashDrawerBalance,
+  GetCashDrawerSettingResponse,
+  GetCashDrawerSetting,
+  CFExpense,
+  RecordExpenseParams,
+  RecordExpenseResponse,
+  RecordExpense,
+  GetExpenseOptionsResponse,
+  GetExpenseOptions,
+  UploadMediaParams,
+  UploadMediaResponse,
+  UploadMedia,
   OpenBarcodeScannerResponse,
   OpenBarcodeScanner,
   ShowNotificationParams,

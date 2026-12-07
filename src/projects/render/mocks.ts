@@ -102,6 +102,10 @@ import { mockAddCash } from '../../actions/add-cash/mock';
 import { mockRemoveCash } from '../../actions/remove-cash/mock';
 import { mockGetCashTransactions } from '../../actions/get-cash-transactions/mock';
 import { mockGetCashDrawerBalance } from '../../actions/get-cash-drawer-balance/mock';
+import { mockGetCashDrawerSetting } from '../../actions/get-cash-drawer-setting/mock';
+import { mockRecordExpense } from '../../actions/record-expense/mock';
+import { mockGetExpenseOptions } from '../../actions/get-expense-options/mock';
+import { mockUploadMedia } from '../../actions/upload-media/mock';
 import { mockOpenBarcodeScanner } from '../../actions/open-barcode-scanner/mock';
 import { mockParkOrder } from '../../actions/park-order/mock';
 import { mockPartialPayment } from '../../actions/partial-payment/mock';
@@ -269,6 +273,10 @@ export const RENDER_MOCKS: RenderProviderActions = {
   removeCash: mockRemoveCash,
   getCashTransactions: mockGetCashTransactions,
   getCashDrawerBalance: mockGetCashDrawerBalance,
+  getCashDrawerSetting: mockGetCashDrawerSetting,
+  recordExpense: mockRecordExpense,
+  getExpenseOptions: mockGetExpenseOptions,
+  uploadMedia: mockUploadMedia,
   openBarcodeScanner: mockOpenBarcodeScanner,
   parkOrder: mockParkOrder,
   partialPayment: mockPartialPayment,

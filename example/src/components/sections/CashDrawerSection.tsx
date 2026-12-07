@@ -41,6 +41,21 @@ export function CashDrawerSection({ isInIframe }: CashDrawerSectionProps) {
         <CommandResult text={responses.balance} />
       </CommandSection>
 
+      <CommandSection title="Get Cash Drawer Setting">
+        <p className="section-description">
+          Returns the station's "When to open the cash drawer" printer setting: everySale, never, or null when the
+          station never sent one. The POS does not open the drawer by itself, so a flow follows this.
+        </p>
+        <button
+          onClick={() => run('setting', () => command.getCashDrawerSetting())}
+          disabled={loading.setting}
+          className="btn btn--primary"
+        >
+          {loading.setting ? 'Loading...' : 'Get Setting'}
+        </button>
+        <CommandResult text={responses.setting} />
+      </CommandSection>
+
       <CommandSection title="Add Cash">
         <p className="section-description">
           Records cash put into the drawer (a float top-up, for example). Amount is in minor units: 2500 is $25.00.

@@ -14,6 +14,8 @@ import { OutletSection } from './components/sections/OutletSection';
 import { StationSection } from './components/sections/StationSection';
 import { SessionSection } from './components/sections/SessionSection';
 import { CashDrawerSection } from './components/sections/CashDrawerSection';
+import { ExpensesSection } from './components/sections/ExpensesSection';
+import { MediaSection } from './components/sections/MediaSection';
 import { TimeClockSection } from './components/sections/TimeClockSection';
 import { RefundsSection } from './components/sections/RefundsSection';
 import { PaymentsSection } from './components/sections/PaymentsSection';
@@ -74,6 +76,10 @@ function App() {
         return <SessionSection isInIframe={isInIframe} />;
       case 'cash-drawer':
         return <CashDrawerSection isInIframe={isInIframe} />;
+      case 'expenses':
+        return <ExpensesSection isInIframe={isInIframe} />;
+      case 'media':
+        return <MediaSection isInIframe={isInIframe} />;
       case 'time-clock':
         return <TimeClockSection isInIframe={isInIframe} />;
       case 'refunds':
