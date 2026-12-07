@@ -52,6 +52,14 @@ export const mockGetProducts: GetProducts = async (params?: GetProductsParams): 
     }
   }
 
+  // Same as the host: active only, unless the query names a status.
+  const status = query.status ?? 'active';
+  products = products.filter((p) => {
+    const own = (p as { status?: string }).status ?? 'active';
+    if (typeof status === 'string') return own === status;
+    return (!status.$in || (status.$in as string[]).includes(own)) && (status.$ne === undefined || own !== status.$ne);
+  });
+
   // Same as the host: one value or `{ $in }`, on the product's own field.
   for (const field of ['source', 'taxType'] as const) {
     const wanted = query[field];

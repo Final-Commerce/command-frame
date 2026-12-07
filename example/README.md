@@ -53,8 +53,10 @@ const result = await command.exampleFunction({
 
 // Get products
 const products = await command.getProducts({});
-// Sorted before paging, by name, sku, barcode or createdAt
+// Sorted before paging, by name, sku, barcode, status or createdAt
 await command.getProducts({ sort: { field: 'name' }, limit: 50, offset: 50 });
+// POS only: inactive and draft products too (only active without query.status)
+await command.getProducts({ query: { status: { $in: ['active', 'inactive', 'draft'] } }, sort: { field: 'status' } });
 // Manage's product list filters: source and tax type
 await command.getProducts({ query: { taxType: { $in: ['food'] } } });
 // POS only: another outlet's catalogue, and what is sold out there
