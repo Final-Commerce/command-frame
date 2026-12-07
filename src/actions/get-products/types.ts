@@ -1,6 +1,16 @@
 import { CFProduct } from '../../CommonTypes';
 
 // Get Products Types
+
+/** Product fields `getProducts` can order by. Sorting by status has no use: only active products are returned. */
+export type GetProductsSortField = 'name' | 'sku' | 'barcode' | 'createdAt';
+
+export interface GetProductsSort {
+  field: GetProductsSortField;
+  /** Default `asc`. */
+  direction?: 'asc' | 'desc';
+}
+
 export interface GetProductsParams {
   /**
    * MongoDB-like query object.
@@ -36,6 +46,10 @@ export interface GetProductsParams {
     tags?: string | { $in?: string[] };
     supplier?: string;
     externalId?: string;
+    /** Where the product came from, as Manage's Source filter reads it (an integration's name). */
+    source?: string | { $in?: string[] };
+    /** Automatic tax type key set on the product itself. A type inherited from a category is not matched. */
+    taxType?: string | { $in?: string[] };
     /**
      * Product-level flag filter. `true` = only products flagged `notSoldInPos`; `false` = only
      * products NOT flagged (a missing field counts as not flagged). On a till, naming it switches off
@@ -56,6 +70,24 @@ export interface GetProductsParams {
    * and a product whose every variant is flagged is left out — whatever the query says.
    */
   includeUnlisted?: boolean;
+  /**
+   * Orders every matching product before `offset` and `limit` are applied, so pages follow one order.
+   * The product's own field is read (a variable product's variant SKUs are not), a product without the
+   * field comes last in either direction, and text ignores case. Left out = the host's own order.
+   * On a website only `name` and `createdAt` are sorted by the server; `sku` and `barcode` are answered
+   * from the host's local copy, with no `total`.
+   */
+  sort?: GetProductsSort;
+  /**
+   * POS only. Read the catalogue of this outlet instead of the station's own: products assigned to it and
+   * not hidden there, with `variant.unavailable` and `variant.stockAtOutlet` read for it. Refused on a website.
+   */
+  outletId?: string;
+  /**
+   * POS only. Only products with at least one variant marked unavailable ("sold out", see
+   * setVariantUnavailable) at one of these outlets. Refused on a website.
+   */
+  unavailableAt?: string | string[];
   /** Defaults to 0. */
   offset?: number;
   /** Defaults to 100. On a website at most 250: the public API refuses more and the host falls back to its local copy. */

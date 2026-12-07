@@ -21,6 +21,7 @@ The expense is saved by the server, not on the station, so this command needs a 
   taxRateId?: string;
   outletId?: string; // left out = all outlets
   refNumber?: string; // at most 60 characters
+  receiptIds?: string[]; // receipts from uploadExpenseReceipt
 }
 ```
 
@@ -59,7 +60,7 @@ const { expense } = await command.recordExpense({
 - Amounts are integer minor units. The command does not compute tax: send `taxAmountMinor` yourself, or leave it out.
 - `createdBy` is the user the station is signed in as, and that user's role needs the Expenses permission. It is not the employee who entered their PIN on the till.
 - An expense paid from the cash drawer does not change the cash ledger. Call [removeCash](../remove-cash/README.md) too when cash left the drawer.
-- Receipt photos cannot be attached from a flow yet. Add them in Manage.
+- To attach a receipt photo or PDF, upload it first with [uploadExpenseReceipt](../upload-expense-receipt/README.md) and send its id in `receiptIds`.
 
 ## Error Handling
 
@@ -67,4 +68,4 @@ Throws when:
 
 - the station is offline
 - a required field is missing or malformed, or both or neither category fields are sent
-- the server refuses the expense: the day is in the future, the tax is not below the amount, the category is turned off or not found, the tax rate or outlet is not this company's, or the signed-in user may not record expenses. The server's message is passed on.
+- the server refuses the expense: the day is in the future, the tax is not below the amount, the category is turned off or not found, the tax rate or outlet is not this company's, a receipt is not found or already belongs to another expense, or the signed-in user may not record expenses. The server's message is passed on.

@@ -52,6 +52,26 @@ export const mockGetProducts: GetProducts = async (params?: GetProductsParams): 
     }
   }
 
+  // Same as the host: one value or `{ $in }`, on the product's own field.
+  for (const field of ['source', 'taxType'] as const) {
+    const wanted = query[field];
+    if (wanted === undefined) continue;
+    const values: string[] = typeof wanted === 'string' ? [wanted] : (wanted.$in ?? []);
+    products = products.filter((p) => values.includes((p as Record<string, any>)[field]));
+  }
+
+  // Same as the host: the whole match is ordered before it is paged, and a product without the field comes last.
+  if (params?.sort) {
+    const { field, direction } = params.sort;
+    const mult = direction === 'desc' ? -1 : 1;
+    const read = (p: Record<string, any>): string => String(p[field] ?? '').trim();
+    products = [...products].sort((a, b) => {
+      const [x, y] = [read(a), read(b)];
+      if (!x || !y) return x === y ? 0 : x ? -1 : 1;
+      return x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }) * mult;
+    });
+  }
+
   const total = products.length;
   const offset = params?.offset ?? 0;
   const limit = params?.limit ?? 100;

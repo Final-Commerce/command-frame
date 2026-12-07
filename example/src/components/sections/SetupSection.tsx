@@ -21,7 +21,7 @@ const COMMANDS = [
     key: 'getProductSetup',
     title: 'Get Product Setup',
     description:
-      'Lists one type: unit, unitFamily, modifier, bookingRuleSet, bookingResource or attribute. Units and families include the ones that ship with the platform. Categories are read with Get Categories.',
+      'Lists one type: unit, unitFamily, modifier, bookingRuleSet, bookingResource or attribute. Units and families include the ones that ship with the platform. Categories are read with Get Categories, custom stock actions with Get Custom Stock Actions.',
     sample: { type: 'unit' },
     call: command.getProductSetup,
   }),
@@ -98,6 +98,15 @@ const COMMANDS = [
       ],
     },
   }),
+  save(
+    'saveProductSetup.customStockAction',
+    'Save: custom stock action',
+    "The company's own stock adjustment reason. baseAction is ADD, REMOVE or RECOUNT and is set once; with an id, only the name changes. List them with Get Custom Stock Actions (Products) and use one in Adjust Inventory (Stock).",
+    {
+      type: 'customStockAction',
+      fields: { name: 'Exhibition loan', baseAction: 'REMOVE' },
+    },
+  ),
   save('saveProductSetup.edit', 'Save: edit', 'With an id, only the fields sent change.', {
     type: 'category',
     id: 'CATEGORY_ID',
@@ -107,7 +116,7 @@ const COMMANDS = [
     key: 'deleteProductSetup',
     title: 'Delete Product Setup',
     description:
-      'Deletes one record. Refused while something still uses it, e.g. a rule set still used by products (send replacementId to move them first).',
+      'Deletes one record: unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute or customStockAction. Refused while something still uses it, e.g. a rule set still used by products (send replacementId to move them first).',
     sample: { type: 'modifier', id: 'MODIFIER_ID' },
     call: command.deleteProductSetup,
   }),

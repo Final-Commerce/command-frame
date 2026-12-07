@@ -8,6 +8,7 @@ import type {
   WeeklyHours,
 } from '@final-commerce/common';
 import { CFAttribute, CFCategory, CFModifierSelectionType } from '../../CommonTypes';
+import type { CustomStockActionPayload } from '../get-custom-stock-actions/types';
 import type { CFTaxExceptionInput } from '../save-product/types';
 
 // The setup records that saveProductSetup, deleteProductSetup and getProductSetup work on. Each type
@@ -194,6 +195,19 @@ export interface CFAttributeCreateFields {
 export type CFAttributeEditFields = Partial<CFAttributeCreateFields>;
 
 // ---------------------------------------------------------------------------
+// Custom stock actions
+// ---------------------------------------------------------------------------
+
+/** A company's own stock adjustment reason, e.g. "Exhibition loan". */
+export interface CFCustomStockActionCreateFields {
+  /** Shown in pickers and stock history. At most 40 characters, unique among the company's actions. */
+  name: string;
+  /** What the action does to stock. Set once: an edit only renames. */
+  baseAction: CustomStockActionPayload['baseAction'];
+}
+export type CFCustomStockActionEditFields = Pick<CFCustomStockActionCreateFields, 'name'>;
+
+// ---------------------------------------------------------------------------
 // The map every command reads
 // ---------------------------------------------------------------------------
 
@@ -213,6 +227,11 @@ export interface CFProductSetups {
   };
   category: { create: CFCategoryCreateFields; edit: CFCategoryEditFields; record: CFCategory };
   attribute: { create: CFAttributeCreateFields; edit: CFAttributeEditFields; record: CFAttribute };
+  customStockAction: {
+    create: CFCustomStockActionCreateFields;
+    edit: CFCustomStockActionEditFields;
+    record: CustomStockActionPayload;
+  };
 }
 
 export type CFProductSetupType = keyof CFProductSetups;

@@ -126,6 +126,10 @@ The library provides a `command` namespace object containing all available comma
 - **[getCashDrawerSetting](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-setting/README.md)** - Read the station's "When to open the cash drawer" setting
 - **[recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)** - Record an expense (money spent outside the POS). Needs a connection
 - **[getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)** - Read the expense categories and payment method names
+- **[uploadExpenseReceipt](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-expense-receipt/README.md)** - Store a receipt photo or PDF to attach to an expense. Needs a connection
+- **[getReturnRequests](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-return-requests/README.md)** - List shoppers' return requests on online orders. Needs a connection
+- **[acceptReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/accept-return-request/README.md)** - Accept a return request. Needs a connection
+- **[declineReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/decline-return-request/README.md)** - Decline a return request, with an optional reason. Needs a connection
 - **[uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)** - Upload a file and get its URL, for product images. Needs a connection
 - **[openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)** - Open the device's camera barcode scanner
 - **[print](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/print/README.md)** - Print content to a connected printer or open browser print dialog (supports images, HTML, selectors, and receipts)
@@ -279,7 +283,7 @@ Retrieves a list of customers from the parent application's local database. Supp
 
 ### [getProducts](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-products/README.md)
 
-Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, and more.
+Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, source, tax type and more, a `sort` applied before paging (`name`, `sku`, `barcode`, `createdAt`), and on a POS another outlet's catalogue (`outletId`) and the products sold out at an outlet (`unavailableAt`).
 
 ### [addCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-customer/README.md)
 
@@ -389,7 +393,7 @@ Adjusts the inventory/stock level for a specific product variant. Supports addin
 
 ### [getCustomStockActions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-custom-stock-actions/README.md)
 
-Lists the stock adjustment actions the company created for itself (`_id`, `name`, `baseAction`).
+Lists the stock adjustment actions the company created for itself (`_id`, `name`, `baseAction`). Create, rename and delete them with `saveProductSetup` and `deleteProductSetup` (`type: 'customStockAction'`).
 
 ### [setVariantUnavailable](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-variant-unavailable/README.md)
 
@@ -595,11 +599,27 @@ Returns the station's "When to open the cash drawer" printer setting as `policy`
 
 ### [recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)
 
-Records an expense, the same record Manage's Expenses page saves: `spentOn` (`YYYY-MM-DD`), `grossAmountMinor`, one of `categoryId` or `defaultCategoryKey`, and optional payee, payment method, description, tax, outlet and reference number. Saved by the server, so it needs a connection, and the server applies Manage's rules. It does not touch the cash ledger: call `removeCash` too when cash left the drawer.
+Records an expense, the same record Manage's Expenses page saves: `spentOn` (`YYYY-MM-DD`), `grossAmountMinor`, one of `categoryId` or `defaultCategoryKey`, and optional payee, payment method, description, tax, outlet, reference number and receipts (`receiptIds` from `uploadExpenseReceipt`). Saved by the server, so it needs a connection, and the server applies Manage's rules. It does not touch the cash ledger: call `removeCash` too when cash left the drawer.
 
 ### [getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)
 
 Returns the built-in expense categories, the company's own categories and the payment method names, for an expense form. Needs a connection.
+
+### [uploadExpenseReceipt](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-expense-receipt/README.md)
+
+Stores a receipt photo or PDF (`base64`, `filename`) and returns its `receipt._id`, to send in `receiptIds` of `recordExpense`. JPG, PNG, WebP, HEIC or PDF, at most 20 MB. Receipts are private, so there is no URL. Needs a connection.
+
+### [getReturnRequests](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-return-requests/README.md)
+
+Lists shoppers' return requests on online orders, newest first, optionally by `status` (`requested`, `accepted`, `declined`). Each has the order, the items, how they come back and the shopper's note. Needs a connection.
+
+### [acceptReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/accept-return-request/README.md)
+
+Accepts a return request that is still `requested`. The shopper is emailed the answer. It does not refund anything: refund the order as usual once the items are back. Needs a connection.
+
+### [declineReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/decline-return-request/README.md)
+
+Declines a return request that is still `requested`, with an optional `reason` shown to the shopper. Needs a connection.
 
 ### [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)
 
@@ -1050,6 +1070,20 @@ import type {
   RecordExpense,
   GetExpenseOptionsResponse,
   GetExpenseOptions,
+  CFExpenseReceipt,
+  UploadExpenseReceiptParams,
+  UploadExpenseReceiptResponse,
+  UploadExpenseReceipt,
+  CFReturnRequest,
+  GetReturnRequestsParams,
+  GetReturnRequestsResponse,
+  GetReturnRequests,
+  AcceptReturnRequestParams,
+  AcceptReturnRequestResponse,
+  AcceptReturnRequest,
+  DeclineReturnRequestParams,
+  DeclineReturnRequestResponse,
+  DeclineReturnRequest,
   UploadMediaParams,
   UploadMediaResponse,
   UploadMedia,

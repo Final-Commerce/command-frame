@@ -105,6 +105,10 @@ import { mockGetCashDrawerBalance } from '../../actions/get-cash-drawer-balance/
 import { mockGetCashDrawerSetting } from '../../actions/get-cash-drawer-setting/mock';
 import { mockRecordExpense } from '../../actions/record-expense/mock';
 import { mockGetExpenseOptions } from '../../actions/get-expense-options/mock';
+import { mockUploadExpenseReceipt } from '../../actions/upload-expense-receipt/mock';
+import { mockGetReturnRequests } from '../../actions/get-return-requests/mock';
+import { mockAcceptReturnRequest } from '../../actions/accept-return-request/mock';
+import { mockDeclineReturnRequest } from '../../actions/decline-return-request/mock';
 import { mockUploadMedia } from '../../actions/upload-media/mock';
 import { mockOpenBarcodeScanner } from '../../actions/open-barcode-scanner/mock';
 import { mockParkOrder } from '../../actions/park-order/mock';
@@ -276,6 +280,10 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getCashDrawerSetting: mockGetCashDrawerSetting,
   recordExpense: mockRecordExpense,
   getExpenseOptions: mockGetExpenseOptions,
+  uploadExpenseReceipt: mockUploadExpenseReceipt,
+  getReturnRequests: mockGetReturnRequests,
+  acceptReturnRequest: mockAcceptReturnRequest,
+  declineReturnRequest: mockDeclineReturnRequest,
   uploadMedia: mockUploadMedia,
   openBarcodeScanner: mockOpenBarcodeScanner,
   parkOrder: mockParkOrder,

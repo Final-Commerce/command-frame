@@ -53,6 +53,12 @@ const result = await command.exampleFunction({
 
 // Get products
 const products = await command.getProducts({});
+// Sorted before paging, by name, sku, barcode or createdAt
+await command.getProducts({ sort: { field: 'name' }, limit: 50, offset: 50 });
+// Manage's product list filters: source and tax type
+await command.getProducts({ query: { taxType: { $in: ['food'] } } });
+// POS only: another outlet's catalogue, and what is sold out there
+await command.getProducts({ outletId: 'outlet-456', unavailableAt: 'outlet-456' });
 
 // Get customers (with pagination)
 const customers = await command.getCustomers({
@@ -175,7 +181,7 @@ await command.adjustInventory({
 });
 await command.getStockHistory({ productId: 'product-123', limit: 20 });
 
-// Product setup: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute
+// Product setup: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute, customStockAction
 const { record: milk } = await command.saveProductSetup({
   type: 'modifier',
   fields: { name: 'Milk', selectionType: 'single', choices: [{ name: 'Oat', price: 75 }] },
@@ -184,6 +190,13 @@ await command.saveProductSetup({ type: 'modifier', id: milk._id, fields: { name:
 await command.saveProductSetup({ type: 'category', fields: { name: 'Hot Drinks' } });
 await command.getProductSetup({ type: 'unit' }); // includes the units that ship with the platform
 await command.deleteProductSetup({ type: 'modifier', id: milk._id });
+// A company's own stock adjustment reason: create, rename, delete (list them with getCustomStockActions)
+const { record: loan } = await command.saveProductSetup({
+  type: 'customStockAction',
+  fields: { name: 'Exhibition loan', baseAction: 'REMOVE' },
+});
+await command.saveProductSetup({ type: 'customStockAction', id: loan._id, fields: { name: 'Loan' } });
+await command.deleteProductSetup({ type: 'customStockAction', id: loan._id });
 
 // Order Actions
 await command.addOrderNote({ note: 'Delivery by 3pm' });
@@ -276,13 +289,20 @@ const { policy } = await command.getCashDrawerSetting(); // 'everySale' | 'never
 
 // Expenses (saved by the server: needs a connection)
 const { defaultCategories, ownCategories, paymentMethods } = await command.getExpenseOptions();
+const { receipt } = await command.uploadExpenseReceipt({ base64, filename: 'gas.jpg' }); // optional
 await command.recordExpense({
   spentOn: '2026-12-07',
   grossAmountMinor: 6437,
   defaultCategoryKey: defaultCategories[0].key,
   payee: 'Shell',
   paymentMethod: 'Cash',
+  receiptIds: [receipt._id],
 });
+
+// Return requests on online orders (answered by the server: needs a connection)
+const { returnRequests } = await command.getReturnRequests({ status: 'requested' });
+await command.acceptReturnRequest({ id: returnRequests[0].id }); // does not refund: refund the order as usual
+await command.declineReturnRequest({ id: returnRequests[1].id, reason: 'Past the 30 day return window' });
 
 // Media (needs a connection): upload a file, then put its url in a product's images with saveProduct
 const { url } = await command.uploadMedia({ base64, filename: 'photo.jpg', mimeType: 'image/jpeg' });
