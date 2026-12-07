@@ -80,10 +80,11 @@ export interface GetProductsParams {
   includeUnlisted?: boolean;
   /**
    * Orders every matching product before `offset` and `limit` are applied, so pages follow one order.
-   * The product's own field is read (a variable product's variant SKUs are not), a product without the
-   * field comes last in either direction, and text ignores case. Left out = the host's own order.
-   * On a website only `name` and `createdAt` are sorted by the server; `sku` and `barcode` are answered
-   * from the host's local copy, with no `total`.
+   * The product's own field is read (a variable product's variant SKUs are not) and text ignores case.
+   * On a POS a product without the field comes last in either direction. Left out = the host's own order.
+   * On a website the server sorts by `name`, `sku`, `barcode` and `createdAt` (a product without a SKU or
+   * barcode comes first ascending, last descending); `status` is answered from the host's local copy,
+   * with no `total`.
    */
   sort?: GetProductsSort;
   /**
