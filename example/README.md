@@ -272,6 +272,20 @@ await command.removeCash({ amount: 1000, note: 'Bank drop' });
 await command.openCashDrawer({ log: true, note: 'Gave change' }); // opens and adds a line to the cash ledger
 const { entries } = await command.getCashTransactions({ limit: 20 });
 const { balance, openingAmount } = await command.getCashDrawerBalance();
+const { policy } = await command.getCashDrawerSetting(); // 'everySale' | 'never' | null
+
+// Expenses (saved by the server: needs a connection)
+const { defaultCategories, ownCategories, paymentMethods } = await command.getExpenseOptions();
+await command.recordExpense({
+  spentOn: '2026-12-07',
+  grossAmountMinor: 6437,
+  defaultCategoryKey: defaultCategories[0].key,
+  payee: 'Shell',
+  paymentMethod: 'Cash',
+});
+
+// Media (needs a connection): upload a file, then put its url in a product's images with saveProduct
+const { url } = await command.uploadMedia({ base64, filename: 'photo.jpg', mimeType: 'image/jpeg' });
 
 // Time Clock (always the signed-in employee)
 const { status } = await command.getTimeClockStatus(); // 'out' | 'clocked-in' | 'on-break'

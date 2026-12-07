@@ -68,6 +68,10 @@ import type {
   RemoveCash,
   GetCashTransactions,
   GetCashDrawerBalance,
+  GetCashDrawerSetting,
+  RecordExpense,
+  GetExpenseOptions,
+  UploadMedia,
   OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
@@ -308,6 +312,10 @@ export interface RenderProviderActions {
   removeCash: RemoveCash;
   getCashTransactions: GetCashTransactions;
   getCashDrawerBalance: GetCashDrawerBalance;
+  getCashDrawerSetting: GetCashDrawerSetting;
+  recordExpense: RecordExpense;
+  getExpenseOptions: GetExpenseOptions;
+  uploadMedia: UploadMedia;
   openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;

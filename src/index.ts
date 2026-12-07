@@ -109,6 +109,9 @@ import { addCash } from './actions/add-cash/action';
 import { removeCash } from './actions/remove-cash/action';
 import { getCashTransactions } from './actions/get-cash-transactions/action';
 import { getCashDrawerBalance } from './actions/get-cash-drawer-balance/action';
+import { getCashDrawerSetting } from './actions/get-cash-drawer-setting/action';
+import { recordExpense } from './actions/record-expense/action';
+import { getExpenseOptions } from './actions/get-expense-options/action';
 import { openBarcodeScanner } from './actions/open-barcode-scanner/action';
 import { showNotification } from './actions/show-notification/action';
 import { showConfirmation } from './actions/show-confirmation/action';
@@ -329,6 +332,9 @@ export const command = {
   removeCash,
   getCashTransactions,
   getCashDrawerBalance,
+  getCashDrawerSetting,
+  recordExpense,
+  getExpenseOptions,
   openBarcodeScanner,
   showNotification,
   showConfirmation,
@@ -964,6 +970,19 @@ export type {
   GetCashTransactionsResponse,
 } from './actions/get-cash-transactions/types';
 export type { GetCashDrawerBalance, GetCashDrawerBalanceResponse } from './actions/get-cash-drawer-balance/types';
+export type { GetCashDrawerSetting, GetCashDrawerSettingResponse } from './actions/get-cash-drawer-setting/types';
+export type {
+  CFExpense,
+  RecordExpense,
+  RecordExpenseParams,
+  RecordExpenseResponse,
+} from './actions/record-expense/types';
+export type {
+  CFExpenseDefaultCategory,
+  CFExpenseOwnCategory,
+  GetExpenseOptions,
+  GetExpenseOptionsResponse,
+} from './actions/get-expense-options/types';
 export type { OpenBarcodeScanner, OpenBarcodeScannerResponse } from './actions/open-barcode-scanner/types';
 export type {
   ShowNotification,
