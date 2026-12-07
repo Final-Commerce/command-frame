@@ -107,9 +107,9 @@ getProducts({ sort: { field: 'createdAt', direction: 'desc' } }); // newest firs
 
 - `field` is `name`, `sku`, `barcode`, `status` or `createdAt`. `direction` is `asc` (default) or `desc`.
 - The product's own field is read. A variable product keeps its SKUs and barcodes on its variants, so it usually has none of its own.
-- A product without the field comes last in either direction. Text ignores case, and `Item 2` comes before `Item 10`.
+- Text ignores case, and `Item 2` comes before `Item 10`. On a POS a product without the field comes last in either direction.
 - `status` orders active, draft, inactive. Only active products are returned unless `query.status` asks for the others, so sort by status together with it.
-- On a website the server sorts by `name` and `createdAt`. A sort by `sku`, `barcode` or `status` is answered from the host's local copy, with no `total`.
+- On a website the Final POS public API sorts by `name`, `sku`, `barcode` and `createdAt`, and `total` comes back. There a product without a SKU or barcode comes first ascending and last descending. A sort by `status` is answered from the host's local copy, with no `total` (a website only lists active products).
 
 #### `query.source` and `query.taxType` (optional)
 
