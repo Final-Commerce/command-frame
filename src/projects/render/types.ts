@@ -42,6 +42,7 @@ import type {
   ReleaseFromCart,
   SetOrderType,
   SetScheduledFor,
+  SetTaxOverride,
   SetOrderStatus,
   GetOrderStatuses,
   DeleteParkedOrder,
@@ -62,6 +63,7 @@ import type {
   RemoveCustomerFromCart,
   GoToStationHome,
   OpenCashDrawer,
+  OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
   AuthenticateUser,
@@ -214,6 +216,7 @@ export interface RenderProviderActions {
   releaseFromCart: ReleaseFromCart;
   setOrderType: SetOrderType;
   setScheduledFor: SetScheduledFor;
+  setTaxOverride: SetTaxOverride;
   setOrderStatus: SetOrderStatus;
   getOrderStatuses: GetOrderStatuses;
   deleteParkedOrder: DeleteParkedOrder;
@@ -279,6 +282,7 @@ export interface RenderProviderActions {
   removeCartDiscount: RemoveCartDiscount;
   goToStationHome: GoToStationHome;
   openCashDrawer: OpenCashDrawer;
+  openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;
   authenticateUser: AuthenticateUser;

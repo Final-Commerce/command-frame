@@ -52,6 +52,7 @@ import { assignOrderUser } from './actions/assign-order-user/action';
 import { releaseFromCart } from './actions/release-from-cart/action';
 import { setOrderType } from './actions/set-order-type/action';
 import { setScheduledFor } from './actions/set-scheduled-for/action';
+import { setTaxOverride } from './actions/set-tax-override/action';
 import { setOrderStatus } from './actions/set-order-status/action';
 import { getOrderStatuses } from './actions/get-order-statuses/action';
 import { deleteParkedOrder } from './actions/delete-parked-order/action';
@@ -103,6 +104,7 @@ import { removeCartDiscount } from './actions/remove-cart-discount/action';
 // System Actions
 import { goToStationHome } from './actions/go-to-station-home/action';
 import { openCashDrawer } from './actions/open-cash-drawer/action';
+import { openBarcodeScanner } from './actions/open-barcode-scanner/action';
 import { showNotification } from './actions/show-notification/action';
 import { showConfirmation } from './actions/show-confirmation/action';
 import { authenticateUser } from './actions/authenticate-user/action';
@@ -248,6 +250,7 @@ export const command = {
   releaseFromCart,
   setOrderType,
   setScheduledFor,
+  setTaxOverride,
   setOrderStatus,
   getOrderStatuses,
   deleteParkedOrder,
@@ -298,6 +301,7 @@ export const command = {
   // System Actions
   goToStationHome,
   openCashDrawer,
+  openBarcodeScanner,
   showNotification,
   showConfirmation,
   authenticateUser,
@@ -646,6 +650,7 @@ export type {
   SetScheduledForParams,
   SetScheduledForResponse,
 } from './actions/set-scheduled-for/types';
+export type { SetTaxOverride, SetTaxOverrideParams, SetTaxOverrideResponse } from './actions/set-tax-override/types';
 export type { SetOrderStatus, SetOrderStatusParams, SetOrderStatusResponse } from './actions/set-order-status/types';
 export type { GetOrderStatuses, GetOrderStatusesResponse } from './actions/get-order-statuses/types';
 export type {
@@ -836,6 +841,7 @@ export type { RemoveCartDiscount, RemoveCartDiscountResponse } from './actions/r
 // System Actions
 export type { GoToStationHome, GoToStationHomeResponse } from './actions/go-to-station-home/types';
 export type { OpenCashDrawer, OpenCashDrawerResponse } from './actions/open-cash-drawer/types';
+export type { OpenBarcodeScanner, OpenBarcodeScannerResponse } from './actions/open-barcode-scanner/types';
 export type {
   ShowNotification,
   ShowNotificationParams,
@@ -1165,6 +1171,7 @@ export type {
   ProductFeeRemovedPayload,
   ProductNoteAddedPayload,
   ProductNoteRemovedPayload,
+  CartTaxOverrideChangedPayload,
   CartCreatedEvent,
   CartCustomerAssignedEvent,
   ProductAddedEvent,
@@ -1179,6 +1186,7 @@ export type {
   ProductFeeRemovedEvent,
   ProductNoteAddedEvent,
   ProductNoteRemovedEvent,
+  CartTaxOverrideChangedEvent,
   CartEventType,
   CartEventPayload,
 } from './pubsub/topics/cart/types';

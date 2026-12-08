@@ -67,6 +67,19 @@ describe('getOrders mock', () => {
     expect(unassigned.orders.length).toBe(all.orders.filter((o) => currentAssignees(o).length === 0).length);
   });
 
+  it('filters by source, a list matching any of them', async () => {
+    const all = await mockGetOrders({});
+    const source = all.orders[0].source;
+    const one = await mockGetOrders({ source });
+    const any = await mockGetOrders({ source: ['no-such-source', source] });
+    const none = await mockGetOrders({ source: 'no-such-source' });
+
+    expect(one.orders.length).toBeGreaterThan(0);
+    expect(one.orders.map((o) => o._id)).toEqual(all.orders.filter((o) => o.source === source).map((o) => o._id));
+    expect(any.orders.map((o) => o._id)).toEqual(one.orders.map((o) => o._id));
+    expect(none.orders).toEqual([]);
+  });
+
   it('filters by outlet', async () => {
     const main = await mockGetOrders({ outletId: 'outlet_main', fulfillmentState: 'fulfilled' });
     const none = await mockGetOrders({ outletId: 'no-such-outlet' });

@@ -24,6 +24,7 @@ export const mockGetOrders: GetOrders = async (params?: GetOrdersParams): Promis
       paymentState,
       fulfillmentState,
       outletId,
+      source,
       assignedUserId,
       assignedUserLabel,
       inCart,
@@ -67,6 +68,10 @@ export const mockGetOrders: GetOrders = async (params?: GetOrdersParams): Promis
 
     if (outletId) {
       orders = orders.filter((o) => o.posData?.outlet === outletId);
+    }
+
+    if (source !== undefined) {
+      orders = orders.filter((o) => anyOf(source, o.source));
     }
 
     if (assignedUserId || assignedUserId === null || assignedUserLabel !== undefined) {

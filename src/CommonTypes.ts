@@ -83,12 +83,16 @@ import type {
   CartLineComponent,
   OrderLineItemComponent,
 } from '@final-commerce/common/pos-types';
+import type { TaxOverride } from '@final-commerce/common';
 
 // Enums — re-exported from common (single source). CurrencyCode keeps its name;
 // CFProductType/CFUserTypes alias common's ProductType/UserTypes. Note: common's
 // UserTypes uses `COMPANY_OWNER` where command-frame's enum previously had `OWNER`
 // (same value `'owner'`).
 export { CurrencyCode, ProductType as CFProductType, UserTypes as CFUserTypes } from '@final-commerce/common';
+
+// Longest `setTaxOverride` note accepted — common's limit, which the host and the order schema enforce.
+export { TAX_OVERRIDE_NOTE_MAX } from '@final-commerce/common';
 
 // ---------------------------------------------------------------------------
 // Domain types — all aliases of @final-commerce/common/pos-types.
@@ -123,7 +127,7 @@ export type CFProduct = Omit<FullProduct, 'variants'> & { variants: CFProductVar
 /** Composite products (FT-83): `CFProduct.composite`, the picks `addProductToCart` takes, the cart/order line's
  *  components. The host decides availability, prices and tax; a flow renders them and sends picks. */
 /**
- * B41: `needsDate: true` — the composite holds a bookable item and CANNOT be sold without a time. Show "By date" and a
+ * B41: `needsDate: true` — the composite holds a bookable item (at any depth, BOM 1.7) and CANNOT be sold without a time. Show "By date" and a
  * date and time picker filled from `getCompositeAvailability`, then pass the chosen `compositeSlot` to `addProductToCart`.
  * Until a time is chosen its bookable items read `unavailable: 'by_date'` — still pickable, never greyed out.
  * INTERIM here until `common/pos-types` Composite carries it (ob_agent).
@@ -195,6 +199,11 @@ export type CFActiveOrder = ActiveOrder;
 export type CFActiveCustomSales = ActiveCustomSales;
 export type CFNonRevenueItem = NonRevenueItem;
 export type CFActiveCart = ActiveCart;
+/**
+ * Tax turned off at the till (FT-315): on a cart line / order line / booking / custom sale it means that
+ * line is untaxed; on the cart or the order it means the whole sale is. Set and cleared with `setTaxOverride`.
+ */
+export type CFTaxOverride = TaxOverride;
 export type CFCartAddress = CartAddress;
 export type CFCartShipping = CartShipping;
 export type CFActivePark = ActivePark;

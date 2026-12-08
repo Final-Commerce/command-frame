@@ -33,9 +33,9 @@ interface GetCashRoundingAmountParams {
 ```typescript
 interface GetCashRoundingAmountResponse {
   success: boolean;
-  amount: number;        // the input amount (minor units)
+  amount: number; // the input amount (minor units)
   roundedAmount: number; // after cash rounding (minor units)
-  cashRounding: number;  // signed delta: roundedAmount - amount
+  cashRounding: number; // signed delta: roundedAmount - amount
   timestamp: string;
 }
 ```
@@ -51,8 +51,8 @@ const { roundedAmount, cashRounding } = await command.getCashRoundingAmount();
 // ...display roundedAmount, collect cash from the customer...
 
 const result = await command.cashPayment({
-  amount: roundedAmount,     // or the original balance — the POS rounds again
-  tenderedAmount: 2000,      // $20.00 handed over
+  amount: roundedAmount, // or the original balance — the POS rounds again
+  tenderedAmount: 2000, // $20.00 handed over
 });
 console.log(`Change due (minor units): ${result.change}`);
 ```

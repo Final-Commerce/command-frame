@@ -2,6 +2,7 @@ import { CFCartReservation } from '../../CommonTypes';
 import { MOCK_CART, MOCK_PRODUCTS, mockPublishEvent } from '../../demo/database';
 import { AddBookingToCart, AddBookingToCartParams, AddBookingToCartResponse } from './types';
 import { mockHoldBooking } from '../hold-booking/mock';
+import { stampWholeSaleTaxOverride } from '../set-tax-override/mock';
 
 export const mockAddBookingToCart: AddBookingToCart = async (
   params: AddBookingToCartParams,
@@ -63,6 +64,7 @@ export const mockAddBookingToCart: AddBookingToCart = async (
 
   if (!MOCK_CART.reservations) MOCK_CART.reservations = [];
   MOCK_CART.reservations.push(reservation);
+  stampWholeSaleTaxOverride();
 
   MOCK_CART.subtotal += total;
   MOCK_CART.total += total;

@@ -30,6 +30,7 @@ The `cart` topic provides events related to cart operations. Subscribe to this t
 | `product-fee-removed`                                      | Published when a fee is removed from a product in the cart      | [Types](./product-fee-removed/types.ts)                                                                                                                         |
 | `product-note-added`                                       | Published when a note is added to a product in the cart         | [Types](./product-note-added/types.ts)                                                                                                                          |
 | `product-note-removed`                                     | Published when a note is removed from a product in the cart     | [Types](./product-note-removed/types.ts)                                                                                                                        |
+| `tax-override-changed`                                     | Published when tax is turned off or on for a line or the sale   | [Types](./tax-override-changed/types.ts)                                                                                                                        |
 
 Per-event READMEs exist for the first nine rows; the rest are documented via TypeScript payload types in this folder until dedicated pages are added.
 
@@ -81,6 +82,9 @@ const subscriptionId = topics.subscribe("cart", (event: TopicEvent) => {
         case "product-note-removed":
             console.log("Cart line changed:", event.type, event.data);
             break;
+        case "tax-override-changed":
+            console.log("Tax turned off or on:", event.data.internalId, event.data.taxOverride);
+            break;
     }
 });
 ```
@@ -123,6 +127,8 @@ import type {
     ProductNoteAddedEvent,
     ProductNoteRemovedPayload,
     ProductNoteRemovedEvent,
+    CartTaxOverrideChangedPayload,
+    CartTaxOverrideChangedEvent,
     CartEventType,
     CartEventPayload
 } from "@final-commerce/command-frame";

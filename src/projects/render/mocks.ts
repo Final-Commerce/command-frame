@@ -93,6 +93,7 @@ import { mockGetRemainingRefundableQuantities } from '../../actions/get-remainin
 import { mockGoToStationHome } from '../../actions/go-to-station-home/mock';
 import { mockInitiateRefund } from '../../actions/initiate-refund/mock';
 import { mockOpenCashDrawer } from '../../actions/open-cash-drawer/mock';
+import { mockOpenBarcodeScanner } from '../../actions/open-barcode-scanner/mock';
 import { mockParkOrder } from '../../actions/park-order/mock';
 import { mockPartialPayment } from '../../actions/partial-payment/mock';
 import { mockProcessPartialRefund } from '../../actions/process-partial-refund/mock';
@@ -108,6 +109,7 @@ import { mockAssignOrderUser } from '../../actions/assign-order-user/mock';
 import { mockReleaseFromCart } from '../../actions/release-from-cart/mock';
 import { mockSetOrderType } from '../../actions/set-order-type/mock';
 import { mockSetScheduledFor } from '../../actions/set-scheduled-for/mock';
+import { mockSetTaxOverride } from '../../actions/set-tax-override/mock';
 import { mockSetOrderStatus } from '../../actions/set-order-status/mock';
 import { mockGetOrderStatuses } from '../../actions/get-order-statuses/mock';
 import { mockSelectAllRefundItems } from '../../actions/select-all-refund-items/mock';
@@ -242,6 +244,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   goToStationHome: mockGoToStationHome,
   initiateRefund: mockInitiateRefund,
   openCashDrawer: mockOpenCashDrawer,
+  openBarcodeScanner: mockOpenBarcodeScanner,
   parkOrder: mockParkOrder,
   partialPayment: mockPartialPayment,
   processPartialRefund: mockProcessPartialRefund,
@@ -258,6 +261,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   releaseFromCart: mockReleaseFromCart,
   setOrderType: mockSetOrderType,
   setScheduledFor: mockSetScheduledFor,
+  setTaxOverride: mockSetTaxOverride,
   setOrderStatus: mockSetOrderStatus,
   getOrderStatuses: mockGetOrderStatuses,
   selectAllRefundItems: mockSelectAllRefundItems,
