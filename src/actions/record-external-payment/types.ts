@@ -33,8 +33,11 @@ export interface RecordExternalPaymentResponse {
   success: boolean;
   /** The amount recorded against the balance, in integer MINOR currency units. Excludes the tip. */
   amount: number;
-  /** The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none. */
-  tip: number;
+  /**
+   * The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none.
+   * Absent from a host older than tips on payment commands (FT-396), which also ignores `params.tip` — read it as `tip ?? 0`, and treat `tip === undefined` after sending a tip as "not recorded".
+   */
+  tip?: number;
   /** The label, as recorded. */
   label: string;
   paymentType: 'external';

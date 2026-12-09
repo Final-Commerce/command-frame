@@ -154,8 +154,9 @@ describe('assignOrderUser mock', () => {
       expect(kitchen.assignedUser.at(-1)?.credit).toBeUndefined();
 
       MOCK_ORDER_STATUSES.splice(0, MOCK_ORDER_STATUSES.length);
+      // Credit is opt-in: a flow with no statuses gives nothing unless the call names credit.
       const noStatuses = await mockAssignOrderUser({ orderId: 'order_1004', userId: mario, label: 'barber-1' });
-      expect(noStatuses.assignedUser.at(-1)?.credit).toEqual(['sales', 'tips']);
+      expect(noStatuses.assignedUser.at(-1)?.credit).toBeUndefined();
     } finally {
       MOCK_ORDER_STATUSES.splice(0, MOCK_ORDER_STATUSES.length, ...saved);
       await mockAssignOrderUser({ orderId: 'order_1004', userId: null });

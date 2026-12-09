@@ -538,6 +538,9 @@ export interface CFLoyaltyOutcome {
 export interface CFPaymentTip {
   /** Tip in integer MINOR currency units: 0 (no tip) or a positive integer. */
   amount: number;
-  /** User id the tip belongs to. Defaults to the cashier taking the payment. */
+  /**
+   * User id the tip belongs to. Defaults to the cashier taking the payment. The POS refuses an id
+   * that is not an active user with access to this outlet (the same rule as assignOrderUser's userId).
+   */
   tipTo?: string;
 }

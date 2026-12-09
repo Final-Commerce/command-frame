@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockGetTimeClockEntries } from './mock';
+import { MAX_TIME_CLOCK_DAYS } from './types';
 
 vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
@@ -54,5 +55,15 @@ describe('getTimeClockEntries mock (FT-369)', () => {
     await expect(mockGetTimeClockEntries({ from: '2026-11-29', to: '2026-11-28' })).rejects.toThrow(
       /TIME_CLOCK_INVALID_RANGE/,
     );
+  });
+
+  it("refuses more than the host's MAX_TIME_CLOCK_DAYS, and non-array id filters", async () => {
+    expect(MAX_TIME_CLOCK_DAYS).toBe(400);
+    await expect(mockGetTimeClockEntries({ from: '2025-01-01', to: '2026-06-01' })).rejects.toThrow(
+      /TIME_CLOCK_INVALID_RANGE: at most 400 days/,
+    );
+    await expect(
+      mockGetTimeClockEntries({ from: '2026-11-16', employeeIds: 'user_mario' as unknown as string[] }),
+    ).rejects.toThrow(/employeeIds must be an array/);
   });
 });
