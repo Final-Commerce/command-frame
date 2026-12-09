@@ -59,6 +59,7 @@ Throws when `label` is missing or empty, `amount` is zero or negative (on a non-
 
 - Recorded as payment type `external` with the label as its name. It is **not** a `custom` payment: the Custom Payments extension (and its per-transaction fee) is a separate, unrelated tender.
 - The tip is stored on the payment exactly like a card tip (`paymentMethods[].tip`, the order's `tipTotal`), so tip reports and refunds treat it the same way.
+- `tip: { amount: 0 }` is accepted as "no tip" (it used to be refused), as on every other payment command. The response's `tip` is the tip RECORDED, read back from the saved order — not an echo of the request.
 - Refunding an external payment records the refund under the same label — no device is involved; returning the money is done wherever it was taken.
 
 ## Events
