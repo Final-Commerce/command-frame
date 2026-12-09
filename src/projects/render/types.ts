@@ -156,6 +156,8 @@ import type {
   ApplyLoyaltyReward,
   RemoveLoyaltyReward,
   GetTimeClockStatus,
+  GetTimeClockEntries,
+  GetTipSettings,
 } from '../../index';
 
 export interface RenderProviderActions {
@@ -335,4 +337,6 @@ export interface RenderProviderActions {
   sendEmail: SendEmail;
   sendSms: SendSms;
   getTimeClockStatus: GetTimeClockStatus;
+  getTimeClockEntries: GetTimeClockEntries;
+  getTipSettings: GetTipSettings;
 }

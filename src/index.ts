@@ -190,6 +190,8 @@ import { getTaxTables } from './actions/get-tax-tables/action';
 import { getBranding } from './actions/get-branding/action';
 // Time Clock Actions
 import { getTimeClockStatus } from './actions/get-time-clock-status/action';
+import { getTimeClockEntries } from './actions/get-time-clock-entries/action';
+import { getTipSettings } from './actions/get-tip-settings/action';
 
 // Export actions as command object
 export const command = {
@@ -376,6 +378,8 @@ export const command = {
   getBranding,
   // Time Clock Actions
   getTimeClockStatus,
+  getTimeClockEntries,
+  getTipSettings,
   // State Machine Queries
   canTransition,
   getAvailableTransitions,
@@ -861,6 +865,21 @@ export type {
   TimeClockEntry,
 } from './actions/get-time-clock-status/types';
 export type {
+  GetTimeClockEntries,
+  GetTimeClockEntriesParams,
+  GetTimeClockEntriesResponse,
+  TimeClockShift,
+  TimeClockShiftStatus,
+} from './actions/get-time-clock-entries/types';
+export { MAX_TIME_CLOCK_DAYS } from './actions/get-time-clock-entries/types';
+export type {
+  GetTipSettings,
+  GetTipSettingsResponse,
+  CFTipPreset,
+  CFPercentTipPreset,
+  CFAmountTipPreset,
+} from './actions/get-tip-settings/types';
+export type {
   ShowConfirmation,
   ShowConfirmationParams,
   ShowConfirmationResponse,
@@ -1290,6 +1309,7 @@ export type {
   CFFailedCondition,
   CFConditionStatus,
   CFAvailableTransition,
+  CFOrderStatusCredit,
 } from './common-types/order-state';
 
 export type {

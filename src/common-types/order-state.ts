@@ -55,4 +55,16 @@ export interface CFOrderStatusDefinition {
   icon?: string;
   fulfillmentState?: string;
   requiresPaymentState?: string[];
+  /**
+   * What people assigned at this status earn when assignOrderUser names no `credit`:
+   * 'none', 'tips' or 'sales_and_tips'. Absent = 'none'. A status SETTING, not a credit list:
+   * it is the value the builder saves and data-layer stores on the version, and the POS turns it
+   * into assignOrderUser's `('sales' | 'tips')[]` (common's ORDER_STATUS_CREDIT_KINDS). Spelled
+   * out here because this file takes nothing from common; order-state.test.ts checks it is
+   * exactly common's `OrderStatusCredit`.
+   */
+  credit?: CFOrderStatusCredit;
 }
+
+/** What people assigned at a status earn — common's `OrderStatusCredit` (checked in order-state.test.ts). */
+export type CFOrderStatusCredit = 'none' | 'tips' | 'sales_and_tips';

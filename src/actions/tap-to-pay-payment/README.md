@@ -8,10 +8,11 @@ Initiates a tap-to-pay payment for the current cart.
 
 `params?: TapToPayPaymentParams`
 
-| Parameter                   | Type     | Required | Description                                                                                                                                     |
-| :-------------------------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`                    | `number` | `true`\* | Integer minor units; below the balance due → partial payment (fixed split leg); equal → full payment; above → error.                            |
-| `checkoutFulfillmentTarget` | `string` | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted. |
+| Parameter                   | Type     | Required | Description                                                                                                                                                                                                                                                                                                                                                                   |
+| :-------------------------- | :------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amount`                    | `number` | `true`\* | Integer minor units; below the balance due → partial payment (fixed split leg); equal → full payment; above → error.                                                                                                                                                                                                                                                          |
+| `tip`                       | `object` | `false`  | A tip collected in your UI before the card is presented: `{ amount, tipTo? }` ([`CFPaymentTip`](../../types/README.md#cfpaymenttip)). 0 ("no tip": the POS does not ask again, on screen or on the reader) or positive integer minor units, added to the card charge on top of `amount`. `tipTo` defaults to the cashier. Replaces the POS's own tip prompt for this payment. |
+| `checkoutFulfillmentTarget` | `string` | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted.                                                                                                                                                                                                                               |
 
 \* Optional (and may be `0`) when the cart already nets to a `$0` balance due (e.g. fully discounted) — a negative `amount` is still rejected in that case.
 
@@ -22,7 +23,8 @@ Initiates a tap-to-pay payment for the current cart.
 | Field              | Type                  | Description                                                                                                       |
 | :----------------- | :-------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | `success`          | `boolean`             | Always `true` — a failed payment rejects the promise instead of resolving `false` (see Error Handling).           |
-| `amount`           | `number`              | The amount charged for this tender, in integer minor currency units.                                              |
+| `amount`           | `number`              | The amount charged for this tender, in integer minor currency units. Excludes the tip.                            |
+| `tip`              | `number`              | Tip recorded on this payment, integer minor units; `0` when none.                                                 |
 | `paymentType`      | `string`              | The payment type ('tapToPay').                                                                                    |
 | `order`            | `ActiveOrder \| null` | The created/updated order. `null` on a partial leg that didn't complete the sale.                                 |
 | `change`           | `number`              | Always `0` for tap-to-pay (change/cash-rounding only apply to cash tenders).                                      |
@@ -61,6 +63,10 @@ try {
   //   timestamp: '2023-10-27T10:00:00.000Z'
   // }
 
+  // Pay with a tip the customer chose on YOUR screen: the card is charged $25.50 + $4.00
+  const tipped = await command.tapToPayPayment({ amount: 2550, tip: { amount: 400 } });
+  console.log(tipped.tip); // 400
+
   // Pay with tap to pay for a specific amount (partial payment if below the balance due)
   await command.tapToPayPayment({
     amount: 5000, // $50.00 in minor units
@@ -76,6 +82,8 @@ try {
 - `amount` is required and must be a positive integer whenever the balance due is greater than `$0`. An amount below the balance due automatically enters a fixed split-payment leg — no separate `partialPayment` call needed.
 - On a cart that already nets to a `$0` balance due (fully discounted), `amount` is optional and treated as `0`; no split leg is entered.
 - May request tip if tip functionality is enabled.
+- A `tip` you pass is added to the card charge and recorded on the payment like any card tip (`paymentMethods[].tip`, beside `amount`). It **replaces** the POS's own tip prompt for this payment, on screen and on the reader, and is recorded even when tips are switched off for the company. Pass `tip: { amount: 0 }` when your screen offered a tip and the customer chose none: the POS then does not prompt, on screen or on the reader. Leave `tip` out and the POS prompts as before when tips are enabled.
+- The response's `tip` is what was recorded on this payment: the tip you passed, or the one the POS's prompt or the reader collected.
 - Payment runs through the in-process pay engine and resolves with the order already created/updated — it is not created asynchronously after the call returns.
 - `order` is `null` only for a non-final split-payment leg (the sale isn't complete yet), not because of a delay or timeout.
 
@@ -90,4 +98,5 @@ Every failure below **rejects the returned promise** — the handler never resol
 - Cart is empty.
 - `amount` is missing, not a positive integer, or exceeds the balance due (on a cart that already nets to a `$0` balance, `amount` is optional but a negative value still throws).
 - `checkoutFulfillmentTarget` is set to a value that isn't a valid fulfillment state.
+- `tip.amount` is not 0 or a positive integer.
 - The payment attempt is cancelled — surfaces as a rejection rather than a `success: false` response.

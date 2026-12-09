@@ -1,5 +1,5 @@
 import { TerminalPayment, TerminalPaymentParams, TerminalPaymentResponse } from './types';
-import { applyMockPayment, assertMockPaymentNotDeclined, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertMockPaymentNotDeclined, assertValidMockTip, MOCK_CART } from '../../demo/database';
 
 export const mockTerminalPayment: TerminalPayment = async (
   params?: TerminalPaymentParams,
@@ -15,11 +15,14 @@ export const mockTerminalPayment: TerminalPayment = async (
   );
 
   const due = params?.amount ?? MOCK_CART.amountToBeCharged ?? MOCK_CART.total;
-  const order = applyMockPayment(due, 'card', 'stripe_terminal');
+  assertValidMockTip('terminalPayment', params?.tip);
+  const tip = params?.tip?.amount ?? 0;
+  const order = applyMockPayment(due, 'card', 'stripe_terminal', params?.tip);
 
   return {
     success: true,
     amount: due,
+    tip,
     paymentType: 'terminal',
     order,
     timestamp: new Date().toISOString(),
