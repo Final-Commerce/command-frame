@@ -57,6 +57,7 @@ Throws when:
 - Metadata on the live cart is cleared with the cart (clear cart, new sale). Resuming an order loads that order's own metadata.
 - Metadata can't be filtered on in `getOrders` — filter by state there and read `metadata` from the results.
 - Other metadata (e.g. ecommerce sync entries with an `externalId`) is preserved.
+- **Keys starting with `flow.` are the ones FinAI and the MCP tools can read** (`get_order` shows them; `get_orders` can find orders by one, e.g. every bill closed to `flow.chargeAccountId`). Every other key stays private to the order — that is how platform and imported entries are kept out of an agent's hands. Use the namespace for anything a report or an agent should see: `setOrderMetadata({ metadata: { 'flow.chargeAccountId': id } })`.
 
 ## Events
 
