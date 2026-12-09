@@ -64,7 +64,7 @@ await command.assignOrderUser({ orderId: 'order-id-123', userId: null, label: 'd
 
 Assigning yourself needs the role permission `claim_orders`; assigning or unassigning anyone else needs `assign_orders` — and so does claiming a label someone else holds in the default `'replace'` mode, since that ends their assignment and takes their credit (`mode: 'add'` to join them stays a claim); a change that moves who earns a **paid** order's sale or tip also needs `change_credit_after_payment`. All three are held unless the merchant switches them off for the role (Manage → Settings → Roles); a refused call throws an error starting `ASSIGN_PERMISSION_DENIED: `. Pre-check with `checkPermission`. Only active users with access to the order's outlet can be assigned; when neither the order nor the station has an outlet to check against, the call is refused rather than skipping the check.
 
-Once the order's session has closed (`creditLockedAt` on the order), its credit is locked: a call that would change who earns its sale or tip is refused, and tip shares are no longer rewritten. Assignments that earn nothing can still change. Manage shows an order's assignees and credit read-only; it does not change them.
+Once the order's session has closed while it held credit (hub-api then sets `creditLockedAt` on the order), its credit is locked: a call that would change who earns its sale or tip is refused, and tip shares are no longer rewritten. Assignments that earn nothing can still change. Manage shows an order's assignees and credit read-only; it does not change them.
 
 ## Several people at one label
 
