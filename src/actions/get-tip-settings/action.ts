@@ -6,5 +6,5 @@ import { commandFrameClient } from '../../client';
 import type { GetTipSettings, GetTipSettingsResponse } from './types';
 
 export const getTipSettings: GetTipSettings = async (): Promise<GetTipSettingsResponse> => {
-  return await commandFrameClient.call<GetTipSettingsResponse>('getTipSettings');
+  return await commandFrameClient.call<undefined, GetTipSettingsResponse>('getTipSettings');
 };

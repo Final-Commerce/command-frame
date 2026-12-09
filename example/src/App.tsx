@@ -31,6 +31,7 @@ import { PrintSection } from './components/sections/PrintSection';
 import { ReceiptsSection } from './components/sections/ReceiptsSection';
 import { UsersSection } from './components/sections/UsersSection';
 import { RolesSection } from './components/sections/RolesSection';
+import { TipsTimeClockSection } from './components/sections/TipsTimeClockSection';
 import { StateMachineSection } from './components/sections/StateMachineSection';
 import { VariantsSection } from './components/sections/VariantsSection';
 import { TransactionsSection } from './components/sections/TransactionsSection';
@@ -111,6 +112,8 @@ function App() {
         return <UsersSection isInIframe={isInIframe} />;
       case 'roles':
         return <RolesSection isInIframe={isInIframe} />;
+      case 'tips-time-clock':
+        return <TipsTimeClockSection isInIframe={isInIframe} />;
       case 'variants':
         return <VariantsSection isInIframe={isInIframe} />;
       case 'transactions':

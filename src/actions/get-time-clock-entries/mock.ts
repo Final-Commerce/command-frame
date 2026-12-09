@@ -1,4 +1,5 @@
 import { MOCK_OUTLET_MAIN, MOCK_USERS } from '../../demo/database';
+import { MAX_TIME_CLOCK_DAYS } from './types';
 import type {
   GetTimeClockEntries,
   GetTimeClockEntriesParams,
@@ -13,8 +14,6 @@ const MS_PER_MINUTE = 60_000;
 const MOCK_TIME_ZONE = 'UTC';
 /** `CFActiveOutlet.id` is optional in the type; the demo outlet always has one. */
 const MOCK_OUTLET_ID = MOCK_OUTLET_MAIN.id ?? 'outlet_main';
-/** Upper bound on the range the mock will generate, so a typo'd year cannot spin forever. */
-const MAX_MOCK_DAYS = 400;
 
 /** Each demo employee works one shift a day: start hour (UTC), length and break, in minutes. */
 const MOCK_SHIFT_PATTERN: Record<string, { startHour: number; lengthMinutes: number; breakMinutes: number }> = {
@@ -36,11 +35,17 @@ export const mockGetTimeClockEntries: GetTimeClockEntries = async (
 ): Promise<GetTimeClockEntriesResponse> => {
   console.log('[Mock] getTimeClockEntries called', params);
 
-  const startMs = parseDay(params?.from, 'from');
+  for (const field of ['employeeIds', 'roleIds'] as const) {
+    if (params[field] !== undefined && !Array.isArray(params[field])) {
+      throw new Error(`TIME_CLOCK_INVALID_RANGE: ${field} must be an array of ids`);
+    }
+  }
+  const startMs = parseDay(params.from, 'from');
   const endMs = parseDay(params.to ?? params.from, 'to') + MS_PER_DAY;
   if (endMs <= startMs) throw new Error('TIME_CLOCK_INVALID_RANGE: to is before from');
-  if ((endMs - startMs) / MS_PER_DAY > MAX_MOCK_DAYS) {
-    throw new Error(`TIME_CLOCK_INVALID_RANGE: the mock generates at most ${MAX_MOCK_DAYS} days`);
+  // The host's limit, so a flow tested here cannot rely on a longer range.
+  if ((endMs - startMs) / MS_PER_DAY > MAX_TIME_CLOCK_DAYS) {
+    throw new Error(`TIME_CLOCK_INVALID_RANGE: at most ${MAX_TIME_CLOCK_DAYS} days per call`);
   }
 
   const nowMs = Date.now();
