@@ -32,8 +32,8 @@ the next morning counts in full in that pay period. This matches Merchant Hub's
 Clock In / Clock Out screen.
 
 The shop's time zone is the outlet's (the `outletId` you pass, else the
-station's own outlet), falling back to the company's. The response names the
-zone it used and the exact instants it searched.
+station's own outlet), falling back to the company's — never the device's own
+zone. The response names the zone it used and the exact instants it searched.
 
 ### Who sees what
 
@@ -109,6 +109,9 @@ Errors start with their code:
 - `TIME_CLOCK_INVALID_RANGE: …` — `from` or `to` is not a real `YYYY-MM-DD`
   date, `to` is before `from`, the range is longer than `MAX_TIME_CLOCK_DAYS`
   (400 days, exported), or `employeeIds` / `roleIds` is not an array.
+- `TIME_CLOCK_NO_TIME_ZONE: …` — neither the outlet nor the company has a valid
+  time zone. The days cannot be read as the shop's, so the call is refused rather
+  than cut in some other zone; set one in Settings.
 - `TIME_CLOCK_PERMISSION_DENIED: …` — `employeeIds` names someone other than
   the signed-in user, who lacks `view_time_clock`.
 

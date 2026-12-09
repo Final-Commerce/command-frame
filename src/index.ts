@@ -1051,7 +1051,13 @@ export type {
   TimeClockShiftStatus,
 } from './actions/get-time-clock-entries/types';
 export { MAX_TIME_CLOCK_DAYS } from './actions/get-time-clock-entries/types';
-export type { GetTipSettings, GetTipSettingsResponse, CFTipPreset } from './actions/get-tip-settings/types';
+export type {
+  GetTipSettings,
+  GetTipSettingsResponse,
+  CFTipPreset,
+  CFPercentTipPreset,
+  CFAmountTipPreset,
+} from './actions/get-tip-settings/types';
 export type {
   ShowConfirmation,
   ShowConfirmationParams,

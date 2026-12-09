@@ -7,7 +7,11 @@ import type { GetTipSettings, GetTipSettingsResponse } from './types';
  */
 export const MOCK_TIP_SETTINGS: { enabled: boolean; presets: GetTipSettingsResponse['presets'] } = {
   enabled: true,
-  presets: [{ percent: 15 }, { percent: 18 }, { percent: 25 }],
+  presets: [
+    { kind: 'percent', percent: 15 },
+    { kind: 'percent', percent: 18 },
+    { kind: 'percent', percent: 25 },
+  ],
 };
 
 export const mockGetTipSettings: GetTipSettings = async (): Promise<GetTipSettingsResponse> => {

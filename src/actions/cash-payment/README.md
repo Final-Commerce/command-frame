@@ -109,6 +109,11 @@ await command.cashPayment({ amount, tenderedAmount: tendered, tip: { amount: 760
   working change out yourself.
 - A host older than tips on payment commands ignores `tip` and returns no `tip`
   field: check `response.tip` before telling the customer their tip was taken.
+- A `tip` cannot be combined with the deprecated `openChangeCalculator` (without
+  `tenderedAmount`): that calculator works the change out from the cart alone and
+  would hand the tip back as change. The call is refused — send `tenderedAmount`.
+- The response's `tip` is the tip RECORDED on this payment, read back from the
+  saved order — not an echo of what you sent.
 - A `tip` skips the POS's own tip prompt and is recorded even when tips are
   switched off for the company. It is stored on the payment exactly like a
   card tip (`paymentMethods[].tip`), beside `amount`, never inside it.

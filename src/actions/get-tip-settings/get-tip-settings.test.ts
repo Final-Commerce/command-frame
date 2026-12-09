@@ -33,7 +33,11 @@ describe('getTipSettings mock', () => {
     const res = await mockGetTipSettings();
 
     expect(res).toMatchObject({ success: true, enabled: true });
-    expect(res.presets).toEqual([{ percent: 15 }, { percent: 18 }, { percent: 25 }]);
+    expect(res.presets).toEqual([
+      { kind: 'percent', percent: 15 },
+      { kind: 'percent', percent: 18 },
+      { kind: 'percent', percent: 25 },
+    ]);
   });
 
   it('can be switched off to show a flow with tips off', async () => {
