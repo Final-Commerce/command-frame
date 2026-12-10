@@ -1,6 +1,6 @@
 import type { RecordExternalPayment, RecordExternalPaymentParams, RecordExternalPaymentResponse } from './types';
 import { isFulfillmentState } from '@final-commerce/common';
-import { applyMockPayment, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertValidMockTip, MOCK_CART } from '../../demo/database';
 
 export const mockRecordExternalPayment: RecordExternalPayment = async (
   params: RecordExternalPaymentParams,
@@ -24,10 +24,8 @@ export const mockRecordExternalPayment: RecordExternalPayment = async (
   if (amount > balanceDue) {
     throw new Error(`recordExternalPayment: amount ${amount} exceeds the balance due ${balanceDue}`);
   }
+  assertValidMockTip('recordExternalPayment', params.tip);
   const tip = params.tip?.amount ?? 0;
-  if (params.tip !== undefined && (!Number.isInteger(tip) || tip < 0)) {
-    throw new Error('recordExternalPayment: tip.amount must be 0 (no tip) or a positive integer (minor units)');
-  }
 
   const order = applyMockPayment(amount, 'external', label, params.tip);
   const remainingBalance = MOCK_CART.remainingBalance ?? 0;

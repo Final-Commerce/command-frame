@@ -18,7 +18,7 @@ signed-in employee's own running shift, use
 | :------------ | :--------------------- | :------- | :------------------------------------------------------------------------------------------------------ |
 | `from`        | `string`               | Yes      | First day, `YYYY-MM-DD`, inclusive. Read as the **shop's local day**, not a UTC day.                    |
 | `to`          | `string`               | No       | Last day, `YYYY-MM-DD`, inclusive. Defaults to `from`.                                                  |
-| `employeeIds` | `string[]`             | No       | Only these employees (user ids).                                                                        |
+| `employeeIds` | `string[]`             | No       | Only these employees (user ids). See "Who sees what".                                                   |
 | `roleIds`     | `string[]`             | No       | Only employees who hold one of these roles **now**.                                                     |
 | `outletId`    | `string`               | No       | Only shifts worked at this outlet. Omit for every outlet in the company.                                |
 | `status`      | `'completed' \| 'all'` | No       | `completed` (default): clocked-out shifts only. `all`: also shifts still running (`open` / `on-break`). |
@@ -32,8 +32,17 @@ the next morning counts in full in that pay period. This matches Merchant Hub's
 Clock In / Clock Out screen.
 
 The shop's time zone is the outlet's (the `outletId` you pass, else the
-station's own outlet), falling back to the company's. The response names the
-zone it used and the exact instants it searched.
+station's own outlet), falling back to the company's — never the device's own
+zone. The response names the zone it used and the exact instants it searched.
+
+### Who sees what
+
+Shifts are payroll data. The signed-in user sees **every** employee's shifts
+only when their role holds the `view_time_clock` permission — off unless the
+merchant turns it on (Manage → Settings → Roles); owners and admins always may.
+Anyone else gets **their own shifts only**: leaving `employeeIds` out returns
+just theirs, and naming anyone else is refused with
+`TIME_CLOCK_PERMISSION_DENIED`. Pre-check with `checkPermission('view_time_clock')`.
 
 ### Roles
 
@@ -95,9 +104,18 @@ console.log(`Hours for 16–29 Nov (${timeZone})`, hoursByEmployee);
 
 ## Error Handling
 
-Throws `TIME_CLOCK_INVALID_RANGE: …` when `from` or `to` is not a real
-`YYYY-MM-DD` date, or `to` is before `from`. An empty `entries` array is the
-normal answer when nobody worked in the range.
+Errors start with their code:
+
+- `TIME_CLOCK_INVALID_RANGE: …` — `from` or `to` is not a real `YYYY-MM-DD`
+  date, `to` is before `from`, the range is longer than `MAX_TIME_CLOCK_DAYS`
+  (400 days, exported), or `employeeIds` / `roleIds` is not an array.
+- `TIME_CLOCK_NO_TIME_ZONE: …` — neither the outlet nor the company has a valid
+  time zone. The days cannot be read as the shop's, so the call is refused rather
+  than cut in some other zone; set one in Settings.
+- `TIME_CLOCK_PERMISSION_DENIED: …` — `employeeIds` names someone other than
+  the signed-in user, who lacks `view_time_clock`.
+
+An empty `entries` array is the normal answer when nobody worked in the range.
 
 ## Notes
 

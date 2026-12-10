@@ -7,6 +7,7 @@ export interface AssignOrderUserParams {
    * User to assign (e.g. the driver), or null to unassign everyone (see `label`). By default
    * assigning replaces the current assignee with the same `label`; the replaced one stays in
    * the order's record, ended. With `unassign: true`, ends this user's assignment instead.
+   * null cannot be combined with `unassign`, `mode` or `credit` — the call is refused.
    */
   userId: string | null;
   /**
@@ -28,12 +29,13 @@ export interface AssignOrderUserParams {
    * What the assignment earns while current: 'sales' (a share of the order's sales in staff
    * reports) and/or 'tips' (a share of every tip on the order, stored on each payment as
    * `tip.shares`). Shares are split evenly between the current assignees holding that kind.
-   * Pass null or [] for an assignment that earns nothing (a kitchen queue). Omit it to use the
-   * label's status setting (`credit` on the flow's order status; none if the status has none
-   * or the label is not a status), or the sale and the tip when the flow defines no statuses.
+   * Pass null or [] for a new assignment that earns nothing (a kitchen queue). Omit it to use
+   * the label's status setting (`credit` on the flow's order status) — nothing when the status
+   * has none, the label is not a status, or the flow defines no statuses: credit is opt-in.
    * Re-assigning the current holder with a different `credit` changes theirs: their entry ends
    * and a new one with the same `assignedAt` and the new credit follows it, so the list keeps
-   * what they earned before. Omitting it keeps theirs.
+   * what they earned before. Omitting it keeps theirs; [] removes it; null is refused for a
+   * current holder. A kind other than 'sales' / 'tips' is refused, as is `credit` with `unassign`.
    */
   credit?: CFOrderAssignmentCreditKind[] | null;
 }

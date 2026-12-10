@@ -536,8 +536,15 @@ export interface CFLoyaltyOutcome {
  * Leave `tip` out only when your UI did not ask: the POS then applies its own tip prompt.
  */
 export interface CFPaymentTip {
-  /** Tip in integer MINOR currency units: 0 (no tip) or a positive integer. */
+  /**
+   * Tip in integer MINOR currency units: 0 (no tip) or a positive safe integer, at most the
+   * order's subtotal (100%). A larger value is refused (`<command>Payment: tip.amount … is more than
+   * the order's subtotal`); a bigger tip can still be taken through the POS's own tip prompt.
+   */
   amount: number;
-  /** User id the tip belongs to. Defaults to the cashier taking the payment. */
+  /**
+   * User id the tip belongs to. Defaults to the cashier taking the payment. The POS refuses an id
+   * that is not an active user with access to this outlet (the same rule as assignOrderUser's userId).
+   */
   tipTo?: string;
 }

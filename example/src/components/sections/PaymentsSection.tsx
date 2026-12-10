@@ -28,6 +28,11 @@ async function resolveTenderAmount(input: string): Promise<number> {
 
 export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
   // Cash Payment (v2: flow-owned tender — amounts in integer MINOR units)
+  // A tip passed to the payment buttons below (FT-396): empty = the POS's own prompt rules,
+  // 0 = "no tip" (no prompt, nothing recorded), else minor units on top of the amount.
+  const [tipAmount, setTipAmount] = useState<string>('');
+  const tipParam = () => (tipAmount.trim() === '' ? {} : { tip: { amount: parseInt(tipAmount, 10) } });
+
   const [cashPaymentAmount, setCashPaymentAmount] = useState<string>('');
   const [cashTenderedAmount, setCashTenderedAmount] = useState<string>('');
   const [cashPaymentLoading, setCashPaymentLoading] = useState(false);
@@ -102,6 +107,26 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
 
   return (
     <div className="section-content">
+      <CommandSection title="Tip for the payments below">
+        <p className="section-description">
+          Passed as <code>tip</code> to Cash, Tap to Pay, Terminal, Cloud, Redeem and Extension below. Empty: the POS
+          follows its own tip prompt. <code>0</code>: no tip (no prompt, nothing recorded). Otherwise minor units on top
+          of the amount. Check <code>tip</code> in the response — a POS without tips on payment commands returns none.
+        </p>
+        <div className="form-group">
+          <div className="form-field">
+            <label>Tip in minor units (optional):</label>
+            <input
+              type="number"
+              step="1"
+              value={tipAmount}
+              onChange={(e) => setTipAmount(e.target.value)}
+              placeholder="e.g. 300 = $3.00, 0 = no tip"
+            />
+          </div>
+        </div>
+      </CommandSection>
+
       {/* Get Cash Rounding Amount */}
       <CommandSection title="Get Cash Rounding Amount">
         <p className="section-description">
@@ -208,6 +233,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
                 amount: parseInt(cashPaymentAmount, 10),
                 ...(cashTenderedAmount ? { tenderedAmount: parseInt(cashTenderedAmount, 10) } : {}),
                 ...(openChangeCalculator ? { openChangeCalculator: true } : {}),
+                ...tipParam(),
               });
               setCashPaymentResponse(JSON.stringify(result, null, 2));
             } catch (error) {
@@ -253,7 +279,10 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
             setTapToPayLoading(true);
             setTapToPayResponse('');
             try {
-              const result = await command.tapToPayPayment({ amount: await resolveTenderAmount(tapToPayAmount) });
+              const result = await command.tapToPayPayment({
+                amount: await resolveTenderAmount(tapToPayAmount),
+                ...tipParam(),
+              });
               setTapToPayResponse(JSON.stringify(result, null, 2));
             } catch (error) {
               setTapToPayResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -340,7 +369,10 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
             setTerminalLoading(true);
             setTerminalResponse('');
             try {
-              const result = await command.terminalPayment({ amount: await resolveTenderAmount(terminalAmount) });
+              const result = await command.terminalPayment({
+                amount: await resolveTenderAmount(terminalAmount),
+                ...tipParam(),
+              });
               setTerminalResponse(JSON.stringify(result, null, 2));
             } catch (error) {
               setTerminalResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -388,6 +420,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
               const result = await command.terminalPayment({
                 paymentType: 'Cloud',
                 amount: await resolveTenderAmount(cloudAmount),
+                ...tipParam(),
               });
               setCloudResponse(JSON.stringify(result, null, 2));
             } catch (error) {
@@ -478,6 +511,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
               if (redeemLabel.trim()) params.label = redeemLabel.trim();
               if (redeemExtensionId.trim()) params.extensionId = redeemExtensionId.trim();
               if (redeemReferenceId.trim()) params.referenceId = redeemReferenceId.trim();
+              Object.assign(params, tipParam());
 
               const result = await command.redeemPayment(params);
               setRedeemResponse(JSON.stringify(result, null, 2));
@@ -715,6 +749,7 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
               };
               if (extProcessor.trim()) params.processor = extProcessor.trim();
               if (extLabel.trim()) params.label = extLabel.trim();
+              Object.assign(params, tipParam());
 
               const result = await command.extensionPayment(params);
               setExtResponse(JSON.stringify(result, null, 2));

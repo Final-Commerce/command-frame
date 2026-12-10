@@ -32,8 +32,9 @@ export interface TerminalPaymentResponse {
   /**
    * The tip recorded on this payment, in integer MINOR currency units; 0 when none.
    * It is the tip passed in, or the one the POS's own prompt or the reader collected.
+   * Absent from a host older than tips on payment commands (FT-396), which also ignores `params.tip` — read it as `tip ?? 0`, and treat `tip === undefined` after sending a tip as "not recorded".
    */
-  tip: number;
+  tip?: number;
   paymentType: string;
   order: CFOrder | null; // ActiveOrder | null
   timestamp: string;
