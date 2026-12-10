@@ -50,6 +50,11 @@ export const productsTopic: TopicDefinition = {
       name: 'Get Active Product',
       description: 'Published when a product is retrieved as the active product',
     },
+    {
+      id: 'product-deleted',
+      name: 'Product Deleted',
+      description: 'Published when a product is soft-deleted',
+    },
   ],
 };
 

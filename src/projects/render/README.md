@@ -59,6 +59,16 @@ The library provides a `command` namespace object containing all available comma
 - **[getBookingRentalEnds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-booking-rental-ends/README.md)** - The ends a rental from one check-in may have (a range calendar's enabled days and highlight)
 - **[setActiveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-product/README.md)** - Set a product as the active product in the POS interface by variant ID
 
+#### Product Reads & Variant Helpers
+
+- **[getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md)** - Retrieve the variants of a single product
+- **[getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md)** - Inventory rows for a product, optionally narrowed to a variant and/or outlet (in the variant's unit)
+- **[getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md)** - The stock-changes audit trail for a product, newest first (in the variant's unit)
+- **[getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md)** - The outlets where a product is hidden from the catalog
+- **[getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md)** - List the setup records of one type (units, unit families, modifiers, booking rule sets, booking resources, attributes)
+- **[previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md)** - Pure math, no writes: the variant-matrix preview for the selected attribute options
+- **[computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)** - Pure math, no writes: what changed between two variant arrays, in `saveProduct`'s `variants.change` shape
+
 #### Order Actions
 
 - **[addCustomSale](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-custom-sale/README.md)** - Add a custom sale item to the cart
@@ -102,6 +112,7 @@ The library provides a `command` namespace object containing all available comma
 - **[removeLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-loyalty-reward/README.md)** - Take an applied reward off the cart and give its stamps or points back
 - **[tapToPayPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/tap-to-pay-payment/README.md)** - Initiate a tap-to-pay payment
 - **[terminalPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/terminal-payment/README.md)** - Initiate a terminal payment
+- **[cardPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/card-payment/README.md)** - Take a card payment on whichever reader the station has (Bluetooth reader, then cloud terminal, then Tap to Pay)
 - **[partialPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/partial-payment/README.md)** - Initiate a partial/split payment
 - **[setActiveOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-order/README.md)** - Load an order by id and set it as the active order
 
@@ -117,7 +128,19 @@ The library provides a `command` namespace object containing all available comma
 #### System Actions
 
 - **[goToStationHome](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/go-to-station-home/README.md)** - Navigate to the station home page
-- **[openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)** - Open the cash drawer
+- **[openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)** - Open the cash drawer, and optionally log the opening in the cash ledger
+- **[addCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-cash/README.md)** - Record cash put into the drawer
+- **[removeCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cash/README.md)** - Record cash taken out of the drawer
+- **[getCashTransactions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-transactions/README.md)** - Read the cash ledger of a register session
+- **[getCashDrawerBalance](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-balance/README.md)** - Read the expected cash in the drawer
+- **[getCashDrawerSetting](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-setting/README.md)** - Read the station's "When to open the cash drawer" setting
+- **[recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)** - Record an expense (money spent outside the POS). Needs a connection
+- **[getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)** - Read the expense categories and payment method names
+- **[uploadExpenseReceipt](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-expense-receipt/README.md)** - Store a receipt photo or PDF to attach to an expense. Needs a connection
+- **[getReturnRequests](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-return-requests/README.md)** - List shoppers' return requests on online orders. Needs a connection
+- **[acceptReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/accept-return-request/README.md)** - Accept a return request. Needs a connection
+- **[declineReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/decline-return-request/README.md)** - Decline a return request, with an optional reason. Needs a connection
+- **[uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)** - Upload a file and get its URL, for product images. Needs a connection
 - **[openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)** - Open the device's camera barcode scanner
 - **[print](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/print/README.md)** - Print content to a connected printer or open browser print dialog (supports images, HTML, selectors, and receipts)
 - **[showNotification](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-notification/README.md)** - Show a notification message
@@ -129,7 +152,12 @@ The library provides a `command` namespace object containing all available comma
 
 #### Time Clock
 
-- **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - Read-only: the active employee's current time-clock state (out, clocked in, or on break). No clock-in/out commands exist.
+- **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - The active employee's current time-clock state (out, clocked in, or on break)
+- **[clockIn](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-in/README.md)** - Start a shift for the active employee
+- **[clockOut](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-out/README.md)** - End the active employee's shift
+- **[startBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-break/README.md)** - Start a break on the active employee's shift
+- **[endBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/end-break/README.md)** - End the active employee's break
+- **[getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)** - List everyone who has an open shift
 - **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
 - **[getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)** - Read-only: the tips setting this station runs on (on/off, presets, labels), resolved station → outlet → flow → company → default, as the POS's own tip prompt reads it.
 
@@ -173,7 +201,7 @@ The `command` object also exports several actions that are documented in their o
 
 - **Manage / optional host actions:** [generateAPIKey](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/generate-api-key/README.md), [navigateTo](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/navigate-to/README.md), [refreshResource](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/refresh-resource/README.md), [getMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-media/README.md), [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md), [getTaxTables](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tax-tables/README.md), [getBranding](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-branding/README.md)
 - **Entity / company lookups:** [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md), [getStations](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stations/README.md), [getUsers](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-users/README.md), [getRoles](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-roles/README.md)
-- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md)
+- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [saveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product/README.md), [saveProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product-setup/README.md), [deleteProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product-setup/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md), [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md)
 - **Refund/payment variants:** [getRefunds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-refunds/README.md), [redeemPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/redeem-payment/README.md), [extensionPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/extension-payment/README.md), [integrationPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/integration-payment/README.md) (`redeemRefund` and `getRefundPlan` are listed under Refund Actions above)
 - **Messaging & layout:** [sendEmail](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-email/README.md), [sendSms](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-sms/README.md), [getSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-smart-grid-layout/README.md), [saveSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-smart-grid-layout/README.md)
 
@@ -265,7 +293,7 @@ Retrieves a list of customers from the parent application's local database. Supp
 
 ### [getProducts](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-products/README.md)
 
-Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, and more.
+Retrieves a list of products from the parent application's local database. Supports filtering by name, SKU, status, product type, categories, tags, source, tax type and more, a `sort` applied before paging (`name`, `sku`, `barcode`, `status`, `createdAt`), inactive and draft products when `query.status` names them (only active otherwise), and on a POS another outlet's catalogue (`outletId`) and the products sold out at an outlet (`unavailableAt`).
 
 ### [addCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-customer/README.md)
 
@@ -375,7 +403,7 @@ Adjusts the inventory/stock level for a specific product variant. Supports addin
 
 ### [getCustomStockActions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-custom-stock-actions/README.md)
 
-Lists the stock adjustment actions the company created for itself (`_id`, `name`, `baseAction`).
+Lists the stock adjustment actions the company created for itself (`_id`, `name`, `baseAction`). Create, rename and delete them with `saveProductSetup` and `deleteProductSetup` (`type: 'customStockAction'`).
 
 ### [setVariantUnavailable](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-variant-unavailable/README.md)
 
@@ -384,6 +412,36 @@ Marks a variant "can't be sold here right now" at the active outlet, or removes 
 ### [setActiveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-product/README.md)
 
 Sets a product as the active product in the POS interface by its variant ID. The active product represents the item currently being viewed or interacted with by the user.
+
+### Product Reads & Variant Helpers
+
+### [getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md)
+
+Retrieves the variants of a single product (`productId`). Soft-deleted variants are left out unless `includeDeleted` is `true`.
+
+### [getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md)
+
+Retrieves inventory rows for a product, optionally narrowed to one variant (`variantId`) and/or outlet (`outletId`). `quantity` is in the unit the variant is sold in, the same unit `adjustInventory` takes and the Hub shows: 36 for 36 bottles, 4.25 for 4.25 kg.
+
+### [getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md)
+
+Retrieves the stock-changes audit trail for a product, newest first, with `total` for paging (`limit`, `offset`). Filter by variant, outlets, `actions` and a date range. `quantity` and `updatedQuantity` are in the unit the variant is sold in, the same unit `getInventory` answers in.
+
+### [getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md)
+
+Returns `hiddenOutletIds`, the outlets where a product is hidden from the catalog. An outlet not in the list is visible there.
+
+### [getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md)
+
+Lists the live setup records of one `type`: `unit`, `unitFamily`, `modifier`, `bookingRuleSet`, `bookingResource` or `attribute`, optionally only some `ids`. Units and unit families include the ones that ship with the platform. Read from the till's local database, so it works offline. Create and edit records with `saveProductSetup`.
+
+### [previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md)
+
+Pure math, no writes. Generates the variant-matrix preview a create or edit screen shows while an operator picks attribute options: `additions` (new combos, ready for `saveProduct`'s `variants.add`), `existing` (variants whose combo survives) and `autoDeleteIds` (placeholder variants to put in `variants.remove`). Variants whose combo disappears are not returned; the caller removes them.
+
+### [computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)
+
+Pure math, no writes. Diffs the variants as last loaded (`original`) with the operator's edits (`edited`), matched by `_id`, and returns only the fields that changed per variant, in the shape `saveProduct`'s `variants.change` takes. Stock is never in it; change it with `adjustInventory`.
 
 ### Order Actions
 
@@ -527,6 +585,10 @@ Initiates a tap-to-pay payment for the current cart. May request tip if tip func
 
 Initiates a terminal payment for the current cart. May request tip if tip functionality is enabled.
 
+### [cardPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/card-payment/README.md)
+
+Takes a card payment on whichever card reader the station has: a connected Bluetooth reader first, then the station's cloud terminal, then Tap to Pay on the device. Same parameters and response as `terminalPayment` (without `paymentType`), plus `reader` in the response. Throws `CARD_READER_NOT_FOUND` when there is no reader.
+
 ### [partialPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/partial-payment/README.md)
 
 Initiates a partial/split payment for the current cart. Can open the split payment UI or process a payment with a specified amount.
@@ -553,7 +615,55 @@ Navigates to the station home page.
 
 ### [openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)
 
-Opens the cash drawer (if connected to a compatible device).
+Opens the cash drawer (if connected to a compatible device). Pass `log: true` or a `note` to write a "drawer opened" line in the cash ledger.
+
+### [addCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-cash/README.md)
+
+Records cash put into the drawer (a float top-up) in the open session's cash ledger. It does not open the drawer.
+
+### [removeCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cash/README.md)
+
+Records cash taken out of the drawer (a pay-out or a cash drop) in the open session's cash ledger. It does not open the drawer.
+
+### [getCashTransactions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-transactions/README.md)
+
+Returns the cash ledger of a register session, newest first: cash sales, cash refunds, cash added and removed, and logged drawer openings.
+
+### [getCashDrawerBalance](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-balance/README.md)
+
+Returns the cash the drawer should hold now, as the POS computes it.
+
+### [getCashDrawerSetting](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-drawer-setting/README.md)
+
+Returns the station's "When to open the cash drawer" printer setting as `policy`: `everySale`, `never`, or `null` when the station never sent one. The POS never opens the drawer by itself after a sale, so a flow reads this and calls `openCashDrawer` when it should.
+
+### [recordExpense](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-expense/README.md)
+
+Records an expense, the same record Manage's Expenses page saves: `spentOn` (`YYYY-MM-DD`), `grossAmountMinor`, one of `categoryId` or `defaultCategoryKey`, and optional payee, payment method, description, tax, outlet, reference number and receipts (`receiptIds` from `uploadExpenseReceipt`). Saved by the server, so it needs a connection, and the server applies Manage's rules. It does not touch the cash ledger: call `removeCash` too when cash left the drawer.
+
+### [getExpenseOptions](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-expense-options/README.md)
+
+Returns the built-in expense categories, the company's own categories and the payment method names, for an expense form. Needs a connection.
+
+### [uploadExpenseReceipt](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-expense-receipt/README.md)
+
+Stores a receipt photo or PDF (`base64`, `filename`) and returns its `receipt._id`, to send in `receiptIds` of `recordExpense`. JPG, PNG, WebP, HEIC or PDF, at most 20 MB. Receipts are private, so there is no URL. Needs a connection.
+
+### [getReturnRequests](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-return-requests/README.md)
+
+Lists shoppers' return requests on online orders, newest first, optionally by `status` (`requested`, `accepted`, `declined`). Each has the order, the items, how they come back and the shopper's note. Needs a connection.
+
+### [acceptReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/accept-return-request/README.md)
+
+Accepts a return request that is still `requested`. The shopper is emailed the answer. It does not refund anything: refund the order as usual once the items are back. Needs a connection.
+
+### [declineReturnRequest](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/decline-return-request/README.md)
+
+Declines a return request that is still `requested`, with an optional `reason` shown to the shopper. Needs a connection.
+
+### [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md)
+
+Uploads a file (`base64`, `filename`, `mimeType`) and returns its public `url`, to put in a product's or variant's `images` with `saveProduct`. Needs a connection. `folder` is not used on a station.
 
 ### [openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)
 
@@ -579,7 +689,35 @@ Checks whether the ACTIVE user's role grants a permission (canonical keys such a
 
 ### [getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)
 
-Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling. No clock-in/out commands exist in this library.
+Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling.
+
+### [clockIn](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-in/README.md)
+
+Starts a shift for the active employee. Throws if the employee already has an open shift. Returns the same shape as `getTimeClockStatus`.
+
+### [clockOut](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clock-out/README.md)
+
+Ends the active employee's shift. A break must be ended first. Returns the same shape as `getTimeClockStatus`.
+
+### [startBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-break/README.md)
+
+Starts a break on the active employee's shift. Returns the same shape as `getTimeClockStatus`.
+
+### [endBreak](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/end-break/README.md)
+
+Ends the active employee's break and adds its whole minutes to the shift's break time. Returns the same shape as `getTimeClockStatus`.
+
+### [getClockedInEmployees](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-clocked-in-employees/README.md)
+
+Lists everyone in the company who has an open shift, on a break or not, earliest clock-in first. Optional `outletId` filter.
+
+### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
+
+Read-only: the tips setting this station runs on, as the POS resolved it (the station's own setting, else its outlet's, the running flow's, the company's, else the built-in default). Returns `enabled` and the configured `presets` (`{ percent, label? }`), plus `noTipLabel` / `customTipLabel` when saved. A flow that collects tips itself shows its tip step only when `enabled`.
+
+### [getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)
+
+Read-only query of the shifts that clocked in between two of the shop's local days (`from` / `to`, `YYYY-MM-DD`, inclusive), filterable by `employeeIds`, `roleIds` (the employee's current role) and `outletId`. Completed shifts only unless `status: 'all'`. Each row carries `workedMs` (clock-out − clock-in − breaks); the response names the `timeZone` and exact range searched. Reads the station's local copy, so it works offline.
 
 ### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
 
@@ -935,6 +1073,10 @@ import type {
   TerminalPaymentParams,
   TerminalPaymentResponse,
   TerminalPayment,
+  CardPaymentParams,
+  CardPaymentResponse,
+  CardPayment,
+  CardReaderType,
   PartialPaymentParams,
   PartialPaymentResponse,
   PartialPayment,
@@ -953,8 +1095,46 @@ import type {
   // System Actions
   GoToStationHomeResponse,
   GoToStationHome,
+  OpenCashDrawerParams,
   OpenCashDrawerResponse,
   OpenCashDrawer,
+  AddCashParams,
+  AddCashResponse,
+  AddCash,
+  RemoveCashParams,
+  RemoveCashResponse,
+  RemoveCash,
+  CashEntry,
+  GetCashTransactionsParams,
+  GetCashTransactionsResponse,
+  GetCashTransactions,
+  GetCashDrawerBalanceResponse,
+  GetCashDrawerBalance,
+  GetCashDrawerSettingResponse,
+  GetCashDrawerSetting,
+  CFExpense,
+  RecordExpenseParams,
+  RecordExpenseResponse,
+  RecordExpense,
+  GetExpenseOptionsResponse,
+  GetExpenseOptions,
+  CFExpenseReceipt,
+  UploadExpenseReceiptParams,
+  UploadExpenseReceiptResponse,
+  UploadExpenseReceipt,
+  CFReturnRequest,
+  GetReturnRequestsParams,
+  GetReturnRequestsResponse,
+  GetReturnRequests,
+  AcceptReturnRequestParams,
+  AcceptReturnRequestResponse,
+  AcceptReturnRequest,
+  DeclineReturnRequestParams,
+  DeclineReturnRequestResponse,
+  DeclineReturnRequest,
+  UploadMediaParams,
+  UploadMediaResponse,
+  UploadMedia,
   OpenBarcodeScannerResponse,
   OpenBarcodeScanner,
   ShowNotificationParams,
@@ -973,6 +1153,18 @@ import type {
   GetTimeClockStatusResponse,
   GetTimeClockStatus,
   TimeClockEntry,
+  ClockInResponse,
+  ClockIn,
+  ClockOutResponse,
+  ClockOut,
+  StartBreakResponse,
+  StartBreak,
+  EndBreakResponse,
+  EndBreak,
+  ClockedInEmployee,
+  GetClockedInEmployeesParams,
+  GetClockedInEmployeesResponse,
+  GetClockedInEmployees,
   // Refund Actions
   InitiateRefundParams,
   InitiateRefundResponse,

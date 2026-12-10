@@ -55,6 +55,7 @@ import type {
   GetOrdersSummary,
   TapToPayPayment,
   TerminalPayment,
+  CardPayment,
   ExtensionPayment,
   RedeemPayment,
   AddNonRevenueItem,
@@ -63,6 +64,18 @@ import type {
   RemoveCustomerFromCart,
   GoToStationHome,
   OpenCashDrawer,
+  AddCash,
+  RemoveCash,
+  GetCashTransactions,
+  GetCashDrawerBalance,
+  GetCashDrawerSetting,
+  RecordExpense,
+  GetExpenseOptions,
+  UploadExpenseReceipt,
+  GetReturnRequests,
+  AcceptReturnRequest,
+  DeclineReturnRequest,
+  UploadMedia,
   OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
@@ -119,6 +132,18 @@ import type {
   SaveSmartGridLayout,
   SendEmail,
   SendSms,
+  SaveProduct,
+  DeleteProduct,
+  GetProductVariants,
+  GetInventory,
+  GetStockHistory,
+  GetProductVisibility,
+  GetOutlets,
+  SaveProductSetup,
+  DeleteProductSetup,
+  GetProductSetup,
+  PreviewVariants,
+  ComputeVariantChanges,
   GetBookingResources,
   GetBookingAvailability,
   GetBookingRentalEnds,
@@ -135,7 +160,6 @@ import type {
   SetOrderAddress,
   GetShippingOptions,
   SelectShippingOption,
-  GetOutlets,
   SetOutlet,
   ResumeCheckout,
   GetCheckoutStatus,
@@ -156,6 +180,11 @@ import type {
   ApplyLoyaltyReward,
   RemoveLoyaltyReward,
   GetTimeClockStatus,
+  ClockIn,
+  ClockOut,
+  StartBreak,
+  EndBreak,
+  GetClockedInEmployees,
   GetTimeClockEntries,
   GetTipSettings,
 } from '../../index';
@@ -229,6 +258,7 @@ export interface RenderProviderActions {
   getOrdersSummary: GetOrdersSummary;
   tapToPayPayment: TapToPayPayment;
   terminalPayment: TerminalPayment;
+  cardPayment: CardPayment;
   extensionPayment: ExtensionPayment;
   redeemPayment: RedeemPayment;
   integrationPayment: IntegrationPayment;
@@ -282,6 +312,18 @@ export interface RenderProviderActions {
   removeCartDiscount: RemoveCartDiscount;
   goToStationHome: GoToStationHome;
   openCashDrawer: OpenCashDrawer;
+  addCash: AddCash;
+  removeCash: RemoveCash;
+  getCashTransactions: GetCashTransactions;
+  getCashDrawerBalance: GetCashDrawerBalance;
+  getCashDrawerSetting: GetCashDrawerSetting;
+  recordExpense: RecordExpense;
+  getExpenseOptions: GetExpenseOptions;
+  uploadExpenseReceipt: UploadExpenseReceipt;
+  getReturnRequests: GetReturnRequests;
+  acceptReturnRequest: AcceptReturnRequest;
+  declineReturnRequest: DeclineReturnRequest;
+  uploadMedia: UploadMedia;
   openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;
@@ -336,7 +378,26 @@ export interface RenderProviderActions {
   saveSmartGridLayout: SaveSmartGridLayout;
   sendEmail: SendEmail;
   sendSms: SendSms;
+  saveProduct: SaveProduct;
+  deleteProduct: DeleteProduct;
+  // Product domain reads
+  getProductVariants: GetProductVariants;
+  getInventory: GetInventory;
+  getStockHistory: GetStockHistory;
+  getProductVisibility: GetProductVisibility;
+  // Category & attribute CRUD
+  saveProductSetup: SaveProductSetup;
+  deleteProductSetup: DeleteProductSetup;
+  getProductSetup: GetProductSetup;
+  // Product commands
+  previewVariants: PreviewVariants;
+  computeVariantChanges: ComputeVariantChanges;
   getTimeClockStatus: GetTimeClockStatus;
+  clockIn: ClockIn;
+  clockOut: ClockOut;
+  startBreak: StartBreak;
+  endBreak: EndBreak;
+  getClockedInEmployees: GetClockedInEmployees;
   getTimeClockEntries: GetTimeClockEntries;
   getTipSettings: GetTipSettings;
 }

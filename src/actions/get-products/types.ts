@@ -1,6 +1,19 @@
 import { CFProduct } from '../../CommonTypes';
 
 // Get Products Types
+
+/** Product fields `getProducts` can order by. `status` orders active, draft, inactive; it needs `query.status` to return more than active products. */
+export type GetProductsSortField = 'name' | 'sku' | 'barcode' | 'status' | 'createdAt';
+
+/** A product's status. */
+export type GetProductsStatus = 'active' | 'inactive' | 'draft';
+
+export interface GetProductsSort {
+  field: GetProductsSortField;
+  /** Default `asc`. */
+  direction?: 'asc' | 'desc';
+}
+
 export interface GetProductsParams {
   /**
    * MongoDB-like query object.
@@ -26,7 +39,12 @@ export interface GetProductsParams {
     // MongoDB query fields
     name?: string | { $regex?: string; $options?: string };
     sku?: string | { $regex?: string; $options?: string };
-    status?: string;
+    /**
+     * Left out, only `active` products are returned. Named, it is used as written (POS only), so a product
+     * list can show inactive and draft products: one status, `{ $in: [...] }` or `{ $ne: ... }`. On a website
+     * only active products are ever returned.
+     */
+    status?: GetProductsStatus | { $in?: GetProductsStatus[]; $ne?: GetProductsStatus };
     /**
      * `simple` | `variable` | `booking` | `composite`. Naming it at all switches OFF the default exclusion
      * of bookable services — including `{ $ne: 'booking' }`, which then means what it says.
@@ -36,6 +54,10 @@ export interface GetProductsParams {
     tags?: string | { $in?: string[] };
     supplier?: string;
     externalId?: string;
+    /** Where the product came from, as Manage's Source filter reads it (an integration's name). */
+    source?: string | { $in?: string[] };
+    /** Automatic tax type key set on the product itself. A type inherited from a category is not matched. */
+    taxType?: string | { $in?: string[] };
     /**
      * Product-level flag filter. `true` = only products flagged `notSoldInPos`; `false` = only
      * products NOT flagged (a missing field counts as not flagged). On a till, naming it switches off
@@ -56,6 +78,25 @@ export interface GetProductsParams {
    * and a product whose every variant is flagged is left out — whatever the query says.
    */
   includeUnlisted?: boolean;
+  /**
+   * Orders every matching product before `offset` and `limit` are applied, so pages follow one order.
+   * The product's own field is read (a variable product's variant SKUs are not) and text ignores case.
+   * On a POS a product without the field comes last in either direction. Left out = the host's own order.
+   * On a website the server sorts by `name`, `sku`, `barcode` and `createdAt` (a product without a SKU or
+   * barcode comes first ascending, last descending); `status` is answered from the host's local copy,
+   * with no `total`.
+   */
+  sort?: GetProductsSort;
+  /**
+   * POS only. Read the catalogue of this outlet instead of the station's own: products assigned to it and
+   * not hidden there, with `variant.unavailable` and `variant.stockAtOutlet` read for it. Refused on a website.
+   */
+  outletId?: string;
+  /**
+   * POS only. Only products with at least one variant marked unavailable ("sold out", see
+   * setVariantUnavailable) at one of these outlets. Refused on a website.
+   */
+  unavailableAt?: string | string[];
   /** Defaults to 0. */
   offset?: number;
   /** Defaults to 100. On a website at most 250: the public API refuses more and the host falls back to its local copy. */
