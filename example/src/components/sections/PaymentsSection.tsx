@@ -9,6 +9,7 @@ import {
 import { CommandSection } from '../CommandSection';
 import { JsonViewer } from '../JsonViewer';
 import { MotoSection } from './MotoSection';
+import { PaymentLinkSection } from './PaymentLinkSection';
 import './Sections.css';
 
 interface PaymentsSectionProps {
@@ -407,6 +408,8 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
       </CommandSection>
 
       <MotoSection isInIframe={isInIframe} />
+
+      <PaymentLinkSection isInIframe={isInIframe} />
 
       {/* Redeem payment (extension gift card, etc.) */}
       <CommandSection title="Redeem payment">

@@ -242,6 +242,11 @@ const { reader } = await command.cardPayment({ amount: balanceDue });
 await command.vendaraPayment({ amount: balanceDue });
 await command.partialPayment({ amount: 2500, isPercent: false }); // minor units
 
+// Hosted payment link (Adyen): texts/emails a link for what is left on the cart's order, or part of it.
+// After a link the order is locked (no edits, no other till payment); resume it to send another link.
+await command.createPaymentLink({ email: 'shopper@example.com' });
+await command.createPaymentLink({ phone: '+15555550123', amount: 2500, holdOrder: true }); // parked on hold
+
 // Extension / redeem / integration payments (Render host implements these; mocks when not in iframe)
 await command.redeemPayment({ amount: 500, processor: 'giftCard', label: 'Gift card' }); // amount required (minor units)
 await command.integrationPayment({
