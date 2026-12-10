@@ -3,6 +3,7 @@ import { MOCK_CART, MOCK_GIFT_CARDS, MOCK_GIFT_CARD_SETTINGS } from '../../demo/
 import { mockGetGiftCard } from '../get-gift-card/mock';
 import { mockRedeemGiftCard } from './mock';
 import { mockAddGiftCardLoad } from '../add-gift-card-load/mock';
+import { mockAddEgiftCard } from '../add-egift-card/mock';
 import { mockGetGiftCardSettings } from '../get-gift-card-settings/mock';
 
 // The mocks answer the way the host does, so a flow built against them handles the real register.
@@ -134,6 +135,71 @@ describe('gift-card mocks', () => {
         });
       }
       expect(MOCK_CART.nonRevenueItems).toHaveLength(1);
+    });
+  });
+
+  describe('addEgiftCard', () => {
+    it('adds a line that says who the card is for, with no card number', async () => {
+      const answer = await mockAddEgiftCard({
+        amount: 5000,
+        recipientEmail: ' Jo@Example.com ',
+        recipientName: ' Jo ',
+        message: 'Happy birthday',
+      });
+      expect(answer).toMatchObject({
+        success: true,
+        amount: 5000,
+        recipientEmail: 'jo@example.com',
+        label: 'E-gift card for Jo',
+      });
+      const line = MOCK_CART.nonRevenueItems?.at(-1) as { metadata?: unknown; giftCardNumber?: string };
+      expect(line.metadata).toEqual({
+        kind: 'egift',
+        recipientEmail: 'jo@example.com',
+        recipientName: 'Jo',
+        message: 'Happy birthday',
+      });
+      expect(line.giftCardNumber).toBeUndefined();
+      expect(MOCK_CART.total).toBe(8000);
+    });
+
+    it('labels the line with the email when there is no name, and takes several lines on one cart', async () => {
+      await expect(mockAddEgiftCard({ amount: 2500, recipientEmail: 'a@b.co' })).resolves.toMatchObject({
+        label: 'E-gift card for a@b.co',
+      });
+      await expect(mockAddEgiftCard({ amount: 2500, recipientEmail: 'a@b.co' })).resolves.toMatchObject({
+        success: true,
+      });
+    });
+
+    it('refuses an amount or an email it cannot use', async () => {
+      for (const amount of [0, -5, 12.5, 1_000_001, undefined as unknown as number]) {
+        await expect(mockAddEgiftCard({ amount, recipientEmail: 'a@b.co' })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-amount',
+        });
+      }
+      for (const recipientEmail of ['', 'jo', 'jo@example', 'a@b.co, c@d.co']) {
+        await expect(mockAddEgiftCard({ amount: 2500, recipientEmail })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-recipient-email',
+        });
+      }
+    });
+
+    it("is held to the company's preset amounts like a physical card", async () => {
+      MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = false;
+      try {
+        await expect(mockAddEgiftCard({ amount: 1234, recipientEmail: 'a@b.co' })).resolves.toMatchObject({
+          success: false,
+          code: 'invalid-amount',
+        });
+        await expect(mockAddEgiftCard({ amount: 2500, recipientEmail: 'a@b.co' })).resolves.toMatchObject({
+          success: true,
+        });
+      } finally {
+        MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = true;
+      }
     });
   });
 

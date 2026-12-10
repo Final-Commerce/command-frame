@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { renderClient as command, topics } from '@final-commerce/command-frame';
 import { messageOf, useMoney } from './money';
 import { ChargePage } from './ChargePage';
+import { EgiftPage } from './EgiftPage';
 import { RedeemPage } from './RedeemPage';
 import { OrdersPanel } from './OrdersPanel';
 import { ToastProvider, useToast } from './toast';
@@ -17,7 +18,7 @@ interface Cart {
   amountToBeCharged?: number;
 }
 
-type Tab = 'charge' | 'redeem' | 'orders';
+type Tab = 'charge' | 'egift' | 'redeem' | 'orders';
 
 /**
  * A flow for trying gift cards end to end on a real station. Its three gift-card screens are the
@@ -224,6 +225,7 @@ function Flow() {
             {(
               [
                 ['charge', 'Charge gift card'],
+                ['egift', 'E-gift card'],
                 ['redeem', 'Redeem gift card'],
                 ['orders', 'Orders'],
               ] as const
@@ -239,6 +241,7 @@ function Flow() {
             ))}
           </nav>
           {tab === 'charge' && <ChargePage money={money} onCartChanged={() => void refreshCart()} />}
+          {tab === 'egift' && <EgiftPage money={money} onCartChanged={() => void refreshCart()} />}
           {tab === 'redeem' && <RedeemPage money={money} due={due} onPaid={() => void refreshCart()} />}
           {tab === 'orders' && <OrdersPanel money={money} />}
         </main>

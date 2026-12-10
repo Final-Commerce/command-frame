@@ -18,7 +18,7 @@ export interface ShopperOrderDetailView extends ShopperOrderView {
   items: ShopperOrderItemView[];
   /** Subtotal, Discount, Tax, Shipping, Refunded, Total: only the ones that apply. */
   totals: { label: string; amountLabel: string }[];
-  /** "Visa •••• 4242", or null */
+  /** "Visa •••• 4242", "Gift card •••• 7174", "Gift card •••• 7174 + Visa •••• 4242", or null */
   paidWithLabel: string | null;
   /** "Pickup at Water St.", "Shipping", or null */
   deliveryLabel: string | null;

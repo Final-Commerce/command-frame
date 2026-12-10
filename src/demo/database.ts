@@ -1949,6 +1949,15 @@ export const MOCK_GIFT_CARDS: { cardNumber: string; balance: number }[] = [
   { cardNumber: 'GC-EMPTY', balance: 0 },
 ];
 
+// Demo of paying a website order with a gift card (`applyGiftCard`, `removeGiftCard`,
+// `completeCheckout`): the order the mock `startCheckout` last made, where its mock payment fields
+// are, and the demo cards held against it. Integer minor units.
+export const MOCK_CHECKOUT: {
+  order: { orderId: string; receiptId: string; serverTotal: number; currency: string } | null;
+  container: string | null;
+  giftCards: { holdId: string; cardNumber: string; last4: string; amount: number }[];
+} = { order: null, container: null, giftCards: [] };
+
 // Demo of `getGiftCardSettings`: what the demo company sells cards for. Integer minor units.
 export const MOCK_GIFT_CARD_SETTINGS: { presetAmounts: number[]; allowCustomAmount: boolean; maxAmount: number } = {
   presetAmounts: [2500, 5000, 10000],
