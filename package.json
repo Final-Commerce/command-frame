@@ -57,7 +57,7 @@
     "ignoreBranchesMissingTickets": true
   },
   "dependencies": {
-    "@final-commerce/common": "2.21.0-staging4.1"
+    "@final-commerce/common": "2.21.0-staging4.2"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.0.0",
