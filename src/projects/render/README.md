@@ -59,6 +59,16 @@ The library provides a `command` namespace object containing all available comma
 - **[getBookingRentalEnds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-booking-rental-ends/README.md)** - The ends a rental from one check-in may have (a range calendar's enabled days and highlight)
 - **[setActiveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-product/README.md)** - Set a product as the active product in the POS interface by variant ID
 
+#### Product Reads & Variant Helpers
+
+- **[getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md)** - Retrieve the variants of a single product
+- **[getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md)** - Inventory rows for a product, optionally narrowed to a variant and/or outlet (in the variant's unit)
+- **[getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md)** - The stock-changes audit trail for a product, newest first (in the variant's unit)
+- **[getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md)** - The outlets where a product is hidden from the catalog
+- **[getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md)** - List the setup records of one type (units, unit families, modifiers, booking rule sets, booking resources, attributes)
+- **[previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md)** - Pure math, no writes: the variant-matrix preview for the selected attribute options
+- **[computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)** - Pure math, no writes: what changed between two variant arrays, in `saveProduct`'s `variants.change` shape
+
 #### Order Actions
 
 - **[addCustomSale](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-custom-sale/README.md)** - Add a custom sale item to the cart
@@ -191,7 +201,7 @@ The `command` object also exports several actions that are documented in their o
 
 - **Manage / optional host actions:** [generateAPIKey](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/generate-api-key/README.md), [navigateTo](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/navigate-to/README.md), [refreshResource](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/refresh-resource/README.md), [getMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-media/README.md), [uploadMedia](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/upload-media/README.md), [getTaxTables](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tax-tables/README.md), [getBranding](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-branding/README.md)
 - **Entity / company lookups:** [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md), [getStations](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stations/README.md), [getUsers](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-users/README.md), [getRoles](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-roles/README.md)
-- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [saveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product/README.md), [saveProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product-setup/README.md), [deleteProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product-setup/README.md), [getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md), [getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md), [getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md), [getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md), [getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md), [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md), [previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md), [computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)
+- **Catalog management:** [addProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-product/README.md), [editProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product/README.md), [editProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-product-variants/README.md), [saveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product/README.md), [saveProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-product-setup/README.md), [deleteProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product-setup/README.md), [editCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-customer/README.md), [deleteProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/delete-product/README.md), [getOutlets](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-outlets/README.md)
 - **Refund/payment variants:** [getRefunds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-refunds/README.md), [redeemPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/redeem-payment/README.md), [extensionPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/extension-payment/README.md), [integrationPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/integration-payment/README.md) (`redeemRefund` and `getRefundPlan` are listed under Refund Actions above)
 - **Messaging & layout:** [sendEmail](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-email/README.md), [sendSms](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/send-sms/README.md), [getSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-smart-grid-layout/README.md), [saveSmartGridLayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/save-smart-grid-layout/README.md)
 
@@ -402,6 +412,36 @@ Marks a variant "can't be sold here right now" at the active outlet, or removes 
 ### [setActiveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-product/README.md)
 
 Sets a product as the active product in the POS interface by its variant ID. The active product represents the item currently being viewed or interacted with by the user.
+
+### Product Reads & Variant Helpers
+
+### [getProductVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-variants/README.md)
+
+Retrieves the variants of a single product (`productId`). Soft-deleted variants are left out unless `includeDeleted` is `true`.
+
+### [getInventory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-inventory/README.md)
+
+Retrieves inventory rows for a product, optionally narrowed to one variant (`variantId`) and/or outlet (`outletId`). `quantity` is in the unit the variant is sold in, the same unit `adjustInventory` takes and the Hub shows: 36 for 36 bottles, 4.25 for 4.25 kg.
+
+### [getStockHistory](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-stock-history/README.md)
+
+Retrieves the stock-changes audit trail for a product, newest first, with `total` for paging (`limit`, `offset`). Filter by variant, outlets, `actions` and a date range. `quantity` and `updatedQuantity` are in the unit the variant is sold in, the same unit `getInventory` answers in.
+
+### [getProductVisibility](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-visibility/README.md)
+
+Returns `hiddenOutletIds`, the outlets where a product is hidden from the catalog. An outlet not in the list is visible there.
+
+### [getProductSetup](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-product-setup/README.md)
+
+Lists the live setup records of one `type`: `unit`, `unitFamily`, `modifier`, `bookingRuleSet`, `bookingResource` or `attribute`, optionally only some `ids`. Units and unit families include the ones that ship with the platform. Read from the till's local database, so it works offline. Create and edit records with `saveProductSetup`.
+
+### [previewVariants](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/preview-variants/README.md)
+
+Pure math, no writes. Generates the variant-matrix preview a create or edit screen shows while an operator picks attribute options: `additions` (new combos, ready for `saveProduct`'s `variants.add`), `existing` (variants whose combo survives) and `autoDeleteIds` (placeholder variants to put in `variants.remove`). Variants whose combo disappears are not returned; the caller removes them.
+
+### [computeVariantChanges](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/compute-variant-changes/README.md)
+
+Pure math, no writes. Diffs the variants as last loaded (`original`) with the operator's edits (`edited`), matched by `_id`, and returns only the fields that changed per variant, in the shape `saveProduct`'s `variants.change` takes. Stock is never in it; change it with `adjustInventory`.
 
 ### Order Actions
 
