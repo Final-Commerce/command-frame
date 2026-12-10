@@ -56,6 +56,7 @@ The library provides a `command` namespace object containing all available comma
 - **[setVariantUnavailable](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-variant-unavailable/README.md)** - Mark or unmark a variant as unavailable at the active outlet
 - **[getCompositePrice](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-composite-price/README.md)** - Price a composite's current picks before adding it (a picker's running total)
 - **[getCompositeAvailability](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-composite-availability/README.md)** - The start times every bookable pick of a composite is free at (one date picker for the whole composite)
+- **[getBookingRentalEnds](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-booking-rental-ends/README.md)** - The ends a rental from one check-in may have (a range calendar's enabled days and highlight)
 - **[setActiveProduct](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-active-product/README.md)** - Set a product as the active product in the POS interface by variant ID
 
 #### Order Actions
@@ -75,6 +76,7 @@ The library provides a `command` namespace object containing all available comma
 - **[setOrderMetadata](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-order-metadata/README.md)** - Set or remove free-form key/value metadata on an order or the live cart (e.g. a delivery note); syncs with the order
 - **[setOrderType](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-order-type/README.md)** - Label an order (or the live cart) with a free-text type such as `delivery`; display and `getOrders` filtering only, no logic
 - **[setScheduledFor](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-scheduled-for/README.md)** - When the customer wants the order (e.g. a pizza for 7 pm), on an order or the live cart; `null` = as soon as possible; `getOrders` filters and sorts by it
+- **[setTaxOverride](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-tax-override/README.md)** - Turn all tax off (or back on) for one cart line or the whole sale before payment; recorded as `taxOverride` (not charged, by staff, who/when/where) on the lines and the order
 - **[setOrderStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-order-status/README.md)** - Set one of the flow's custom order statuses on an order (by key); bound statuses move the fulfillment state, and can require a payment state
 - **[getOrderStatuses](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-order-statuses/README.md)** - The running flow's custom order statuses
 - **[assignOrderUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/assign-order-user/README.md)** - Assign a user (e.g. the driver) to an order, or unassign; one assignee at a time, synced with the order
@@ -84,13 +86,23 @@ The library provides a `command` namespace object containing all available comma
 - **[cashPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/cash-payment/README.md)** - Pay with cash (required minor-unit amount; `tenderedAmount` for flow-owned change)
 - **[recordExternalPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/record-external-payment/README.md)** - Record money taken outside the terminal (online, delivery app, voucher) under a label — full balance or a partial amount, optionally with a tip already paid there; no reader, drawer or change
 - **[getCashRoundingAmount](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-rounding-amount/README.md)** - Preview the cash-rounded charge for an amount
+- **[getCashChange](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-change/README.md)** - What a cash tender gives back, computed by the till (after cash rounding)
+- **[getOrdersSummary](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-orders-summary/README.md)** - Order count, total and completed/refunded shares for the getOrders filters, from the till
 - **[createPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-payment-link/README.md)** - Create a hosted payment link for the current cart and text/email it to the customer (Adyen-only)
 - **[getSubscriptionPlans](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-subscription-plans/README.md)** - The active subscription plans (own price per period) and their lines' products as this till serves them
-- **[createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)** - Subscribe a customer to a plan with period 1's composite picks; starts `incomplete`, charges nothing
+- **[createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)** - Subscribe the cart's customer to a plan: the cart becomes period 1's order, paid by link (`firstPayment: { method: 'link' }`) or on the station's terminal (`method: 'terminal'`) — ask the merchant which; the card is stored
+- **[resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)** - Send a subscription's period-1 payment link again when the email or SMS did not go out (same live link)
 - **[chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)** - Charge a keyed (card-not-present) MOTO sale for the current cart (Adyen-only)
 - **[startCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-checkout/README.md)** - Take an ONLINE payment on a published website: create the server-priced order and mount the provider's hosted card fields (the only tender available on a storefront)
 - **[resumeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resume-checkout/README.md)** - Finish an online checkout the shopper was redirected away from (3-D Secure, bank apps, wallets); call it on every page load of your checkout screen
 - **[getMotoConfig](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-moto-config/README.md)** - The Adyen client key, environment and country a flow needs to mount card fields for `chargeMoto` (host-injected; never bake a key into a build)
+- **[getLoyalty](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-loyalty/README.md)** - The programme, the member on this sale, whether they can join, staff or customer mode, and the rewards on the cart (Engage)
+- **[findLoyaltyMember](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/find-loyalty-member/README.md)** - Staff mode: find a card by its number, a phone or an email and make it the member on this sale
+- **[startLoyaltyCheck](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-loyalty-check/README.md)** - Send a code to prove a card is theirs on a screen the customer uses (website, kiosk)
+- **[confirmLoyaltyCheck](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/confirm-loyalty-check/README.md)** - The code typed back: the card it proved becomes the member on this sale
+- **[joinLoyalty](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/join-loyalty/README.md)** - Join the customer on this sale (customer mode: with what their code proved)
+- **[applyLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/apply-loyalty-reward/README.md)** - Hold a reward, an offer or a coupon code and put its discount on the cart, in one call
+- **[removeLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-loyalty-reward/README.md)** - Take an applied reward off the cart and give its stamps or points back
 - **[tapToPayPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/tap-to-pay-payment/README.md)** - Initiate a tap-to-pay payment
 - **[terminalPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/terminal-payment/README.md)** - Initiate a terminal payment
 - **[partialPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/partial-payment/README.md)** - Initiate a partial/split payment
@@ -109,6 +121,7 @@ The library provides a `command` namespace object containing all available comma
 
 - **[goToStationHome](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/go-to-station-home/README.md)** - Navigate to the station home page
 - **[openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)** - Open the cash drawer
+- **[openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)** - Open the device's camera barcode scanner
 - **[print](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/print/README.md)** - Print content to a connected printer or open browser print dialog (supports images, HTML, selectors, and receipts)
 - **[showNotification](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-notification/README.md)** - Show a notification message
 - **[showConfirmation](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-confirmation/README.md)** - Show a confirmation dialog
@@ -419,6 +432,10 @@ Sets `order.orderType` — free text (`takeout`, `pickup`, `delivery`, …) or `
 
 Sets `order.scheduledFor` — when the customer wants the order, an ISO 8601 date-time stored in UTC, or `null` for as soon as possible — on an order by id or on the live cart, carried onto the order when it's created. `getOrders` filters by it (`scheduled`, `scheduledFrom`, `scheduledTo`) and sorts by it (`sortBy: 'scheduledFor'`); nothing in the POS logic acts on it, and the paid-order lock doesn't apply.
 
+### [setTaxOverride](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-tax-override/README.md)
+
+Turns all tax off — or back on — for one cart line (`internalId`) or the whole sale, before payment. Recorded as `taxOverride` `{ treatment: 'not_charged', source: 'staff', userId, at, stationId, note? }` on each untaxed line (products, bookings, custom sales) and on the cart/order in whole-sale mode, where lines added later come in untaxed too. The line keeps its product and tax group; tax-inclusive prices stay the same. Refused once the order has a payment on it (`itemsLocked`), and when turning tax off with no one signed in. Publishes cart `tax-override-changed`.
+
 ### [setOrderStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/set-order-status/README.md)
 
 Sets `order.customStatus` to one of the running flow's statuses, by `key` (or clears it). A status bound to a fulfillment state moves the order there through the state machine; one with `requiresPaymentState` fails until the order is paid accordingly. State changes elsewhere never touch the status.
@@ -465,7 +482,11 @@ The merchant's active subscription plans — lines, the plan's own `unitAmount` 
 
 ### [createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)
 
-Subscribes a customer (`customerId`, never taken from the cart) to a plan, with `picksSnapshot` — period 1's composite picks per portion. Returns `subscriptionId` and `status` (`incomplete` until period 1 is paid); charges nothing and makes no order.
+Subscribes the cart's customer (`customerId`) to a plan, with `picksSnapshot` — period 1's composite picks per portion — and `email`, the customer's own. `firstPayment` is `{ method: 'link' }` or `{ method: 'terminal' }` (tap the card on the station's terminal) — ask the merchant which. The current cart becomes period 1's unpaid order; returns `subscriptionId`, `status` (`incomplete` until period 1 is paid), `orderId` and `firstPayment` `{ status: 'link-ready' | 'authorised', paymentLink?, delivery? }`. A link: wait for the order's `order-updated` with `paymentState: 'paid'`; the terminal: the order is paid on return. A refusal (or a refused card) voids the order and keeps the cart; an unconfirmed subscription leaves the order and names it in `reason`.
+
+### [resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)
+
+Sends period 1's payment link of a subscription (`subscriptionId`) again when `createSubscription` answered `delivery.email` or `sms` as `failed`. The same live link; no new link or order. Returns `firstPayment` with the new `delivery`.
 
 ### [chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)
 
@@ -482,6 +503,34 @@ Finishes an online checkout the shopper was **redirected away from**. 3-D Secure
 ### [getMotoConfig](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-moto-config/README.md)
 
 Returns what a flow needs to mount Adyen's card-entry fields for `chargeMoto`: the host-injected client key and environment, and the company's country. Never rejects for a missing piece; `available: false` carries the reason (`provider-unsupported`, `no-client-key`, `no-country`, `no-company`) so the flow can hide its manual card tender. Never bake a client key into a flow build. Adyen-only.
+
+### [getLoyalty](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-loyalty/README.md)
+
+Everything a loyalty screen needs about this sale: the company's programme (null when none is running), the member on the sale with their balance, rewards (`available`) and offers, `canJoin`, `mode` (`staff` at a staffed till; `customer` on a website or a station customers use themselves, where a card shows only after a code), `checkPending`, and the rewards already applied. Engage keeps every balance; the host asks it with its own sign-in. A flow never sees a token, a label, or a customer's email or phone.
+
+### [findLoyaltyMember](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/find-loyalty-member/README.md)
+
+Staff mode only: finds a card by its nine-digit number (typed or scanned), a phone or an email, makes it the member on this sale and links it to the cart's customer when it has none. Refused with `check_needed` in customer mode.
+
+### [startLoyaltyCheck](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-loyalty-check/README.md)
+
+Sends a 6-digit code to the phone or email typed, or to the contact on the card whose number was typed, so a customer can prove a card is theirs. Answers how the code went, never where. Limited per contact and per sale.
+
+### [confirmLoyaltyCheck](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/confirm-loyalty-check/README.md)
+
+Checks the code. Right: the proved card is the member on this sale for the rest of it; `member: null` with `canJoin` for someone who isn't a member yet. Five wrong codes use the check up.
+
+### [joinLoyalty](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/join-loyalty/README.md)
+
+Joins the customer on this sale. Staff mode: the cart's customer, with their details. Customer mode: the phone or email a confirmed check proved, and the name typed; anything else is ignored.
+
+### [applyLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/apply-loyalty-reward/README.md)
+
+Holds a reward (`rewardId`), an offer on the member's card (`grantId`) or a coupon `code` at Engage and puts its discount on the cart in one call, under the label Engage reads back off the saved order. Cart-wide kinds take the cart's one discount slot and are refused (`cart_discount_taken`) rather than overwrite another discount; product kinds go on lines. The host releases it when it comes off the cart and settles it when the sale is paid.
+
+### [removeLoyaltyReward](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-loyalty-reward/README.md)
+
+Takes an applied reward or offer off the cart and gives its stamps or points back.
 
 ### [tapToPayPayment](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/tap-to-pay-payment/README.md)
 
@@ -518,6 +567,10 @@ Navigates to the station home page.
 ### [openCashDrawer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-cash-drawer/README.md)
 
 Opens the cash drawer (if connected to a compatible device).
+
+### [openBarcodeScanner](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/open-barcode-scanner/README.md)
+
+Opens the camera barcode scanner on an Adyen S1F4 Pro or S1F2. The scanned code reaches the register like a hardware scanner's (focused field, otherwise the cart); it is not returned.
 
 ### [showNotification](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/show-notification/README.md)
 
@@ -852,6 +905,9 @@ import type {
   SetScheduledForParams,
   SetScheduledForResponse,
   SetScheduledFor,
+  SetTaxOverrideParams,
+  SetTaxOverrideResponse,
+  SetTaxOverride,
   SetOrderStatusParams,
   SetOrderStatusResponse,
   SetOrderStatus,
@@ -904,6 +960,8 @@ import type {
   GoToStationHome,
   OpenCashDrawerResponse,
   OpenCashDrawer,
+  OpenBarcodeScannerResponse,
+  OpenBarcodeScanner,
   ShowNotificationParams,
   ShowNotificationResponse,
   ShowNotification,

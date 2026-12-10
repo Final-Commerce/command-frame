@@ -36,7 +36,10 @@ import {
 import {
   cheapestCompositeItem,
   cheapestCompositePrice,
+  DEFAULT_UNIT_ID,
   extendPrice,
+  formatInUnit,
+  poolDemand,
   resolveUnit,
   toBase,
 } from '@final-commerce/common';
@@ -62,6 +65,18 @@ export interface MockDatabaseConfig {
   orderStatuses?: CFOrderStatusDefinition[];
   /** Products hidden at an outlet (the host's `catalog-visibility`, product-level rows). Empty = sold everywhere. */
   catalogVisibility?: MockCatalogVisibility[];
+  /** MOCK ONLY — the switch a test flips to make the host refuse. Absent = everything succeeds. */
+  declines?: MockDeclines;
+}
+
+/** MOCK ONLY: what the mock host refuses, so a test can see how a flow treats a failure. A real till never reads this. */
+export interface MockDeclines {
+  /** Card payments that are declined: `terminalPayment` (cloud or reader) and `tapToPayPayment`. Cash never declines. */
+  payments?: ('terminal' | 'tapToPay')[];
+  /** Every `processPartialRefund` fails. */
+  refunds?: boolean;
+  /** Every `upsertCustomTableData` / `deleteCustomTableData` rejects with the till's only refusal text for a table write. */
+  customTableWrites?: boolean;
 }
 
 export interface MockCatalogVisibility {
@@ -1034,26 +1049,28 @@ export const MOCK_CATALOG_VISIBILITY: MockCatalogVisibility[] = [];
 /**
  * The host's cart stock check for composites (kaching `compositeStockRefusal`), over the demo shelves — a copy: what the
  * cart takes of each component's variant (plain lines and components × their line quantity) against its shelf here.
- * The demo has no pools or units, so it counts per variant; untracked and backordered variants are never short.
+ * The demo has no pools, so it counts per variant — in base units (common `poolDemand`), as the host does; its shelf
+ * reads in the variant's own unit. Untracked and backordered variants are never short.
  */
 export function mockCompositeStockRefusal(
-  products: { variantId: string; quantity: number; components?: CFCartLineComponent[] }[],
+  products: {
+    variantId: string;
+    quantity: number;
+    unit?: CFCartLineComponent['unit'];
+    components?: CFCartLineComponent[];
+  }[],
 ): string | null {
   const components = products.flatMap((product) => product.components ?? []);
-  const demand = new Map<string, number>();
-  for (const product of products) {
-    if (product.components)
-      for (const component of product.components)
-        demand.set(component.variantId, (demand.get(component.variantId) ?? 0) + component.quantity * product.quantity);
-    else demand.set(product.variantId, (demand.get(product.variantId) ?? 0) + product.quantity);
-  }
+  const demand = poolDemand(products);
   for (const component of components) {
     const variant = MOCK_PRODUCTS.flatMap((product) => product.variants).find(
       (candidate) => candidate._id === component.variantId,
     );
     if (!variant?.manageStock || variant.allowBackorder) continue;
     const left = variant.inventory?.find((row) => row.outletId === MOCK_OUTLET.id)?.stock ?? 0;
-    if ((demand.get(component.variantId) ?? 0) > left) return `${component.name}: only ${left} left`;
+    const { unit } = component;
+    if ((demand.get(component.variantId) ?? 0) > (unit ? toBase(left, unit) : left))
+      return `${component.name}: only ${unit && unit.unitId !== DEFAULT_UNIT_ID ? `${formatInUnit(left, unit)} ${unit.abbreviation}` : left} left`;
   }
   return null;
 }
@@ -1096,6 +1113,11 @@ export function mockCompositeAtOutlet(
       : mockBookableWindow(item.choices[0].productId, slot.startAt).free >= item.quantity
         ? null
         : ('fully_booked' as const);
+  // BOM 1.7: a bookable inside an inner composite asks for a date too.
+  const holdsBooking = (parts: CFComposite['parts']): boolean =>
+    parts.some((part) =>
+      part.items.some((item) => bookable(item) || (!!item.composite && holdsBooking(item.composite.parts))),
+    );
   const offered = (item: { unavailable: CFComposite['parts'][number]['items'][number]['unavailable'] }) =>
     !item.unavailable || item.unavailable === 'by_date';
   // B35: a tracked variant without `quantity` on the demo shelf here (and no backorder) is sold out.
@@ -1149,7 +1171,7 @@ export function mockCompositeAtOutlet(
   return {
     ...composite,
     available: composite.available && parts.every((part) => part.min === 0 || part.items.some(offered)),
-    needsDate: parts.some((part) => part.items.some(bookable)),
+    needsDate: holdsBooking(parts),
     fromPrice: composite.basePrice === null || cheapest === undefined ? null : composite.basePrice + cheapest,
     parts,
   };
@@ -1279,6 +1301,7 @@ export function setMockDatabase(config: Partial<MockDatabaseConfig>): void {
   if (config.catalogVisibility !== undefined) {
     MOCK_CATALOG_VISIBILITY.splice(0, MOCK_CATALOG_VISIBILITY.length, ...config.catalogVisibility);
   }
+  if (config.declines !== undefined) MOCK_DECLINES = config.declines;
 
   if (MOCK_OUTLETS.length > 0) {
     Object.assign(MOCK_OUTLET_MAIN, MOCK_OUTLETS[0]);
@@ -1307,6 +1330,22 @@ export const safeSerialize = <T>(data: T): T => {
 
 type MockEventCallback = (event: any) => void;
 const mockTopicSubscribers: Record<string, MockEventCallback[]> = {};
+
+export let MOCK_DECLINES: MockDeclines = {};
+
+/** MOCK ONLY: the dataset's `declines.payments` switch, failing with the till payment processor's text. */
+export const assertMockPaymentNotDeclined = (paymentType: 'terminal' | 'tapToPay', cloud: boolean) => {
+  if (!MOCK_DECLINES.payments?.includes(paymentType)) return;
+  console.warn(`[Mock] ${paymentType}Payment declined — the mock dataset sets declines.payments`);
+  throw new Error(`${cloud ? 'CLOUD_PAYMENT_FAILED' : 'NATIVE_PAYMENT_FAILED'}: Card declined`);
+};
+
+/** MOCK ONLY: the dataset's `declines.customTableWrites` switch, refusing with the till's unknown-table text. */
+export const assertMockCustomTableWriteNotDeclined = (tableName: string) => {
+  if (!MOCK_DECLINES.customTableWrites) return;
+  console.warn('[Mock] custom table write refused — the mock dataset sets declines.customTableWrites');
+  throw new Error(`Table "${tableName}" not found`);
+};
 
 export const mockPublishEvent = (topic: string, eventType: string, data: any) => {
   const subscribers = mockTopicSubscribers[topic] || [];
@@ -1594,6 +1633,7 @@ const booking = (
   productName: MOCK_PRODUCT_HAIRCUT.name,
   resourceName: MOCK_BOOKING_RESOURCES.find((resource) => resource.id === resourceId)?.name,
   customerName,
+  outletId: MOCK_OUTLET_MAIN.id,
 });
 
 export const MOCK_BOOKINGS: CFBooking[] = [

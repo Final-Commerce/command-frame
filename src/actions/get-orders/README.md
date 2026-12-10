@@ -2,6 +2,8 @@
 
 Retrieves a list of orders from the system with optional filtering, sorting, and pagination.
 
+**Action label:** a control whose press calls `getOrders` carries `data-final-action="get-orders"`.
+
 ## Parameters
 
 `params?: GetOrdersParams`
@@ -14,6 +16,7 @@ Retrieves a list of orders from the system with optional filtering, sorting, and
 | `paymentState`      | `string \| string[]`          | `false`  | Filter by payment state (`unpaid`, `partially_paid`, `paid`, …). A list matches any of them.                                                                                                                                                                                                                                            |
 | `fulfillmentState`  | `string \| string[]`          | `false`  | Filter by fulfillment state (`pending`, `in_progress`, `partially_fulfilled`, …). A list matches any of them — e.g. a kitchen screen asks for `['pending', 'in_progress']`.                                                                                                                                                             |
 | `outletId`          | `string`                      | `false`  | Only orders placed at this outlet. Without it, orders from **every outlet in the company** are returned.                                                                                                                                                                                                                                |
+| `source`            | `string \| string[]`          | `false`  | Where the order came from (`order.source`): `'in-store'` (a till), `'online-store'` (the online shop), `'woo-commerce'` or `'public-api'` (imported). Exact match; a list matches any of them.                                                                                                                                          |
 | `assignedUserId`    | `string \| null`              | `false`  | Only orders this user is assigned to **now** (an `assignedUser` entry without `unassignedAt`; see [`assignOrderUser`](../assign-order-user/README.md)) — e.g. a driver's deliveries. Pass `null` for orders **nobody** is assigned to now (e.g. deliveries awaiting a driver).                                                          |
 | `assignedUserLabel` | `string \| null`              | `false`  | Narrows the assignee test to one label, e.g. `'delivery'`: with `assignedUserId` that user must hold it under this label, with `assignedUserId: null` nobody holds it under this label, alone someone does. `null` = unlabeled assignments.                                                                                             |
 | `inCart`            | `boolean`                     | `false`  | `true`: only orders loaded in a cart right now; `false`: only orders that aren't (e.g. drafts set aside with [`releaseFromCart`](../release-from-cart/README.md)). Uses `order.inCart` when the order has it, otherwise the legacy reading (fulfillment `draft` / status `in-cart`).                                                    |
@@ -32,6 +35,8 @@ Retrieves a list of orders from the system with optional filtering, sorting, and
 All filters are combined with AND. `paymentState` / `fulfillmentState` read the state-machine fields, which are more precise than the legacy `status` (e.g. legacy `parked` also covers unpaid orders that are in progress). Orders saved before the state machine have no state fields and don't match these two filters. See the [Order state machine reference](../../../docs/order-state-machine.md) for every state.
 
 ## Response
+
+Each order carries `itemCount` (FT-289): lines, custom sales, bookings (a composite's booked part counted with its line) and non-revenue items, counted by the host on read — the same count as the cart's `itemCount`. Nothing is stored; payment responses' `order` carries it too.
 
 `Promise<GetOrdersResponse>`
 

@@ -42,6 +42,7 @@ import type {
   ReleaseFromCart,
   SetOrderType,
   SetScheduledFor,
+  SetTaxOverride,
   SetOrderStatus,
   GetOrderStatuses,
   DeleteParkedOrder,
@@ -50,6 +51,8 @@ import type {
   CashPayment,
   RecordExternalPayment,
   GetCashRoundingAmount,
+  GetCashChange,
+  GetOrdersSummary,
   TapToPayPayment,
   TerminalPayment,
   ExtensionPayment,
@@ -60,6 +63,7 @@ import type {
   RemoveCustomerFromCart,
   GoToStationHome,
   OpenCashDrawer,
+  OpenBarcodeScanner,
   ShowNotification,
   ShowConfirmation,
   AuthenticateUser,
@@ -117,6 +121,7 @@ import type {
   SendSms,
   GetBookingResources,
   GetBookingAvailability,
+  GetBookingRentalEnds,
   GetBookings,
   HoldBooking,
   AddBookingToCart,
@@ -137,6 +142,7 @@ import type {
   GetShopperAccount,
   GetSubscriptionPlans,
   CreateSubscription,
+  ResendSubscriptionPaymentLink,
   RequestShopperCode,
   SignInShopper,
   SignOutShopper,
@@ -145,6 +151,13 @@ import type {
   SearchAddresses,
   GetAddressDetails,
   GetMotoConfig,
+  GetLoyalty,
+  FindLoyaltyMember,
+  StartLoyaltyCheck,
+  ConfirmLoyaltyCheck,
+  JoinLoyalty,
+  ApplyLoyaltyReward,
+  RemoveLoyaltyReward,
   GetTimeClockStatus,
 } from '../../index';
 
@@ -157,6 +170,7 @@ export interface RenderProviderActions {
   // same window, and the shop resolves it afterwards like any other double booking.
   getBookingResources: GetBookingResources;
   getBookingAvailability: GetBookingAvailability;
+  getBookingRentalEnds: GetBookingRentalEnds;
   getBookings: GetBookings;
   holdBooking: HoldBooking;
   addBookingToCart: AddBookingToCart;
@@ -203,6 +217,7 @@ export interface RenderProviderActions {
   releaseFromCart: ReleaseFromCart;
   setOrderType: SetOrderType;
   setScheduledFor: SetScheduledFor;
+  setTaxOverride: SetTaxOverride;
   setOrderStatus: SetOrderStatus;
   getOrderStatuses: GetOrderStatuses;
   deleteParkedOrder: DeleteParkedOrder;
@@ -211,6 +226,8 @@ export interface RenderProviderActions {
   cashPayment: CashPayment;
   recordExternalPayment: RecordExternalPayment;
   getCashRoundingAmount: GetCashRoundingAmount;
+  getCashChange: GetCashChange;
+  getOrdersSummary: GetOrdersSummary;
   tapToPayPayment: TapToPayPayment;
   terminalPayment: TerminalPayment;
   extensionPayment: ExtensionPayment;
@@ -246,12 +263,22 @@ export interface RenderProviderActions {
   getShopperAccount: GetShopperAccount;
   getSubscriptionPlans: GetSubscriptionPlans;
   createSubscription: CreateSubscription;
+  resendSubscriptionPaymentLink: ResendSubscriptionPaymentLink;
   requestShopperCode: RequestShopperCode;
   signInShopper: SignInShopper;
   signOutShopper: SignOutShopper;
   getShopperOrders: GetShopperOrders;
   getShopperOrder: GetShopperOrder;
   getMotoConfig: GetMotoConfig;
+  // Loyalty (Engage): the host asks Engage with its own sign-in and puts what it answers on the
+  // cart itself; a flow never handles a token, a hold's label or a customer's email or phone.
+  getLoyalty: GetLoyalty;
+  findLoyaltyMember: FindLoyaltyMember;
+  startLoyaltyCheck: StartLoyaltyCheck;
+  confirmLoyaltyCheck: ConfirmLoyaltyCheck;
+  joinLoyalty: JoinLoyalty;
+  applyLoyaltyReward: ApplyLoyaltyReward;
+  removeLoyaltyReward: RemoveLoyaltyReward;
   addNonRevenueItem: AddNonRevenueItem;
   addCustomerNote: AddCustomerNote;
   removeCustomerNote: RemoveCustomerNote;
@@ -259,6 +286,7 @@ export interface RenderProviderActions {
   removeCartDiscount: RemoveCartDiscount;
   goToStationHome: GoToStationHome;
   openCashDrawer: OpenCashDrawer;
+  openBarcodeScanner: OpenBarcodeScanner;
   showNotification: ShowNotification;
   showConfirmation: ShowConfirmation;
   authenticateUser: AuthenticateUser;
