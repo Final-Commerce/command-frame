@@ -19,6 +19,14 @@ refused with `unavailable` and its stamps go straight back.
 The cart has **one** cart-discount slot. When it holds another discount, a cart-wide reward is
 refused (`cart_discount_taken`) rather than overwriting it: say so and let the cashier choose.
 
+A member can use the same reward more than once on a sale (two free coffees): each Use holds one
+more, and a second free item goes on a line the first didn't take. With nowhere left for it, or
+nothing left on the sale for a reward to take off (a free item already made the sale nothing, or
+would leave a reward on the cart's discount nothing to take off), it is refused with
+`nothing_to_discount` and its `reason`. A reward or an offer on the member's card is checked
+against the cart **before** it is held, so a refused Use spends nothing; a typed code is checked once
+held and given straight back when it can't go on.
+
 The hold lasts 20 minutes. The host gives it back when the discount comes off the cart, the member
 leaves the sale or the cart is cleared, and settles it with the order when the sale is paid.
 

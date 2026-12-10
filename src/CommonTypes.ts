@@ -470,7 +470,8 @@ export interface CFLoyaltyApplied {
 /**
  * Who is in front of the screen. Decided on the server, never by the host or the flow: `customer`
  * on a website and on a station the shop marked in Engage as one customers use themselves (a kiosk,
- * a self-checkout), where a card shows only after a code sent to its phone or email came back.
+ * a self-checkout), where a card shows only after a code sent to its phone or email came back. A
+ * station the server hasn't answered for yet is `customer`.
  */
 export type CFLoyaltyMode = 'staff' | 'customer';
 
