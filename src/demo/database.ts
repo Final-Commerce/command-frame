@@ -1237,6 +1237,17 @@ export let MOCK_USER: CFActiveUser = MOCK_USERS[0];
 export let MOCK_STATION: CFActiveStation = MOCK_STATIONS[0];
 export let MOCK_OUTLET: CFActiveOutlet = MOCK_OUTLETS[0];
 
+/** One tender of a split payment, kept until the sale completes so each lands on the order. */
+export interface MockPaymentLeg {
+  amount: number;
+  paymentType: string;
+  processor: string;
+  tip?: CFPaymentTip;
+}
+
+/** The legs paid so far on the open cart; cleared with the cart. */
+let MOCK_SPLIT_LEGS: MockPaymentLeg[] = [];
+
 export let MOCK_CART: CFActiveCart = {
   total: 0,
   subtotal: 0,
@@ -1270,6 +1281,7 @@ export const MOCK_HIDDEN_OUTLETS: Record<string, string[]> = {};
 
 // Helper to reset cart
 export const resetMockCart = () => {
+  MOCK_SPLIT_LEGS = [];
   MOCK_CART = {
     total: 0,
     subtotal: 0,
@@ -1443,6 +1455,7 @@ export const createOrderFromCart = (
   amount: number,
   processor: string = 'cash',
   tip?: CFPaymentTip,
+  earlierLegs: MockPaymentLeg[] = [],
 ): CFActiveOrder => {
   const primaryOutlet = MOCK_OUTLETS[0] ?? MOCK_OUTLET_MAIN;
   const primaryStation = MOCK_STATIONS[0] ?? MOCK_STATION;
@@ -1491,6 +1504,8 @@ export const createOrderFromCart = (
   });
 
   const totalNum = MOCK_CART.total;
+  /** What a tip's `percentage` is measured against, as on the host: the subtotal before the tip. */
+  const tipBase = MOCK_CART.subtotal ?? totalNum;
 
   const newOrder: CFActiveOrder = {
     _id: orderId,
@@ -1517,17 +1532,26 @@ export const createOrderFromCart = (
       ? { label: MOCK_CART.discount.label || 'Discount', amount: 0, percentage: MOCK_CART.discount.value }
       : null,
     cartFees: [],
-    paymentMethods: [
-      {
-        transactionId: `trans_${Date.now()}`,
-        paymentType,
-        amount,
-        timestamp: new Date().toISOString(),
-        processor,
-        // Beside `amount`, never inside it — the shape the host stores a tip in.
-        ...(tip ? { tip: { amount: tip.amount, percentage: 0, tipTo: tip.tipTo ?? employeeUser.id } } : {}),
-      },
-    ],
+    // Every leg of a split payment is its own payment, each with the tip it carried.
+    paymentMethods: [...earlierLegs, { amount, paymentType, processor, tip }].map((leg, index) => ({
+      transactionId: `trans_${Date.now()}_${index}`,
+      paymentType: leg.paymentType,
+      amount: leg.amount,
+      timestamp: new Date().toISOString(),
+      processor: leg.processor,
+      // Beside `amount`, never inside it — the shape the host stores a tip in, with `percentage`
+      // derived as the host does: the tip as a fraction of the subtotal (0.15 = 15%), 0 only
+      // when there is no subtotal to measure it against.
+      ...(leg.tip && leg.tip.amount > 0
+        ? {
+            tip: {
+              amount: leg.tip.amount,
+              percentage: tipBase > 0 ? leg.tip.amount / tipBase : 0,
+              tipTo: leg.tip.tipTo ?? employeeUser.id,
+            },
+          }
+        : {}),
+    })),
     source: 'pos',
     posData: {
       outlet: primaryOutlet.id,
@@ -1595,13 +1619,29 @@ export const createOrderFromCart = (
 };
 
 /**
+ * Why `tip` is refused, or null when it is fine — the host's rule for a caller's tip: 0 ("no tip":
+ * no prompt, nothing recorded) or a positive integer in minor units. One copy for every payment mock.
+ */
+export const mockTipError = (tip: CFPaymentTip | null | undefined): string | null => {
+  if (tip === undefined || tip === null) return null;
+  return Number.isInteger(tip.amount) && tip.amount >= 0
+    ? null
+    : 'tip.amount must be 0 (no tip) or a positive integer (minor units)';
+};
+
+/** `mockTipError` as a throw, prefixed with the command name, as the host words it. */
+export const assertValidMockTip = (command: string, tip: CFPaymentTip | null | undefined): void => {
+  const error = mockTipError(tip);
+  if (error) throw new Error(`${command}: ${error}`);
+};
+
+/**
  * Apply a (possibly partial) payment of `amount` minor units to the active cart.
  * Decrements the remaining balance; when it reaches zero the sale completes
  * (creates the order, resets the cart, returns it). Otherwise the cart stays
  * open with `amountToBeCharged` reset to what's left, and returns null.
- * A `tip` rides on the payment that completes the sale; the mock keeps no record
- * of earlier split legs, so a tip on a non-final leg is only echoed by its command.
- * A tip of 0 is "no tip" and records nothing, as on the host.
+ * Each leg keeps its own `tip`: a split payment's order carries one payment per leg, each with the
+ * tip it was paid with, as on the host. A tip of 0 is "no tip" and records nothing.
  */
 export const applyMockPayment = (
   amount: number,
@@ -1615,6 +1655,7 @@ export const applyMockPayment = (
 
   if (remainingAfter > 0) {
     // Partial payment — keep the cart open, queue the rest for the next tender.
+    MOCK_SPLIT_LEGS.push({ amount: charge, paymentType, processor, tip });
     MOCK_CART.remainingBalance = remainingAfter;
     MOCK_CART.amountToBeCharged = remainingAfter;
     mockPublishEvent('cart', 'partial-payment-applied', { charged: charge, remaining: remainingAfter });
@@ -1623,7 +1664,15 @@ export const applyMockPayment = (
 
   // Fully paid — create the completed order (this also resets the cart).
   const orderTotal = MOCK_CART.total;
-  const order = createOrderFromCart(paymentType, orderTotal, processor, tip && tip.amount > 0 ? tip : undefined);
+  const earlier = MOCK_SPLIT_LEGS;
+  // One tender: it paid the whole order. The last of several: it paid what was left.
+  const order = createOrderFromCart(
+    paymentType,
+    earlier.length ? charge : orderTotal,
+    processor,
+    tip && tip.amount > 0 ? tip : undefined,
+    earlier,
+  );
   mockPublishEvent('payments', 'payment-done', { order });
   return order;
 };

@@ -87,3 +87,42 @@ describe.each([
     expect(MOCK_CART.remainingBalance).toBe(2550);
   });
 });
+
+// Review (#457): each leg of a split keeps the tip it was paid with, on its own payment — a
+// tip on an earlier leg used to be echoed by its command but never reach the order.
+describe('split payment tips (mock)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', { alert: vi.fn() });
+    resetMockCart();
+    MOCK_CART.products = [{ id: 'steak', quantity: 1, price: 6000 } as never];
+    MOCK_CART.subtotal = 6000;
+    MOCK_CART.total = 6000;
+    MOCK_CART.amountToBeCharged = 6000;
+    MOCK_CART.remainingBalance = 6000;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('records each leg as its own payment, with its own tip and the host-derived percentage', async () => {
+    const first = await mockTerminalPayment({ amount: 2000, tip: { amount: 300, tipTo: 'user_a' } });
+    expect(first.order).toBeNull();
+    const last = await mockTapToPayPayment({ amount: 4000, tip: { amount: 600 } });
+
+    const payments = last.order?.paymentMethods ?? [];
+    expect(payments.map((p) => p.amount)).toEqual([2000, 4000]);
+    expect(payments[0]?.tip).toMatchObject({ amount: 300, tipTo: 'user_a', percentage: 0.05 });
+    expect(payments[1]?.tip).toMatchObject({ amount: 600, percentage: 0.1 });
+  });
+
+  it('starts the next sale with no legs left over', async () => {
+    await mockTerminalPayment({ amount: 2000, tip: { amount: 300 } });
+    resetMockCart();
+    MOCK_CART.total = 1000;
+    MOCK_CART.amountToBeCharged = 1000;
+    MOCK_CART.remainingBalance = 1000;
+    const only = await mockTerminalPayment({ amount: 1000 });
+    expect(only.order?.paymentMethods).toHaveLength(1);
+  });
+});

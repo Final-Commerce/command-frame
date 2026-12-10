@@ -1,5 +1,5 @@
 import { CashPayment, CashPaymentParams, CashPaymentResponse } from './types';
-import { applyMockPayment, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, MOCK_CART, mockTipError } from '../../demo/database';
 
 export const mockCashPayment: CashPayment = async (params: CashPaymentParams): Promise<CashPaymentResponse> => {
   console.log('[Mock] cashPayment called', params);
@@ -31,11 +31,10 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     return fail(`amount ${params.amount} exceeds balance due ${balanceDue}`);
   }
 
-  // A tip rides on top of `amount`: same rule as the host (0 = no tip, else a positive integer).
+  // A tip rides on top of `amount`, checked by the host's rule (mockTipError).
+  const tipError = mockTipError(params.tip);
+  if (tipError) return fail(tipError);
   const tip = params.tip?.amount ?? 0;
-  if (params.tip !== undefined && (!Number.isInteger(tip) || tip < 0)) {
-    return fail('tip.amount must be 0 (no tip) or a positive integer (minor units)');
-  }
   const charge = params.amount + tip;
 
   // Flow-owned tender: compute change here (no rounding in the mock).

@@ -30,10 +30,14 @@ None.
 
 ### CFTipPreset
 
-| Field     | Type      | Description                                                                                  |
-| :-------- | :-------- | :------------------------------------------------------------------------------------------- |
-| `percent` | `number`  | Whole percentage, 1–100.                                                                     |
-| `label`   | `string?` | The label configured for it, e.g. `"Great"`. Absent when none was saved: show your own copy. |
+A percentage of the subtotal or a fixed amount, in the merchant's order, told apart by `kind`.
+
+| Field     | Type                    | Description                                                                                  |
+| :-------- | :---------------------- | :------------------------------------------------------------------------------------------- |
+| `kind`    | `'percent' \| 'amount'` | Which of the two fields below the preset carries.                                            |
+| `percent` | `number`                | `kind: 'percent'`: whole percentage, 1–100.                                                  |
+| `amount`  | `number`                | `kind: 'amount'`: fixed tip in integer MINOR units (200 = $2.00).                            |
+| `label`   | `string?`               | The label configured for it, e.g. `"Great"`. Absent when none was saved: show your own copy. |
 
 ## Example Usage
 
@@ -42,8 +46,10 @@ import { command } from '@final-commerce/command-frame';
 
 const tips = await command.getTipSettings();
 if (tips.enabled) {
-  // Offer the station's presets, e.g. [{ percent: 15 }, { percent: 18, label: 'Great' }, { percent: 25 }]
-  const choices = tips.presets.map((p) => p.label ?? `${p.percent}%`);
+  // Offer the station's presets, e.g. [{ kind: 'percent', percent: 15 }, { kind: 'amount', amount: 200 }]
+  const choices = tips.presets.map((p) =>
+    p.kind === 'percent' ? (p.label ?? `${p.percent}%`) : (p.label ?? `${(p.amount / 100).toFixed(2)}`),
+  );
 }
 ```
 
@@ -54,3 +60,5 @@ if (tips.enabled) {
 - The value follows the settings as they change; read it when the tip step opens rather than once
   at start-up.
 - Works offline: it reads the station's local copy of the settings.
+- Right after the POS starts, the read waits for the settings to load (a few seconds at most) and
+  then fails with `TIP_SETTINGS_NOT_READY` rather than guessing; try again shortly.

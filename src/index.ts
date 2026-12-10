@@ -1050,7 +1050,14 @@ export type {
   TimeClockShift,
   TimeClockShiftStatus,
 } from './actions/get-time-clock-entries/types';
-export type { GetTipSettings, GetTipSettingsResponse, CFTipPreset } from './actions/get-tip-settings/types';
+export { MAX_TIME_CLOCK_DAYS } from './actions/get-time-clock-entries/types';
+export type {
+  GetTipSettings,
+  GetTipSettingsResponse,
+  CFTipPreset,
+  CFPercentTipPreset,
+  CFAmountTipPreset,
+} from './actions/get-tip-settings/types';
 export type {
   ShowConfirmation,
   ShowConfirmationParams,
@@ -1492,6 +1499,7 @@ export type {
   CFFailedCondition,
   CFConditionStatus,
   CFAvailableTransition,
+  CFOrderStatusCredit,
 } from './common-types/order-state';
 
 export type {

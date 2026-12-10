@@ -27,6 +27,11 @@ export interface ExtensionPaymentParams {
    * card tip, so tip reports and tip-outs see it. The host only RECORDS it: the
    * extension must already have taken `amount` plus the tip from wherever the
    * money comes from (the gift card, its own card provider). Omit for no tip.
+   *
+   * Check the response: if `response.tip` is not the amount you sent (a host older than
+   * tips on payment commands returns no `tip` at all and drops the one you sent), the tip
+   * was NOT recorded — give it back to the customer (reverse the extra debit). Ship the
+   * flow only to stations whose POS (kaching) has this feature.
    */
   tip?: CFPaymentTip;
 }
@@ -34,8 +39,11 @@ export interface ExtensionPaymentParams {
 export interface ExtensionPaymentResponse {
   success: boolean;
   amount: number | null;
-  /** The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none. */
-  tip: number;
+  /**
+   * The tip recorded on top of `amount`, in integer MINOR currency units; 0 when none.
+   * Absent from a host older than tips on payment commands (FT-396), which also ignores `params.tip` — read it as `tip ?? 0`, and treat `tip === undefined` after sending a tip as "not recorded".
+   */
+  tip?: number;
   paymentType: string;
   order: CFOrder | null;
   timestamp: string;

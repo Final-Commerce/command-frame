@@ -62,6 +62,15 @@ describe('redeemPayment', () => {
     });
   });
 
+  it('typechecks reject calls missing required fields', () => {
+    // @ts-expect-error — amount is required
+    const _bad1: ReturnType<typeof redeemPayment> = redeemPayment({});
+    // @ts-expect-error — params is required
+    const _bad2: ReturnType<typeof redeemPayment> = redeemPayment();
+    void _bad1;
+    void _bad2;
+  });
+
   it('forwards a tip to the host', async () => {
     await redeemPayment({ amount: 8000, tip: { amount: 1500, tipTo: 'user_server' } });
 
@@ -70,15 +79,6 @@ describe('redeemPayment', () => {
       amount: 8000,
       tip: { amount: 1500, tipTo: 'user_server' },
     });
-  });
-
-  it('typechecks reject calls missing required fields', () => {
-    // @ts-expect-error — amount is required
-    const _bad1: ReturnType<typeof redeemPayment> = redeemPayment({});
-    // @ts-expect-error — params is required
-    const _bad2: ReturnType<typeof redeemPayment> = redeemPayment();
-    void _bad1;
-    void _bad2;
   });
 });
 

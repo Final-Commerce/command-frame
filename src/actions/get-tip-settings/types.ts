@@ -5,11 +5,25 @@
  * follow it: show its tip step only when `enabled`, offering the same presets.
  */
 
-/** One configured tip preset. */
-export interface CFTipPreset {
+/**
+ * One configured tip preset: a percentage of the subtotal or a fixed amount, told apart by `kind`.
+ * Pass it on as `tip: { amount }` — for a percent preset, work the amount out from the subtotal.
+ */
+export type CFTipPreset = CFPercentTipPreset | CFAmountTipPreset;
+
+export interface CFPercentTipPreset {
+  kind: 'percent';
   /** Whole percentage, 1–100. */
   percent: number;
   /** The label configured for it ("Great"). Absent when none was saved: show your own copy (e.g. "18%"). */
+  label?: string;
+}
+
+export interface CFAmountTipPreset {
+  kind: 'amount';
+  /** Fixed tip in integer MINOR currency units (200 = $2.00). */
+  amount: number;
+  /** The label configured for it. Absent when none was saved: show your own copy (e.g. "$2"). */
   label?: string;
 }
 
