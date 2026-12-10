@@ -11,6 +11,9 @@ Use this instead of writing a balance yourself and calling `redeemPayment`.
   applies the redemption when the order syncs. The response says `offline: true`. A card that was spent on
   another till meanwhile ends below zero; that is the cost of selling while offline, and the back office shows it.
 
+A number may be typed with spaces: an e-gift card's email shows its 16 digits in groups of four. The card is found
+by the number as given, then by the same number without spaces, and the answer carries the card's stored number.
+
 ## Parameters
 
 - `cardNumber` (string, required): as typed or scanned. The host trims it and otherwise matches it exactly.

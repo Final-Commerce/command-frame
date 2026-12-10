@@ -20,6 +20,35 @@ export type GiftCardRefusalCode =
   | 'no-cart'
   /** The cart already has a line that loads this card. */
   | 'already-in-cart'
+  /** `addEgiftCard`: the recipient's email is missing or is not one address. */
+  | 'invalid-recipient-email'
+  /** `addEgiftCard` on a website: the order already holds the most e-gift cards allowed. */
+  | 'too-many-in-cart'
+  /** On a website: the company has not turned gift cards on for its website. */
+  | 'not-available'
+  /** On a website: too many tries from this visitor or at this shop. Ask them to wait a few minutes. */
+  | 'too-many-attempts'
+  /** `applyGiftCard`: the card has nothing left on it. */
+  | 'empty-card'
+  /** `applyGiftCard`: nothing is left to pay on the order, so no card can be added to it. */
+  | 'nothing-due'
+  /** `applyGiftCard`: the order buys a gift card, and a gift card cannot pay for a gift card. */
+  | 'not-allowed-for-order'
+  /** `applyGiftCard`: the order already has the most gift cards it can be paid with. */
+  | 'too-many-cards'
+  /** Paying a website order with a gift card: `startCheckout` has not made an order yet. */
+  | 'checkout-not-started'
+  /** `completeCheckout`: something is still due on the order, so it has to be paid by card. */
+  | 'not-covered'
+  /**
+   * `completeCheckout`: something in the order sold out. The order was cancelled and nothing was
+   * taken from any gift card.
+   */
+  | 'sold-out'
+  /** Paying a website order with a gift card: the order is already paid or cancelled, or a payment is being taken on it. */
+  | 'order-not-payable'
+  /** Paying a website order with a gift card: nothing was changed; the same call can be made again. */
+  | 'try-again'
   /**
    * The card was debited but the payment could not be added to the order. `reversed` says whether
    * the money is back on the card.
@@ -46,6 +75,11 @@ export interface GiftCardRefusal {
 export interface GetGiftCardParams {
   /** As typed or scanned. The host trims it and otherwise matches it exactly. */
   cardNumber: string;
+  /**
+   * On a website: the card's PIN, for a card that has one (an e-gift card's email shows it). A
+   * till never asks for it and ignores it.
+   */
+  pin?: string;
 }
 
 export interface GetGiftCardSuccess {

@@ -28,6 +28,14 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
   const [loadLoading, setLoadLoading] = useState(false);
   const [loadResponse, setLoadResponse] = useState('');
 
+  const [egiftAmount, setEgiftAmount] = useState('');
+  const [egiftEmail, setEgiftEmail] = useState('');
+  const [egiftRecipientName, setEgiftRecipientName] = useState('');
+  const [egiftSenderName, setEgiftSenderName] = useState('');
+  const [egiftMessage, setEgiftMessage] = useState('');
+  const [egiftLoading, setEgiftLoading] = useState(false);
+  const [egiftResponse, setEgiftResponse] = useState('');
+
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsResponse, setSettingsResponse] = useState('');
 
@@ -77,6 +85,34 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
       setLoadResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setLoadLoading(false);
+    }
+  };
+
+  const handleEgift = async () => {
+    if (!isInIframe) {
+      setEgiftResponse('Error: Not running in iframe');
+      return;
+    }
+    const amount = minorUnitsOf(egiftAmount);
+    if (amount === undefined || Number.isNaN(amount)) {
+      setEgiftResponse('Error: Amount is whole minor units (5000 = $50.00)');
+      return;
+    }
+    setEgiftLoading(true);
+    setEgiftResponse('');
+    try {
+      const result = await command.addEgiftCard({
+        amount,
+        recipientEmail: egiftEmail,
+        ...(egiftRecipientName.trim() ? { recipientName: egiftRecipientName } : {}),
+        ...(egiftSenderName.trim() ? { senderName: egiftSenderName } : {}),
+        ...(egiftMessage.trim() ? { message: egiftMessage } : {}),
+      });
+      setEgiftResponse(JSON.stringify(result, null, 2));
+    } catch (error) {
+      setEgiftResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setEgiftLoading(false);
     }
   };
 
@@ -192,6 +228,52 @@ export function GiftCardsSection({ isInIframe }: GiftCardsSectionProps) {
           {loadLoading ? 'Adding...' : 'Add Gift Card Load'}
         </button>
         {loadResponse && <JsonViewer data={loadResponse} title={failed(loadResponse) ? 'Refused' : 'Success'} />}
+      </CommandSection>
+
+      <CommandSection title="Add E-gift Card">
+        <p className="section-description">
+          Adds a line to the cart for a gift card that is emailed to someone. No card number is entered: once the paid
+          order reaches the server, the server numbers the card, puts the amount on it and emails it. Works offline; the
+          card is made and emailed when the order has synced.
+        </p>
+        <div className="form-group">
+          <div className="form-field">
+            <label>Amount (minor units):</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={egiftAmount}
+              onChange={(e) => setEgiftAmount(e.target.value)}
+              placeholder="e.g. 5000 = $50.00"
+            />
+          </div>
+          <div className="form-field">
+            <label>Recipient email:</label>
+            <input
+              type="text"
+              inputMode="email"
+              value={egiftEmail}
+              onChange={(e) => setEgiftEmail(e.target.value)}
+              placeholder="Where the card is sent"
+            />
+          </div>
+          <div className="form-field">
+            <label>Recipient name (optional):</label>
+            <input type="text" value={egiftRecipientName} onChange={(e) => setEgiftRecipientName(e.target.value)} />
+          </div>
+          <div className="form-field">
+            <label>Sender name (optional):</label>
+            <input type="text" value={egiftSenderName} onChange={(e) => setEgiftSenderName(e.target.value)} />
+          </div>
+          <div className="form-field">
+            <label>Message (optional):</label>
+            <input type="text" value={egiftMessage} onChange={(e) => setEgiftMessage(e.target.value)} />
+          </div>
+        </div>
+        <button onClick={handleEgift} disabled={egiftLoading} className="btn btn--primary">
+          {egiftLoading ? 'Adding...' : 'Add E-gift Card'}
+        </button>
+        {egiftResponse && <JsonViewer data={egiftResponse} title={failed(egiftResponse) ? 'Refused' : 'Success'} />}
       </CommandSection>
 
       <CommandSection title="Redeem Gift Card">

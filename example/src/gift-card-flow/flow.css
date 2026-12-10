@@ -387,3 +387,16 @@
 .gcf-toast--error {
   border-left: 4px solid var(--gcf-error);
 }
+
+.gcf-textarea {
+  min-height: 96px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  resize: vertical;
+}
+
+.gcf-field-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gcf-error);
+}
