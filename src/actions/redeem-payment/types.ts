@@ -1,3 +1,4 @@
+import type { CFPaymentTip } from '../../CommonTypes';
 import type { ExtensionPaymentResponse } from '../extension-payment/types';
 
 /**
@@ -13,6 +14,13 @@ export interface RedeemPaymentParams {
   processor?: string;
   referenceId?: string;
   metadata?: Record<string, unknown>;
+  /**
+   * A tip paid from the same card or balance. Recorded ON TOP of `amount` and stored
+   * on the payment like a card tip. The host only records it and never touches a
+   * balance: debit `amount` plus the tip BEFORE calling, and restore both if the call
+   * rejects. Omit for no tip.
+   */
+  tip?: CFPaymentTip;
   /** Override the fulfillment state the order lands in on full payment (validated against the fulfillment state machine; invalid values throw). Omitted: preserve advanced fulfillment, auto-fulfill from draft/pending/on_hold. */
   checkoutFulfillmentTarget?: string;
 }

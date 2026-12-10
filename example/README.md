@@ -157,8 +157,15 @@ const { roundedAmount } = await command.getCashRoundingAmount();
 const cashResult = await command.cashPayment({ amount: balanceDue, tenderedAmount: 2000 });
 console.log('Change due (minor units):', cashResult.change);
 
+// A tip on any payment command (minor units, on top of amount): 0 = "no tip" (no prompt, nothing
+// recorded); leave it out for the POS's own prompt. Read the settings to draw your own tip screen,
+// and check `tip` in the response — a POS without tips on payment commands returns none.
+const { enabled, presets } = await command.getTipSettings();
+const cashWithTip = await command.cashPayment({ amount: balanceDue, tenderedAmount: 2000, tip: { amount: 300 } });
+console.log('Tip recorded:', cashWithTip.tip ?? 'not supported by this POS');
+
 await command.tapToPayPayment({ amount: balanceDue });
-await command.terminalPayment({ amount: balanceDue });
+await command.terminalPayment({ amount: balanceDue, tip: { amount: 0 } }); // customer already declined
 await command.vendaraPayment({ amount: balanceDue });
 await command.partialPayment({ amount: 2500, isPercent: false }); // minor units
 
@@ -190,6 +197,10 @@ await command.processPartialRefund({
 
 // Refund an already-captured payment onto a gift card/redeem tender (credit-first — credit the card before calling)
 await command.redeemRefund({ orderId: 'order-123', amount: 2500, referenceId: 'GIFTCARD-456' });
+
+// Time clock (read-only): shifts in the shop's local days, at most 400 days per call. Without the
+// view_time_clock permission the signed-in user gets only their own shifts.
+const { shifts } = await command.getTimeClockEntries({ from: '2026-11-16', to: '2026-11-29' });
 
 // Customer Actions
 await command.addCustomerNote({ customerId: 'customer-123', note: 'VIP customer' });

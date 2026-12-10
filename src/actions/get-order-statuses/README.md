@@ -20,14 +20,15 @@ None.
 
 ### `CFOrderStatusDefinition`
 
-| Field                  | Type        | Description                                                                               |
-| :--------------------- | :---------- | :---------------------------------------------------------------------------------------- |
-| `id`                   | `string`    | Durable id; survives a renamed key or label.                                              |
-| `key`                  | `string`    | Pass it to `setOrderStatus({ key })` and `getOrders({ customStatusKey })`.                |
-| `label`                | `string`    | What staff see.                                                                           |
-| `color` / `icon`       | `string?`   | Optional display hints.                                                                   |
-| `fulfillmentState`     | `string?`   | Setting the status moves the order to this fulfillment state. Absent = label-only status. |
-| `requiresPaymentState` | `string[]?` | Setting the status fails unless the order's payment state is one of these.                |
+| Field                  | Type                                    | Description                                                                                       |
+| :--------------------- | :-------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| `id`                   | `string`                                | Durable id; survives a renamed key or label.                                                      |
+| `key`                  | `string`                                | Pass it to `setOrderStatus({ key })` and `getOrders({ customStatusKey })`.                        |
+| `label`                | `string`                                | What staff see.                                                                                   |
+| `color` / `icon`       | `string?`                               | Optional display hints.                                                                           |
+| `fulfillmentState`     | `string?`                               | Setting the status moves the order to this fulfillment state. Absent = label-only status.         |
+| `requiresPaymentState` | `string[]?`                             | Setting the status fails unless the order's payment state is one of these.                        |
+| `credit`               | `'none' \| 'tips' \| 'sales_and_tips'`? | What people assigned at this status earn when `assignOrderUser` names no `credit`. Absent = none. |
 
 ## Example Usage
 

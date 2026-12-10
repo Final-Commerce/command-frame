@@ -134,6 +134,8 @@ The library provides a `command` namespace object containing all available comma
 #### Time Clock
 
 - **[getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)** - Read-only: the active employee's current time-clock state (out, clocked in, or on break). No clock-in/out commands exist.
+- **[getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)** - Read-only: the clock-in shifts in a date range (shop's local days), filterable by employee, current role and outlet. For hours-worked reports.
+- **[getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)** - Read-only: the tips setting this station runs on (on/off, presets, labels), resolved station → outlet → flow → company → default, as the POS's own tip prompt reads it.
 
 #### Active outlet, station, and session
 
@@ -447,7 +449,7 @@ Returns the running flow's status definitions `{ id, key, label, color?, icon?, 
 
 ### [assignOrderUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/assign-order-user/README.md)
 
-Sets `order.assignedUser` to `{ userId, assignedAt }` (or `null` to unassign) on an order by id or the live cart's existing order. Separate from `posData.employee`. Filter with `getOrders({ assignedUserId })`.
+Assigns (or unassigns, with `userId: null`) a user to an order by id or the live cart's existing order, under an optional `label`. `order.assignedUser` keeps everyone who had the order; entries without `unassignedAt` are current — one per label, or up to 10 with `mode: 'add'`; `unassign: true` takes one named user off. Separate from `posData.employee`. `credit: ['sales', 'tips']` makes the assignee earn a share of the order's sales and/or tips (tips are stored on each payment as `tip.shares`); omitted, a new assignment gets its label's status `credit` setting (nothing when the label is not a status or the flow has no statuses: credit is opt-in; `[]`, not `null`, removes a current holder's credit). Claiming a label someone else holds in `'replace'` mode needs `assign_orders`. Filter with `getOrders({ assignedUserId, assignedUserLabel })`.
 
 ### [releaseFromCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/release-from-cart/README.md)
 
@@ -598,6 +600,14 @@ Checks whether the ACTIVE user's role grants a permission (canonical keys such a
 ### [getTimeClockStatus](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-status/README.md)
 
 Read-only query of the active employee's time-clock state (`out`, `clocked-in`, or `on-break`). `workedMs` is a snapshot at call time; flows tick a running shift timer client-side from `entry.clockInTime` rather than re-polling. No clock-in/out commands exist in this library.
+
+### [getTipSettings](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-tip-settings/README.md)
+
+Read-only: the tips setting this station runs on, as the POS resolved it (the station's own setting, else its outlet's, the running flow's, the company's, else the built-in default). Returns `enabled` and the configured `presets` (`{ percent, label? }`), plus `noTipLabel` / `customTipLabel` when saved. A flow that collects tips itself shows its tip step only when `enabled`.
+
+### [getTimeClockEntries](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-time-clock-entries/README.md)
+
+Read-only query of the shifts that clocked in between two of the shop's local days (`from` / `to`, `YYYY-MM-DD`, inclusive), filterable by `employeeIds`, `roleIds` (the employee's current role) and `outletId`. Completed shifts only unless `status: 'all'`. Each row carries `workedMs` (clock-out − clock-in − breaks); the response names the `timeZone` and exact range searched. Reads the station's local copy, so it works offline.
 
 ### [switchUser](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/switch-user/README.md)
 

@@ -28,6 +28,7 @@ export type SectionId =
   | 'receipts'
   | 'users'
   | 'roles'
+  | 'tips-time-clock'
   | 'variants'
   | 'transactions'
   | 'attributes';
@@ -70,6 +71,7 @@ const sections: Section[] = [
   { id: 'receipts', label: 'Receipts' },
   { id: 'users', label: 'Users' },
   { id: 'roles', label: 'Roles' },
+  { id: 'tips-time-clock', label: 'Tips & Time Clock' },
   { id: 'variants', label: 'Variants' },
   { id: 'transactions', label: 'Transactions' },
   { id: 'attributes', label: 'Attributes' },

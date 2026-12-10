@@ -4,7 +4,10 @@ import type {
     CFTransitionResult,
     CFFailedCondition,
     CFAvailableTransition,
+    CFOrderStatusCredit,
+    CFOrderStatusDefinition,
 } from "./order-state";
+import type { OrderStatusCredit } from "@final-commerce/common";
 
 describe("order-state protocol types", () => {
     it("CFStatePair has payment and fulfillment", () => {
@@ -53,5 +56,12 @@ describe("order-state protocol types", () => {
         expectTypeOf(t.to).toMatchTypeOf<CFStatePair>();
         expectTypeOf(t.displayLabel).toBeString();
         expectTypeOf(t.conditions).toBeArray();
+    });
+});
+
+describe("CFOrderStatusCredit", () => {
+    it("is exactly common's OrderStatusCredit, so the two cannot drift apart", () => {
+        expectTypeOf<CFOrderStatusCredit>().toEqualTypeOf<OrderStatusCredit>();
+        expectTypeOf<NonNullable<CFOrderStatusDefinition["credit"]>>().toEqualTypeOf<OrderStatusCredit>();
     });
 });

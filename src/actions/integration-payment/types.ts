@@ -1,3 +1,4 @@
+import type { CFPaymentTip } from '../../CommonTypes';
 import type { ExtensionPaymentResponse } from '../extension-payment/types';
 
 /**
@@ -53,6 +54,12 @@ export interface IntegrationPaymentParams {
   metadata?: Record<string, unknown>;
   /** Provider fee in integer MINOR currency units — stored on paymentMethod.processorFee. */
   processorFee?: number;
+  /**
+   * A tip the integration captured with this payment. Recorded ON TOP of `amount` and
+   * stored on the payment like a card tip. The host only records it: the integration
+   * must already have captured `amount` plus the tip. Omit for no tip.
+   */
+  tip?: CFPaymentTip;
   /** Override the fulfillment state the order lands in on full payment (validated against the fulfillment state machine; invalid values throw). Omitted: preserve advanced fulfillment, auto-fulfill from draft/pending/on_hold. */
   checkoutFulfillmentTarget?: string;
 }

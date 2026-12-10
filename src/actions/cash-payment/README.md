@@ -10,16 +10,21 @@ The flow owns the tender UI: preview the cash-rounded total with
 cash from the customer, and pass it as `tenderedAmount` — the response's
 `change` tells you what to hand back (it accounts for cash rounding).
 
+A cash tip ("keep the change") goes in `tip`. It is recorded on top of
+`amount` and stored on the payment like a card tip, so tip reports and
+tip-outs see it.
+
 ## Parameters
 
 `params: CashPaymentParams`
 
-| Parameter                   | Type      | Required | Description                                                                                                                                                                  |
-| :-------------------------- | :-------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`                    | `number`  | `true`\* | Amount to pay with this tender (minor units). Must be a positive integer. Less than the balance due → partial payment (fixed split leg). Equal → full payment. More → error. |
-| `tenderedAmount`            | `number`  | `false`  | Cash handed over by the customer (minor units). Must cover the (cash-rounded) charge; the POS computes `change` and skips its own modal.                                     |
-| `openChangeCalculator`      | `boolean` | `false`  | **@deprecated** — legacy POS-owned change calculator. Use `tenderedAmount` instead.                                                                                          |
-| `checkoutFulfillmentTarget` | `string`  | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted.                              |
+| Parameter                   | Type      | Required | Description                                                                                                                                                                                                                                                                                                   |
+| :-------------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `amount`                    | `number`  | `true`\* | Amount to pay with this tender (minor units). Must be a positive integer. Less than the balance due → partial payment (fixed split leg). Equal → full payment. More → error.                                                                                                                                  |
+| `tenderedAmount`            | `number`  | `false`  | Cash handed over by the customer (minor units). Must cover the (cash-rounded) charge; the POS computes `change` and skips its own modal.                                                                                                                                                                      |
+| `openChangeCalculator`      | `boolean` | `false`  | **@deprecated** — legacy POS-owned change calculator. Use `tenderedAmount` instead.                                                                                                                                                                                                                           |
+| `tip`                       | `object`  | `false`  | A cash tip collected in your UI: `{ amount, tipTo? }` ([`CFPaymentTip`](../../types/README.md#cfpaymenttip)). `amount` is 0 ("no tip": the POS does not ask again and records none) or positive integer minor units, recorded on top of `amount` (never toward the balance). `tipTo` defaults to the cashier. |
+| `checkoutFulfillmentTarget` | `string`  | `false`  | Override the fulfillment state after full payment. Must be a valid fulfillment state — an invalid value throws before the payment is attempted.                                                                                                                                                               |
 
 \* Optional (and may be `0`) when the cart already nets to a `$0` balance due
 (e.g. fully discounted) — a negative `amount` is still rejected in that case.
@@ -31,8 +36,9 @@ cash from the customer, and pass it as `tenderedAmount` — the response's
 | Field                  | Type                  | Description                                                                                                       |
 | :--------------------- | :-------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | `success`              | `boolean`             | Always `true` — a failed payment rejects the promise instead of resolving `false` (see Error Handling).           |
-| `amount`               | `number`              | The amount paid with this tender (minor units).                                                                   |
-| `change`               | `number`              | Change due back (minor units). Display this — it accounts for cash rounding.                                      |
+| `amount`               | `number`              | The amount paid with this tender (minor units). Excludes the tip.                                                 |
+| `tip`                  | `number`              | Tip recorded on top (minor units); `0` when none.                                                                 |
+| `change`               | `number`              | Change due back (minor units). Display this — it accounts for cash rounding and the tip.                          |
 | `tenderedAmount`       | `number?`             | Echo of the tendered cash when provided.                                                                          |
 | `cashRounding`         | `number`              | Signed rounding delta applied to the charge (minor units); `0` without a setting.                                 |
 | `openChangeCalculator` | `boolean`             | **@deprecated** mirror of the request flag.                                                                       |
@@ -61,6 +67,29 @@ console.log(`Change due (minor units): ${result.change}`);
 await command.cashPayment({ amount: 1000, tenderedAmount: 1000 });
 ```
 
+### Keep the change
+
+The tip is whatever the customer leaves out of the cash they handed over,
+measured against the **rounded** total. `amount` stays the balance due; the
+POS rounds it.
+
+```typescript
+// The bill is $47.38 and rounds to $47.40. The customer hands over $60.00.
+const { amount, roundedAmount } = await command.getCashRoundingAmount(); // 4738, 4740
+const tendered = 6000;
+
+// "Keep the change": the whole difference is the tip, nothing comes back.
+const kept = await command.cashPayment({
+  amount,
+  tenderedAmount: tendered,
+  tip: { amount: tendered - roundedAmount }, // 1260
+});
+console.log(kept.tip, kept.change); // 1260, 0
+
+// "Make it fifty-five": a $7.60 tip, $5.00 back.
+await command.cashPayment({ amount, tenderedAmount: tendered, tip: { amount: 760 } });
+```
+
 ## Notes
 
 - Requires the cart to have items.
@@ -72,6 +101,24 @@ await command.cashPayment({ amount: 1000, tenderedAmount: 1000 });
 - With `tenderedAmount` the POS never opens its own change UI; without it (and
   without the deprecated flag) cash is taken as exact tender.
 - Insufficient `tenderedAmount` (below the rounded charge) fails the payment.
+- With a `tip`, the bill and the tip are rounded TOGETHER: the charge is
+  `amount + tip` rounded once, and the tip itself stays exact on the payment
+  (whatever the rounding moves comes off or onto the bill). `tenderedAmount`
+  must cover that charge, and `change` is what is left. Bill 47.38 + tip 1.01
+  collects 48.40, not 48.41 — use `change` (or `cashRounding`) rather than
+  working change out yourself.
+- A host older than tips on payment commands ignores `tip` and returns no `tip`
+  field: check `response.tip` before telling the customer their tip was taken.
+- A `tip` cannot be combined with the deprecated `openChangeCalculator` (without
+  `tenderedAmount`): that calculator works the change out from the cart alone and
+  would hand the tip back as change. The call is refused — send `tenderedAmount`.
+- The response's `tip` is the tip RECORDED on this payment, read back from the
+  saved order — not an echo of what you sent.
+- A `tip` skips the POS's own tip prompt and is recorded even when tips are
+  switched off for the company. It is stored on the payment exactly like a
+  card tip (`paymentMethods[].tip`), beside `amount`, never inside it.
+- On a split payment the tip belongs to the leg it was paid on and does not
+  reduce the remaining balance.
 - If the deprecated change-calculator modal is cancelled, the promise resolves
   normally (`success: true`, `order: null`, `saleFinalized: false`) rather
   than rejecting — check `saleFinalized`/`order`, not just for a thrown error.
@@ -96,4 +143,5 @@ resolves with `success: false`.
   negative value still throws).
 - `checkoutFulfillmentTarget` is set to a value that isn't a valid fulfillment
   state.
-- `tenderedAmount` is below the (rounded) charge.
+- `tenderedAmount` is below the (rounded) charge plus the tip.
+- `tip.amount` is not 0 or a positive integer.
