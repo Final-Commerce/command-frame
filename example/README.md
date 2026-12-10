@@ -53,6 +53,14 @@ const result = await command.exampleFunction({
 
 // Get products
 const products = await command.getProducts({});
+// Sorted before paging, by name, sku, barcode, status or createdAt
+await command.getProducts({ sort: { field: 'name' }, limit: 50, offset: 50 });
+// POS only: inactive and draft products too (only active without query.status)
+await command.getProducts({ query: { status: { $in: ['active', 'inactive', 'draft'] } }, sort: { field: 'status' } });
+// Manage's product list filters: source and tax type
+await command.getProducts({ query: { taxType: { $in: ['food'] } } });
+// POS only: another outlet's catalogue, and what is sold out there
+await command.getProducts({ outletId: 'outlet-456', unavailableAt: 'outlet-456' });
 
 // Get customers (with pagination)
 const customers = await command.getCustomers({
@@ -122,6 +130,76 @@ await command.addProductNote({ note: 'Customer requested extra packaging' });
 await command.addProductFee({ amount: 500, label: 'Service Fee', applyTaxes: true }); // minor units
 await command.adjustInventory({ amount: '10', stockType: 'add' });
 
+// Products (money in integer minor units)
+const { product } = await command.saveProduct({
+  fields: { name: 'House Blend Coffee', taxType: 'basic_food' }, // an active automatic tax type
+  variants: {
+    add: [
+      {
+        name: '250 g',
+        price: 1299,
+        manageStock: true,
+        inventory: [{ outletId: 'outlet-123', stock: 24 }], // opening stock
+        attributes: [{ name: 'Size', value: '250 g' }],
+      },
+      { name: '1 kg', price: 3999, manageStock: true, attributes: [{ name: 'Size', value: '1 kg' }] },
+    ],
+  },
+});
+await command.saveProduct({
+  productId: product._id,
+  fields: { name: 'House Blend', taxExceptions: [{ place: 'CA-QC', skip: ['CA-QC-QST'] }] },
+  variants: { change: [{ _id: 'variant-123', changes: { price: 1399 } }] },
+  outlets: ['outlet-123'], // sold only here
+});
+await command.getProductVisibility({ productId: product._id });
+await command.deleteProduct({ productId: product._id });
+
+// Variants
+await command.getProductVariants({ productId: 'product-123' });
+await command.saveProduct({
+  productId: 'product-123',
+  variants: {
+    change: [
+      { _id: 'variant-123', changes: { sku: 'NEW-SKU' } },
+      { _id: 'variant-456', changes: { stockVariantId: 'variant-123' } }, // sells from variant-123's stock
+    ],
+  },
+});
+await command.previewVariants({
+  selectedOptions: [{ name: 'Size', values: ['S', 'M'] }],
+  defaults: { price: 2500, outletIds: [] },
+});
+const { changes } = await command.computeVariantChanges({ original: loadedVariants, edited: editedVariants });
+await command.saveProduct({ productId: 'product-123', variants: { change: changes } });
+
+// Stock
+await command.getInventory({ productId: 'product-123' });
+await command.adjustInventory({
+  variantId: 'variant-123',
+  amount: '12',
+  stockType: 'add',
+  specificAction: 'STOCK_RECEIVED',
+});
+await command.getStockHistory({ productId: 'product-123', limit: 20 });
+
+// Product setup: unit, unitFamily, modifier, bookingRuleSet, bookingResource, category, attribute, customStockAction
+const { record: milk } = await command.saveProductSetup({
+  type: 'modifier',
+  fields: { name: 'Milk', selectionType: 'single', choices: [{ name: 'Oat', price: 75 }] },
+});
+await command.saveProductSetup({ type: 'modifier', id: milk._id, fields: { name: 'Milk choice' } }); // edit
+await command.saveProductSetup({ type: 'category', fields: { name: 'Hot Drinks' } });
+await command.getProductSetup({ type: 'unit' }); // includes the units that ship with the platform
+await command.deleteProductSetup({ type: 'modifier', id: milk._id });
+// A company's own stock adjustment reason: create, rename, delete (list them with getCustomStockActions)
+const { record: loan } = await command.saveProductSetup({
+  type: 'customStockAction',
+  fields: { name: 'Exhibition loan', baseAction: 'REMOVE' },
+});
+await command.saveProductSetup({ type: 'customStockAction', id: loan._id, fields: { name: 'Loan' } });
+await command.deleteProductSetup({ type: 'customStockAction', id: loan._id });
+
 // Order Actions
 await command.addOrderNote({ note: 'Delivery by 3pm' });
 await command.addCartFee({ amount: 500, label: 'Processing Fee' }); // minor units
@@ -166,6 +244,8 @@ console.log('Tip recorded:', cashWithTip.tip ?? 'not supported by this POS');
 
 await command.tapToPayPayment({ amount: balanceDue });
 await command.terminalPayment({ amount: balanceDue, tip: { amount: 0 } }); // customer already declined
+// One card button for any station: the POS picks a connected Bluetooth reader, then the cloud terminal, then Tap to Pay
+const { reader } = await command.cardPayment({ amount: balanceDue });
 await command.vendaraPayment({ amount: balanceDue });
 await command.partialPayment({ amount: 2500, isPercent: false }); // minor units
 
@@ -211,6 +291,42 @@ await command.removeCustomerFromCart();
 await command.goToStationHome();
 await command.goToPage({ pageId: 'page-123' });
 await command.openCashDrawer();
+
+// Cash Drawer (amounts in integer minor units)
+await command.addCash({ amount: 2500, note: 'Float top-up' });
+await command.removeCash({ amount: 1000, note: 'Bank drop' });
+await command.openCashDrawer({ log: true, note: 'Gave change' }); // opens and adds a line to the cash ledger
+const { entries } = await command.getCashTransactions({ limit: 20 });
+const { balance, openingAmount } = await command.getCashDrawerBalance();
+const { policy } = await command.getCashDrawerSetting(); // 'everySale' | 'never' | null
+
+// Expenses (saved by the server: needs a connection)
+const { defaultCategories, ownCategories, paymentMethods } = await command.getExpenseOptions();
+const { receipt } = await command.uploadExpenseReceipt({ base64, filename: 'gas.jpg' }); // optional
+await command.recordExpense({
+  spentOn: '2026-12-07',
+  grossAmountMinor: 6437,
+  defaultCategoryKey: defaultCategories[0].key,
+  payee: 'Shell',
+  paymentMethod: 'Cash',
+  receiptIds: [receipt._id],
+});
+
+// Return requests on online orders (answered by the server: needs a connection)
+const { returnRequests } = await command.getReturnRequests({ status: 'requested' });
+await command.acceptReturnRequest({ id: returnRequests[0].id }); // does not refund: refund the order as usual
+await command.declineReturnRequest({ id: returnRequests[1].id, reason: 'Past the 30 day return window' });
+
+// Media (needs a connection): upload a file, then put its url in a product's images with saveProduct
+const { url } = await command.uploadMedia({ base64, filename: 'photo.jpg', mimeType: 'image/jpeg' });
+
+// Time Clock (always the signed-in employee)
+const { status } = await command.getTimeClockStatus(); // 'out' | 'clocked-in' | 'on-break'
+await command.clockIn();
+await command.startBreak();
+await command.endBreak();
+await command.clockOut();
+const { employees } = await command.getClockedInEmployees(); // everyone with an open shift
 await command.openPopup({ popupId: 'popup-123' });
 await command.showNotification({ message: 'Order completed!' });
 await command.toggleSlideOut({ slideOutId: 'slideout-123' });

@@ -40,13 +40,17 @@ interface GetProductsParams {
   query?: {
     name?: string | { $regex?: string; $options?: string };
     sku?: string | { $regex?: string; $options?: string };
-    status?: string;
+    status?: GetProductsStatus | { $in?: GetProductsStatus[]; $ne?: GetProductsStatus }; // 'active' | 'inactive' | 'draft'
     /** `simple` | `variable` | `booking`. Naming it switches off the bookable-service exclusion. */
     productType?: string | { $in?: string[]; $ne?: string };
     categories?: string | { $in?: string[] };
     tags?: string | { $in?: string[] };
     supplier?: string;
     externalId?: string;
+    /** Where the product came from (an integration's name). */
+    source?: string | { $in?: string[] };
+    /** Automatic tax type key set on the product itself. */
+    taxType?: string | { $in?: string[] };
     /** `true` = flagged only; `false` = not flagged (missing counts). Switches off the default exclusion. */
     notSoldInPos?: boolean;
     /** `true` = flagged only; `false` = sold online (missing counts). */
@@ -55,6 +59,12 @@ interface GetProductsParams {
   };
   /** Also return products with the channel's flag (`notSoldInPos` on a till, `notSoldOnline` on a storefront). Defaults to false. */
   includeUnlisted?: boolean;
+  /** Orders every match before paging. */
+  sort?: { field: 'name' | 'sku' | 'barcode' | 'createdAt'; direction?: 'asc' | 'desc' };
+  /** POS only: read this outlet's catalogue instead of the station's own. */
+  outletId?: string;
+  /** POS only: only products with a variant marked unavailable at one of these outlets. */
+  unavailableAt?: string | string[];
   offset?: number;
   limit?: number;
 }
@@ -64,7 +74,14 @@ interface GetProductsParams {
 
 A query object to filter products. The actual supported query operators depend on the database implementation (MongoDB/mongoose vs LokiJS/IndexedDB).
 
-**Note:** The handler always restricts results to `status: 'active'` products, regardless of any `status` value passed here — draft and inactive products are never returned by this command.
+**Note — status.** Leave `query.status` out and only `active` products are returned, as before. Name it and it is used as written (POS only), so a product list can show inactive and draft products too. It takes one status (`active`, `inactive`, `draft`), `{ $in: [...] }` or `{ $ne: ... }`. Any other value is refused. On a website only active products are ever returned.
+
+```typescript
+getProducts({ query: { status: 'inactive' } }); // inactive only
+getProducts({ query: { status: { $in: ['active', 'inactive', 'draft'] } }, sort: { field: 'status' } }); // all, by status
+```
+
+`addProductToCart` does not check a product's status, so a flow that lists inactive or draft products decides itself whether staff can sell them.
 
 **Note:** When `query.sku` (or a `sku` field inside a `$or` branch) is supplied, the handler also matches it against variant SKUs and against the product's `barcode` field (case-insensitive) — not just the product-level `sku` field. This means a scanned barcode or a variant-level SKU will still return the parent product.
 
@@ -78,6 +95,43 @@ getProducts({ query: { notSoldInPos: true } }); // only products not sold at the
 #### `includeUnlisted` (optional)
 
 `true` also returns products with the channel's flag (`notSoldInPos` on a till, `notSoldOnline` on a storefront), keeps flagged variants in `variants[]` and keeps products whose every variant is flagged. Defaults to `false`. It does not make them sellable — `addProductToCart` and `addBookingToCart` still refuse them. Without it, the variant stripping applies whatever the query says.
+
+#### `sort` (optional)
+
+Orders every matching product before `offset` and `limit` are applied, so page 2 continues where page 1 stopped.
+
+```typescript
+getProducts({ sort: { field: 'name' }, limit: 50, offset: 50 }); // second page, A to Z
+getProducts({ sort: { field: 'createdAt', direction: 'desc' } }); // newest first
+```
+
+- `field` is `name`, `sku`, `barcode`, `status` or `createdAt`. `direction` is `asc` (default) or `desc`.
+- The product's own field is read. A variable product keeps its SKUs and barcodes on its variants, so it usually has none of its own.
+- Text ignores case, and `Item 2` comes before `Item 10`. On a POS a product without the field comes last in either direction.
+- `status` orders active, draft, inactive. Only active products are returned unless `query.status` asks for the others, so sort by status together with it.
+- On a website the Final POS public API sorts by `name`, `sku`, `barcode` and `createdAt`, and `total` comes back. There a product without a SKU or barcode comes first ascending and last descending. A sort by `status` is answered from the host's local copy, with no `total` (a website only lists active products).
+
+#### `query.source` and `query.taxType` (optional)
+
+The same filters as Manage's product list. `source` is where the product came from (an integration's name). `taxType` is the automatic tax type key set on the product itself; a product that inherits its type from a category is not matched. Each takes one value or `{ $in: [...] }`.
+
+```typescript
+getProducts({ query: { taxType: { $in: ['food', 'alcohol'] } } });
+```
+
+#### `outletId` (optional, POS only)
+
+Reads the catalogue of another outlet instead of the station's own: the products assigned to that outlet and not hidden there, with `variant.unavailable` and `variant.stockAtOutlet` read for it. Use an `_id` from `getOutlets`. Left out = the station's outlet, as before. The cart still sells from the station's own outlet.
+
+#### `unavailableAt` (optional, POS only)
+
+Only products with at least one variant marked unavailable ("sold out", see `setVariantUnavailable`) at one of these outlets. One outlet id or a list. Combine it with `outletId` to list what is sold out at another outlet:
+
+```typescript
+getProducts({ outletId, unavailableAt: outletId });
+```
+
+On a website `outletId` and `unavailableAt` are refused: a storefront reads its own outlet.
 
 #### `offset` (optional)
 
@@ -450,15 +504,17 @@ If no products match the query, the handler returns an empty array — this is a
 }
 ```
 
+The handler throws when `sort`, `query.status`, `outletId` or `unavailableAt` is malformed (an unknown sort field, an unknown status, an id that is not a string), and when `outletId` or `unavailableAt` is sent on a website.
+
 The handler does not catch or swallow errors. If the underlying query fails (e.g. a database or sync error), the returned promise rejects and the error propagates to the caller.
 
 ## Notes
 
 - Results are limited to 100 products per request by default; a website accepts at most 250 per request
 - Deleted products (`isDeleted: true`) are automatically excluded
-- Only products with `status: 'active'` are returned — draft and inactive products are excluded, even if requested via `query.status`
+- Only products with `status: 'active'` are returned unless `query.status` names other statuses (POS only)
 - Products with the channel's flag (`notSoldInPos` on a till, `notSoldOnline` on a storefront) are excluded unless `includeUnlisted: true`; so are products whose every variant has it, and flagged variants are stripped from `variants[]`
-- Results are scoped to the currently active outlet: products not assigned to that outlet, or explicitly hidden there via catalog visibility, are excluded
+- Results are scoped to the currently active outlet, or to `outletId` when it is sent: products not assigned to that outlet, or explicitly hidden there via catalog visibility, are excluded
 - Variants are included in the response; soft-deleted variants (sync tombstones) are stripped out before the response is returned
 
 ### Composite choices carry their modifiers

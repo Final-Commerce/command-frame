@@ -15,7 +15,12 @@ export type SectionId =
   | 'outlet'
   | 'station'
   | 'session'
+  | 'cash-drawer'
+  | 'expenses'
+  | 'media'
+  | 'time-clock'
   | 'refunds'
+  | 'return-requests'
   | 'payments'
   | 'split-payments'
   | 'system'
@@ -31,7 +36,11 @@ export type SectionId =
   | 'tips-time-clock'
   | 'variants'
   | 'transactions'
-  | 'attributes';
+  | 'attributes'
+  | 'save-product'
+  | 'variant-setup'
+  | 'stock'
+  | 'setup';
 
 interface SidebarProps {
   activeSection: SectionId;
@@ -58,7 +67,12 @@ const sections: Section[] = [
   { id: 'outlet', label: 'Outlet' },
   { id: 'station', label: 'Station' },
   { id: 'session', label: 'Session' },
+  { id: 'cash-drawer', label: 'Cash Drawer' },
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'media', label: 'Media' },
+  { id: 'time-clock', label: 'Time Clock' },
   { id: 'refunds', label: 'Refunds' },
+  { id: 'return-requests', label: 'Return Requests' },
   { id: 'payments', label: 'Payments' },
   { id: 'split-payments', label: 'Split Payments' },
   { id: 'system', label: 'System' },
@@ -75,6 +89,10 @@ const sections: Section[] = [
   { id: 'variants', label: 'Variants' },
   { id: 'transactions', label: 'Transactions' },
   { id: 'attributes', label: 'Attributes' },
+  { id: 'save-product', label: 'Save Product' },
+  { id: 'variant-setup', label: 'Variant Setup' },
+  { id: 'stock', label: 'Stock' },
+  { id: 'setup', label: 'Product Setup: units, modifiers, booking, categories' },
 ];
 
 export function Sidebar({ activeSection, onSectionChange }: SidebarProps) {

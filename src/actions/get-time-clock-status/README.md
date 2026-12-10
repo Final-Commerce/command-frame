@@ -5,10 +5,11 @@ in, or on break, and since when.
 
 **Action label:** a control whose press calls `getTimeClockStatus` carries `data-final-action="get-time-clock-status"`.
 
-**This command is READ-ONLY by design.** There are no `clockIn` / `clockOut`
-/ `startBreak` / `endBreak` commands in this library; time clock actions
-themselves are not part of this contract. Use this to read the current state
-for display (a badge, a shift timer, a break banner).
+This command only reads. Use it to show the current state (a badge, a shift
+timer, a break banner). To change it, call [clockIn](../clock-in/README.md),
+[clockOut](../clock-out/README.md), [startBreak](../start-break/README.md) or
+[endBreak](../end-break/README.md), which each return this same shape. For the
+whole team, call [getClockedInEmployees](../get-clocked-in-employees/README.md).
 
 ## Parameters
 
