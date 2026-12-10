@@ -1041,6 +1041,9 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlanView[] = [
     unitAmount: 7500,
     currency: CurrencyCode.USD,
     recurring: { interval: 'week', intervalCount: 1 },
+    unavailable: null,
+    // The composite line, once per portion.
+    portionsToPick: Array.from({ length: 3 }, () => ({ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id })),
   },
 ];
 /** Nothing hidden by default; `setMockDatabase({ catalogVisibility })` hides products at an outlet. */

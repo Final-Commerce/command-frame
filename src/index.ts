@@ -84,6 +84,7 @@ import { getCheckoutStatus } from './actions/get-checkout-status/action';
 import { getShopperAccount } from './actions/get-shopper-account/action';
 import { getSubscriptionPlans } from './actions/get-subscription-plans/action';
 import { createSubscription } from './actions/create-subscription/action';
+import { addSubscriptionPlanToCart } from './actions/add-subscription-plan-to-cart/action';
 import { resendSubscriptionPaymentLink } from './actions/resend-subscription-payment-link/action';
 import { requestShopperCode } from './actions/request-shopper-code/action';
 import { signInShopper } from './actions/sign-in-shopper/action';
@@ -281,6 +282,7 @@ export const command = {
   getCheckoutStatus,
   getShopperAccount,
   getSubscriptionPlans,
+  addSubscriptionPlanToCart,
   createSubscription,
   resendSubscriptionPaymentLink,
   requestShopperCode,
@@ -773,6 +775,11 @@ export type {
   GetSubscriptionPlansResponse,
   SubscriptionPlanView,
 } from './actions/get-subscription-plans/types';
+export type {
+  AddSubscriptionPlanToCart,
+  AddSubscriptionPlanToCartParams,
+  AddSubscriptionPlanToCartResponse,
+} from './actions/add-subscription-plan-to-cart/types';
 export type {
   CreateSubscription,
   CreateSubscriptionParams,

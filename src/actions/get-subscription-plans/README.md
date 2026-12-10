@@ -20,7 +20,9 @@ None.
     lines: { variantId: string; quantity: number }[]; // per period
     unitAmount: number; // minor units of `currency`, the price of one period
     currency: string;
-    recurring: { interval: 'day' | 'week' | 'month' | 'year'; intervalCount: number };
+    recurring: { interval: 'minute' | 'day' | 'week' | 'month' | 'year'; intervalCount: number };
+    unavailable: string | null; // null: sold on this till; otherwise the sentence why not
+    portionsToPick: { variantId: string }[]; // one per composite portion to pick for; [] when unavailable
   }[];
   products: CFProduct[]; // as getProducts serves them here; a composite carries `composite`
   timestamp: string;
@@ -29,9 +31,14 @@ None.
 
 - Only **active** plans are returned. A switched-off plan keeps serving the subscriptions already on it, but is not
   offered for new ones.
-- `products` holds the lines' products exactly as `getProducts` would serve them on this till. A line whose variant
-  is in none of them cannot be sold here (the product is inactive, not sold in POS, hidden at this outlet or deleted):
-  show the line as not sellable here and keep the plan from being sold — do not drop the line.
+- `unavailable`: `null` when this till sells the plan; otherwise the sentence why not — show it and keep the plan from
+  being chosen. Today: a line's product is not among this till's products (inactive, not sold in POS, hidden at this
+  outlet or deleted). The flow decides nothing itself.
+- `portionsToPick`: the portions the cashier picks for, in plan line order — each composite line repeated `quantity`
+  times; a simple product line takes none. Open the composite picker for each, and send each portion's picks back as a
+  `picksSnapshot` entry (`{ variantId, quantity: 1, picks }`) to `createSubscription`. Empty when `unavailable`.
+- `products` holds the lines' products exactly as `getProducts` would serve them on this till: the name to show and,
+  for a composite, `composite` for the picker.
 
 ## Usage
 
@@ -41,7 +48,9 @@ import { command } from '@final-commerce/command-frame';
 const { success, reason, plans, products } = await command.getSubscriptionPlans();
 if (!success) return showError(reason);
 const plan = plans[0];
+if (plan.unavailable) return showNotSold(plan.unavailable);
 const productOf = (variantId: string) => products.find((p) => p.variants.some((v) => v._id === variantId));
+const portions = plan.portionsToPick.map(({ variantId }) => ({ variantId, picks: null })); // one picker each
 const price = formatMoney(plan.unitAmount); // the plan's price, never a sum of the lines
 ```
 

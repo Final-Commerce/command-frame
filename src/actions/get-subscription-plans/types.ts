@@ -13,6 +13,13 @@ export interface SubscriptionPlanView {
   currency: string;
   /** One period: `intervalCount` × `interval` (1 × week = weekly). */
   recurring: { interval: SubscriptionPlanInterval | `${SubscriptionPlanInterval}`; intervalCount: number };
+  /** null: this till sells the plan. Otherwise the sentence why not (a line's product is not sold here). */
+  unavailable: string | null;
+  /**
+   * One entry per portion the cashier picks for: each composite line repeated `quantity` times, in plan line order;
+   * a simple line takes none. Empty when `unavailable`. Send each portion's picks back as a picksSnapshot entry.
+   */
+  portionsToPick: { variantId: string }[];
 }
 
 export type GetSubscriptionPlansParams = Record<string, never>;
@@ -25,8 +32,7 @@ export interface GetSubscriptionPlansResponse {
   plans: SubscriptionPlanView[];
   /**
    * The products of the plans' lines as `getProducts` serves them on this till (a composite carries `composite`, ready
-   * for the picker). A line whose variant is in none of them cannot be sold here (inactive, not sold in POS, hidden at
-   * this outlet or deleted) — show that, do not drop the line.
+   * for the picker; its name to show). Whether a plan can be sold here is the plan's `unavailable` — read that.
    */
   products: CFProduct[];
   timestamp: string;
