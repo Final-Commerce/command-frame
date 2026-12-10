@@ -89,6 +89,10 @@ The library provides a `command` namespace object containing all available comma
 - **[getCashChange](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-cash-change/README.md)** - What a cash tender gives back, computed by the till (after cash rounding)
 - **[getOrdersSummary](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-orders-summary/README.md)** - Order count, total and completed/refunded shares for the getOrders filters, from the till
 - **[createPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-payment-link/README.md)** - Create a hosted payment link for the current cart and text/email it to the customer (Adyen-only)
+- **[getSubscriptionPlans](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-subscription-plans/README.md)** - The active subscription plans (own price per period) and their lines' products as this till serves them
+- **[addSubscriptionPlanToCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-subscription-plan-to-cart/README.md)** - Ring period 1 of a plan up in the cart on its own (`createSubscription` already does it)
+- **[createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)** - Subscribe the cart's customer to a plan: the plan is rung up and the cart becomes period 1's order, paid by link (`firstPayment: { method: 'link' }`) or on the station's terminal (`method: 'terminal'`) — ask the merchant which; the card is stored
+- **[resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)** - Send a subscription's period-1 payment link again when the email or SMS did not go out (same live link)
 - **[chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)** - Charge a keyed (card-not-present) MOTO sale for the current cart (Adyen-only)
 - **[startCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-checkout/README.md)** - Take an ONLINE payment on a published website: create the server-priced order and mount the provider's hosted card fields (the only tender available on a storefront)
 - **[resumeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resume-checkout/README.md)** - Finish an online checkout the shopper was redirected away from (3-D Secure, bank apps, wallets); call it on every page load of your checkout screen
@@ -474,6 +478,22 @@ Previews the company's cash-rounding setting for an amount (defaults to the cart
 ### [createPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-payment-link/README.md)
 
 Creates a hosted payment link for the current cart and texts or emails it to the customer. Exactly one of `email`/`phone` is required. The station creates the order (`unpaid × in_progress`) before the link is requested; the cart is cleared on success, and voided-but-kept on a failed send so the cashier can retry. Adyen-only.
+
+### [getSubscriptionPlans](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-subscription-plans/README.md)
+
+The merchant's active subscription plans — lines, the plan's own `unitAmount` per period, `recurring` — and the lines' products exactly as `getProducts` serves them here. Each plan carries `unavailable` (why it cannot be sold on this till; `null` = it can) and `portionsToPick` (the composite portions the cashier picks for) — show them, do not work them out.
+
+### [addSubscriptionPlanToCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-subscription-plan-to-cart/README.md)
+
+Rings period 1 of a plan (`planId`) up in the cart from `picksSnapshot`. `createSubscription` rings the plan up itself — do not call this before it: the same plan would be in the cart twice. One line per portion (`quantity: 1`) — a composite with its picks, or a simple product; the host splits the plan's `unitAmount` over them by their catalogue prices and adds each portion's own extra charges on top. The flow sends no price. Returns the lines' `internalIds`; a refusal leaves the cart unchanged. Only plans whose subscriber takes all lines, for now; a bookable service line is refused (no date and time).
+
+### [createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)
+
+Subscribes the cart's customer (`customerId`) to a plan, with `picksSnapshot` — period 1's composite picks per portion. The host rings the plan up in the cart itself. `email` is optional: only for a customer without one (the host saves it to the customer); the link goes to the customer's own email, returned as `linkEmail`. `firstPayment` is `{ method: 'link' }` or `{ method: 'terminal' }` (tap the card on the station's terminal) — ask the merchant which. The current cart becomes period 1's unpaid order; returns `subscriptionId`, `status` (`incomplete` until period 1 is paid), `orderId` and `firstPayment` `{ status: 'linkReady' | 'success', paymentLink?, delivery? }`. A link: wait for the order's `order-updated` with `paymentState: 'paid'`; the terminal: the order is paid on return. A refusal (or a refused card) voids the order and takes the plan's lines back out of the cart, the rest of the cart stays; an unconfirmed subscription leaves the order and names it in `reason`.
+
+### [resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)
+
+Sends period 1's payment link of a subscription (`subscriptionId`) again when `createSubscription` answered `delivery.email` or `sms` as `failed`. The same live link; no new link or order. Returns `firstPayment` with the new `delivery`.
 
 ### [chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)
 

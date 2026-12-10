@@ -82,6 +82,10 @@ import { resumeCheckout } from './actions/resume-checkout/action';
 import { getCheckoutStatus } from './actions/get-checkout-status/action';
 // Shopper account (store websites)
 import { getShopperAccount } from './actions/get-shopper-account/action';
+import { getSubscriptionPlans } from './actions/get-subscription-plans/action';
+import { createSubscription } from './actions/create-subscription/action';
+import { addSubscriptionPlanToCart } from './actions/add-subscription-plan-to-cart/action';
+import { resendSubscriptionPaymentLink } from './actions/resend-subscription-payment-link/action';
 import { requestShopperCode } from './actions/request-shopper-code/action';
 import { signInShopper } from './actions/sign-in-shopper/action';
 import { signOutShopper } from './actions/sign-out-shopper/action';
@@ -279,6 +283,10 @@ export const command = {
   resumeCheckout,
   getCheckoutStatus,
   getShopperAccount,
+  getSubscriptionPlans,
+  addSubscriptionPlanToCart,
+  createSubscription,
+  resendSubscriptionPaymentLink,
   requestShopperCode,
   signInShopper,
   signOutShopper,
@@ -765,6 +773,31 @@ export type {
   ShopperAccountView,
   ShopperAddressView,
 } from './actions/get-shopper-account/types';
+export type {
+  GetSubscriptionPlans,
+  GetSubscriptionPlansParams,
+  GetSubscriptionPlansResponse,
+  SubscriptionPlanView,
+} from './actions/get-subscription-plans/types';
+export type {
+  AddSubscriptionPlanToCart,
+  AddSubscriptionPlanToCartParams,
+  AddSubscriptionPlanToCartResponse,
+} from './actions/add-subscription-plan-to-cart/types';
+export type {
+  CreateSubscription,
+  CreateSubscriptionParams,
+  CreateSubscriptionResponse,
+  SubscriptionPicksLine,
+  SubscriptionPaymentLink,
+  SubscriptionFirstPayment,
+  SubscriptionFirstPaymentMethod,
+} from './actions/create-subscription/types';
+export type {
+  ResendSubscriptionPaymentLink,
+  ResendSubscriptionPaymentLinkParams,
+  ResendSubscriptionPaymentLinkResponse,
+} from './actions/resend-subscription-payment-link/types';
 export type {
   RequestShopperCode,
   RequestShopperCodeParams,
