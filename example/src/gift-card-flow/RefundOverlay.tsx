@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { renderClient as command } from '@final-commerce/command-frame';
-import { messageOf, type Money } from './money';
+import { CARD_NOT_SOLD, messageOf, refundFailureMessage, type Money } from './money';
 import { useToast } from './toast';
 
 /**
@@ -9,8 +9,18 @@ import { useToast } from './toast';
  * be a different card than the one used to pay, and a number that is not a card yet becomes one.
  *
  * What changed underneath: this screen credits nothing. It hands the card number to the refund,
- * and the till credits the card once the refund is recorded.
+ * and the till credits the card once the refund is recorded. A card printed with a fixed value and
+ * not sold yet takes no refund: the lookup says so up front, and the host refuses the refund
+ * (`card-not-sold`) before anything is recorded if the cashier goes ahead anyway.
  */
+/** What "Look up card" found. */
+interface Looked {
+  /** The card's balance, or null for a number that is no card yet. */
+  balance: number | null;
+  /** A card not sold yet: `open` takes the refund and goes live; `printed` (a fixed value) takes none. */
+  unsold?: 'open' | 'printed';
+}
+
 export function RefundOverlay({
   money,
   amount,
@@ -28,12 +38,17 @@ export function RefundOverlay({
 }) {
   const toast = useToast();
   const [cardInput, setCardInput] = useState('');
-  /** After "Look up card": the balance of an existing card, or null for a new one. */
-  const [looked, setLooked] = useState<{ balance: number | null } | null>(null);
+  /**
+   * After "Look up card": the balance of an existing card (null for a new one), and what a card not
+   * sold yet is: `open` (the refund makes it live) or `printed` (it takes no refund).
+   */
+  const [looked, setLooked] = useState<Looked | null>(null);
+  /** The host's refusal of the last attempt, shown under the field until the number changes. */
+  const [refusal, setRefusal] = useState<string | null>(null);
   const [applying, setApplying] = useState(false);
   const creditLabel = money.format(amount);
 
-  const lookupCard = async (): Promise<{ balance: number | null } | undefined> => {
+  const lookupCard = async (): Promise<Looked | undefined> => {
     const cardNumber = cardInput.trim();
     if (!cardNumber) {
       toast.error('Enter a card number.');
@@ -45,7 +60,12 @@ export function RefundOverlay({
         toast.error(answer.reason || 'Lookup failed');
         return undefined;
       }
-      const found = { balance: answer.success ? answer.card.balance : null };
+      const found: Looked = answer.success
+        ? {
+            balance: answer.card.balance,
+            unsold: answer.card.status !== 'unsold' ? undefined : answer.card.faceValue ? 'printed' : 'open',
+          }
+        : { balance: null };
       setLooked(found);
       return found;
     } catch (error) {
@@ -58,10 +78,11 @@ export function RefundOverlay({
     const cardNumber = cardInput.trim();
     if (!cardNumber) return toast.error('Enter a card number.');
     setApplying(true);
+    setRefusal(null);
     try {
       // Was it a card before the refund? Only to word the message; the refund does not depend on it.
       const before = await command.getGiftCard({ cardNumber }).catch(() => null);
-      const existed = !!before && before.success;
+      const existed = !!before && before.success && before.card.status !== 'unsold';
       await onConfirm(cardNumber);
       const after = await command.getGiftCard({ cardNumber }).catch(() => null);
       const balance = after && after.success ? money.format(after.card.balance) : null;
@@ -71,7 +92,10 @@ export function RefundOverlay({
           : `New card created and credited ${creditLabel}.${balance ? ` Balance: ${balance}.` : ''}`,
       );
     } catch (error) {
-      toast.error(messageOf(error) || 'Could not credit gift card');
+      // Nothing was recorded. A card that takes no refund is said under the field too.
+      const message = refundFailureMessage(error) || 'Could not credit gift card';
+      if (messageOf(error).startsWith(CARD_NOT_SOLD)) setRefusal(message);
+      toast.error(message);
     } finally {
       setApplying(false);
     }
@@ -106,12 +130,27 @@ export function RefundOverlay({
               onChange={(event) => {
                 setCardInput(event.target.value);
                 setLooked(null);
+                setRefusal(null);
               }}
               onKeyDown={(event) => event.key === 'Enter' && void lookupCard()}
             />
-            {looked && (
+            {refusal && (
+              <p role="alert" className="gcf-field-error">
+                {refusal}
+              </p>
+            )}
+            {looked?.unsold === 'printed' && !refusal && (
+              <p role="alert" className="gcf-field-error">
+                This card has not been sold yet, so a refund can&apos;t go onto it. Use another card.
+              </p>
+            )}
+            {looked && looked.unsold !== 'printed' && (
               <p className="gcf-muted">
-                {looked.balance !== null ? (
+                {looked.unsold === 'open' ? (
+                  <>
+                    Not sold yet — the refund makes it live with a balance of <strong>{creditLabel}</strong>.
+                  </>
+                ) : looked.balance !== null ? (
                   <>
                     Existing card — current balance <strong>{money.format(looked.balance)}</strong>. After refund:{' '}
                     <strong>{money.format(looked.balance + amount)}</strong>.
@@ -128,7 +167,7 @@ export function RefundOverlay({
               <button
                 type="button"
                 className="gcf-btn"
-                disabled={applying || !cardInput.trim()}
+                disabled={applying || !cardInput.trim() || looked?.unsold === 'printed'}
                 onClick={() => void confirm()}
               >
                 {applying ? 'Crediting…' : `Credit ${creditLabel} and continue`}

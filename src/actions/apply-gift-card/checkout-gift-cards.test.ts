@@ -54,7 +54,10 @@ describe('paying a mock website order with a gift card', () => {
     published.push(event);
   });
   const start = () => mockStartCheckout({ container: '#card-fields' });
-  const applied = async (cardNumber: string) => (await mockApplyGiftCard({ cardNumber })) as ApplyGiftCardSuccess;
+  /** A demo card's PIN, as the shopper types it. */
+  const pinOf = (cardNumber: string) => MOCK_GIFT_CARDS.find((card) => card.cardNumber === cardNumber)?.pin;
+  const apply = (cardNumber: string) => mockApplyGiftCard({ cardNumber, pin: pinOf(cardNumber) });
+  const applied = async (cardNumber: string) => (await apply(cardNumber)) as ApplyGiftCardSuccess;
 
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -78,7 +81,7 @@ describe('paying a mock website order with a gift card', () => {
   });
 
   it('needs a started checkout', async () => {
-    await expect(mockApplyGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({
+    await expect(apply('GC-1000')).resolves.toMatchObject({
       success: false,
       code: 'checkout-not-started',
     });
@@ -142,24 +145,64 @@ describe('paying a mock website order with a gift card', () => {
       code: 'not-found',
       reason: 'No gift card matches that number and PIN.',
     });
-    await expect(mockApplyGiftCard({ cardNumber: 'GC-EMPTY' })).resolves.toMatchObject({ code: 'empty-card' });
+    await expect(apply('GC-EMPTY')).resolves.toMatchObject({ code: 'empty-card' });
     expect(MOCK_CHECKOUT.giftCards).toEqual([]);
 
     await applied('GC-2000');
     // The same card again has nothing left to hold.
-    await expect(mockApplyGiftCard({ cardNumber: 'GC-2000' })).resolves.toMatchObject({ code: 'empty-card' });
+    await expect(apply('GC-2000')).resolves.toMatchObject({ code: 'empty-card' });
     await applied('GC-1000');
-    await expect(mockApplyGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({ code: 'nothing-due' });
+    await expect(apply('GC-1000')).resolves.toMatchObject({ code: 'nothing-due' });
+  });
+
+  it('takes no card that has not been sold yet, with the same answer as an unknown one', async () => {
+    await start();
+    // Even with its PIN: a printed card is used online only once a till has sold it.
+    await expect(apply('GC-UNSOLD-25')).resolves.toMatchObject({
+      success: false,
+      code: 'not-found',
+      reason: 'No gift card matches that number and PIN.',
+    });
+    expect(MOCK_CHECKOUT.giftCards).toHaveLength(0);
+  });
+
+  it('takes a card only with its PIN, and says not-found for a missing or wrong one', async () => {
+    await start();
+    for (const pin of [undefined, '', '654321']) {
+      await expect(mockApplyGiftCard({ cardNumber: 'GC-1000', pin })).resolves.toMatchObject({
+        success: false,
+        code: 'not-found',
+        reason: 'No gift card matches that number and PIN.',
+      });
+    }
+    // A card with no PIN is an in-store card: not-found online too.
+    MOCK_GIFT_CARDS.push({ cardNumber: 'GC-STORE', balance: 1000 });
+    try {
+      await expect(mockApplyGiftCard({ cardNumber: 'GC-STORE', pin: '123456' })).resolves.toMatchObject({
+        code: 'not-found',
+      });
+    } finally {
+      MOCK_GIFT_CARDS.pop();
+    }
+    expect(MOCK_CHECKOUT.giftCards).toHaveLength(0);
+    // Typed with a space, as a printed PIN often is.
+    await expect(mockApplyGiftCard({ cardNumber: 'GC-1000', pin: '123 456' })).resolves.toMatchObject({
+      success: true,
+    });
   });
 
   it('takes at most three gift cards on one order', async () => {
-    MOCK_GIFT_CARDS.push({ cardNumber: 'GC-A', balance: 100 }, { cardNumber: 'GC-B', balance: 100 });
+    const demoCards = MOCK_GIFT_CARDS.length;
+    MOCK_GIFT_CARDS.push(
+      { cardNumber: 'GC-A', balance: 100, pin: '1111' },
+      { cardNumber: 'GC-B', balance: 100, pin: '2222' },
+    );
     try {
       await start();
       for (const cardNumber of ['GC-A', 'GC-B', 'GC-2000']) await applied(cardNumber);
-      await expect(mockApplyGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({ code: 'too-many-cards' });
+      await expect(apply('GC-1000')).resolves.toMatchObject({ code: 'too-many-cards' });
     } finally {
-      MOCK_GIFT_CARDS.splice(3);
+      MOCK_GIFT_CARDS.splice(demoCards);
     }
   });
 
@@ -168,7 +211,7 @@ describe('paying a mock website order with a gift card', () => {
       { externalId: 'egift-1', amount: 2500, metadata: { kind: 'egift', recipientEmail: 'a@b.co' } },
     ] as typeof MOCK_CART.nonRevenueItems;
     await start();
-    await expect(mockApplyGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({
+    await expect(apply('GC-1000')).resolves.toMatchObject({
       success: false,
       code: 'not-allowed-for-order',
     });

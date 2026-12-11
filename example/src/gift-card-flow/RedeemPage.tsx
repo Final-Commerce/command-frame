@@ -42,7 +42,11 @@ export function RedeemPage({
         setCard(null);
         return toast.error(answer.code === 'not-found' ? 'Gift card not found.' : answer.reason || 'Lookup failed');
       }
-      setCard({ ...answer.card, offline: answer.offline });
+      if (answer.card.status === 'unsold') {
+        setCard(null);
+        return toast.error('This card has not been sold yet. Sell it under Charge gift card first.');
+      }
+      setCard({ cardNumber: answer.card.cardNumber, balance: answer.card.balance, offline: answer.offline });
       onPaid(); // re-read the cart, so the amount to be paid is fresh
       setStep('redeem');
     } catch (error) {
@@ -70,6 +74,8 @@ export function RedeemPage({
         toast.error('There is no amount left to pay on this order.');
       } else if (paid.code === 'not-found') {
         toast.error('Gift card not found.');
+      } else if (paid.code === 'card-not-sold') {
+        toast.error('This card has not been sold yet. Sell it under Charge gift card first.');
       } else if (paid.code === 'payment-failed') {
         toast.error(
           paid.reversed

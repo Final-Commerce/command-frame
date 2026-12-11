@@ -61,6 +61,7 @@ try {
 - Throws an error if no refund details exist.
 - Throws an error if no items are selected for refund.
 - Throws `refund.partialNotAllowedOnUnfulfilled` when the order's fulfillment state is `draft`, `pending`, or `on_hold` — a partial refund requires an already-fulfilled order; void the order instead.
+- Throws `card-not-sold: This card has not been sold yet, so a refund can't go onto it.` when a gift card the refund would credit is printed with a fixed value and has not been sold yet. Nothing is recorded. Prefix-match `card-not-sold` and ask for another card (see recipe B below).
 
 ```typescript
 // Example of error when no items selected
@@ -111,7 +112,19 @@ back itself. `getRefundPlan` marks such a source `hostCredits: true` and
   card that paid.
 - Set `giftCard.referenceId` on its leg to land the money on another card. A
   number that is not a card yet becomes one, so confirm an unknown number with
-  the cashier before submitting.
+  the cashier before submitting. A card that has not been sold yet (`getGiftCard`
+  answers `status: 'unsold'`, a fresh card off the rack) is made live by the
+  refund when it is an open card.
+- **A card printed with a fixed value and not sold yet takes no refund.**
+  (`getGiftCard` answers `status: 'unsold'` with a `faceValue`.) The host refuses
+  the whole refund before anything is recorded or paid back, with an error whose
+  message starts `card-not-sold: ` ("This card has not been sold yet, so a refund
+  can't go onto it."). It checks every card the refund would credit, the one the
+  cashier named and, by default, the card that paid: as the server holds it
+  (a short wait), else as the till's copy holds it while offline. A number that
+  is no card yet is allowed, as before. Prefix-match `card-not-sold` and ask the
+  cashier for another card; a `voidOrder` that would return a deposit onto such a
+  card is refused the same way.
 - **Do not credit the card first, and reverse nothing.** The POS records the
   refund and then credits the card. If the till is offline the refund carries the
   credit to the server, which applies it when the refund syncs.

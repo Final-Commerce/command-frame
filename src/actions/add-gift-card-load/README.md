@@ -7,8 +7,23 @@ Nothing is put on the card here. The card is credited by the server when the **p
 card if the number is new and as a reload if the card exists. The flow does not say which: use `getGiftCard` first
 if you want to show the customer whether the card exists and what it holds.
 
-This works **offline**: it only changes the cart. A card sold while the till is offline can be spent on that till
-straight away; other tills see it once the order has synced.
+This works **offline**: it only changes the cart. A card sold while the device reports itself offline can be spent
+on that till straight away; other tills see it once the order has synced. A till that is connected (or only
+believes it is) waits for the server to credit the card, and the card's balance syncs down from there.
+
+## Cards not sold yet
+
+A shop that orders printed cards imports its supplier's list in the back office. Those cards are **not sold yet**
+(`getGiftCard` answers `status: 'unsold'`), and selling one at the till is its first load, booked as a sale:
+
+- **Printed with a fixed value** (`faceValue`): it is sold for exactly that amount, whatever the company's preset
+  amounts are. Any other amount is refused with `amount-not-face-value`, and the refusal carries `faceValue`.
+- **Open** (no `faceValue`): it is sold like a new card, for any amount the company's settings allow.
+
+A card the till's copy holds as live is a reload, and the server is not asked. Any other card is checked as the
+server holds it, waiting about 2 seconds at most, and as the till's copy holds it when the server does not answer.
+Once the sale is paid, the card is live. When the device reported itself offline at payment, the till's copy shows
+the card active with its balance at once; otherwise the till's copy changes when the server's card syncs down.
 
 The amount is not revenue: it is a liability until the card is spent. A gift-card line is not refundable.
 
@@ -22,7 +37,14 @@ The amount is not revenue: it is a liability until the card is spent. A gift-car
 
 ```typescript
 | { success: true; externalId: string; cardNumber: string; amount: number; label: string; timestamp: string }
-| { success: false; code: GiftCardRefusalCode; reason: string; timestamp: string }
+| {
+    success: false;
+    code: GiftCardRefusalCode;
+    reason: string;
+    balance?: number; // with invalid-amount, when the card would hold too much
+    faceValue?: number; // with amount-not-face-value
+    timestamp: string;
+  }
 ```
 
 `externalId` is the cart line's id. Remove the line with `removeNonRevenueItem({ externalId })`.
@@ -41,9 +63,10 @@ if (!line.success) showMessage(line.reason);
 
 The command does not throw. It resolves `{ success: false, code, reason }` with one of:
 
-| `code`                | When                                                                                                                                                                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid-card-number` | Empty, not text, or longer than 64 characters.                                                                                                                                                                                                                                                    |
-| `invalid-amount`      | Not a positive whole number of minor units; not one of the company's preset amounts when it does not allow a typed amount (see `getGiftCardSettings`); more than 10,000.00 (`1000000`); or a reload that would take the card over 10,000.00. In the last case `balance` says what the card holds. |
-| `already-in-cart`     | The cart already has a line for this card. Remove it to change the amount.                                                                                                                                                                                                                        |
-| `error`               | Anything else, such as a cart that can no longer be edited.                                                                                                                                                                                                                                       |
+| `code`                  | When                                                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid-card-number`   | Empty, not text, or longer than 64 characters.                                                                                                                                                                                                                                                    |
+| `invalid-amount`        | Not a positive whole number of minor units; not one of the company's preset amounts when it does not allow a typed amount (see `getGiftCardSettings`); more than 10,000.00 (`1000000`); or a reload that would take the card over 10,000.00. In the last case `balance` says what the card holds. |
+| `amount-not-face-value` | The card is printed with a fixed value and has not been sold yet: it is sold for exactly `faceValue`, which the refusal carries.                                                                                                                                                                  |
+| `already-in-cart`       | The cart already has a line for this card. Remove it to change the amount. Two quick taps for the same card add one line: the second is refused with this code.                                                                                                                                   |
+| `error`                 | Anything else, such as a cart that can no longer be edited.                                                                                                                                                                                                                                       |

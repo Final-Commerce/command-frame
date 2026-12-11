@@ -56,3 +56,15 @@ export function useMoney(): Money {
 
 /** A thrown command error, as a sentence to show. */
 export const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** What the host refuses a refund with when a card it would credit is printed and not sold yet. */
+export const CARD_NOT_SOLD = 'card-not-sold: ';
+
+/**
+ * A failed refund (or void) in words for the cashier. The host's `card-not-sold: ` refusal is
+ * shown without its code, and asks for another card.
+ */
+export function refundFailureMessage(error: unknown): string {
+  const message = messageOf(error);
+  return message.startsWith(CARD_NOT_SOLD) ? `${message.slice(CARD_NOT_SOLD.length)} Use another card.` : message;
+}

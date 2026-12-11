@@ -1,4 +1,4 @@
-import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
+import { MOCK_CART, MOCK_GIFT_CARDS, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
 import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
 import type { AddGiftCardLoad, AddGiftCardLoadParams, AddGiftCardLoadResponse } from './types';
 
@@ -21,7 +21,17 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
       'The amount must be a whole number of minor units, greater than zero.',
     );
   }
-  if (!MOCK_GIFT_CARD_SETTINGS.allowCustomAmount && !MOCK_GIFT_CARD_SETTINGS.presetAmounts.includes(amount)) {
+  // A printed card not sold yet goes for the value on it, whatever the presets are.
+  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  const faceValue = card?.status === 'unsold' ? card.faceValue : undefined;
+  if (faceValue) {
+    if (amount !== faceValue) {
+      return {
+        ...mockGiftCardRefusal('amount-not-face-value', `This card is sold for its printed value, ${faceValue}.`),
+        faceValue,
+      };
+    }
+  } else if (!MOCK_GIFT_CARD_SETTINGS.allowCustomAmount && !MOCK_GIFT_CARD_SETTINGS.presetAmounts.includes(amount)) {
     return mockGiftCardRefusal('invalid-amount', 'Gift cards are sold for the preset amounts only.');
   }
   const lines = (MOCK_CART.nonRevenueItems ??= []);

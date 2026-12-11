@@ -21,8 +21,9 @@ spends a gift card with [`redeemGiftCard`](../redeem-gift-card/README.md).
 ## Parameters
 
 - `cardNumber` (string, required): as the shopper typed it. Spaces are fine.
-- `pin` (string, optional): the card's PIN. An e-gift card's email shows it. A card that has a PIN is only
-  accepted with it.
+- `pin` (string): the card's PIN. An e-gift card's email shows it; a printed card's PIN comes from the shop's
+  supplier. A card is only accepted on a website with its PIN, and only once a till has sold it. A card with no
+  PIN is an in-store card. Without a `pin` the command refuses with `not-found` at once.
 
 ## Response
 
@@ -87,20 +88,20 @@ Call it once per tap: disable the button while the call is in flight.
 
 The command does not throw. It resolves `{ success: false, code, reason }` with one of:
 
-| `code`                  | When                                                                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invalid-card-number`   | Not a card number: empty, or longer than 64 characters.                                                                                       |
-| `not-available`         | The company has not turned gift cards on for its website.                                                                                     |
-| `checkout-not-started`  | `startCheckout` has not made an order yet. Call it first.                                                                                     |
-| `not-allowed-for-order` | The bag holds an e-gift card. A gift card cannot pay for a gift card.                                                                         |
-| `not-found`             | Every refusal about the card itself: a wrong number, a wrong or missing PIN, a locked card, a card that only works in store. Always one text. |
-| `too-many-attempts`     | Too many tries from this visitor or at this shop. Ask them to wait a few minutes.                                                             |
-| `empty-card`            | The card has nothing left on it.                                                                                                              |
-| `nothing-due`           | Nothing is left to pay on the order.                                                                                                          |
-| `too-many-cards`        | The order already has three gift cards on it.                                                                                                 |
-| `order-not-payable`     | The order is already paid or cancelled, or a payment is being taken on it right now.                                                          |
-| `try-again`             | Nothing was changed. The same call can be made again.                                                                                         |
-| `offline`               | No connection.                                                                                                                                |
-| `error`                 | Anything else.                                                                                                                                |
+| `code`                  | When                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid-card-number`   | Not a card number: empty, or longer than 64 characters.                                                                                                               |
+| `not-available`         | The company has not turned gift cards on for its website.                                                                                                             |
+| `checkout-not-started`  | `startCheckout` has not made an order yet. Call it first.                                                                                                             |
+| `not-allowed-for-order` | The bag holds an e-gift card. A gift card cannot pay for a gift card.                                                                                                 |
+| `not-found`             | Every refusal about the card itself: a wrong number, a wrong or missing PIN, a locked card, a card with no PIN (in store only), a card not sold yet. Always one text. |
+| `too-many-attempts`     | Too many tries from this visitor or at this shop. Ask them to wait a few minutes.                                                                                     |
+| `empty-card`            | The card has nothing left on it.                                                                                                                                      |
+| `nothing-due`           | Nothing is left to pay on the order.                                                                                                                                  |
+| `too-many-cards`        | The order already has three gift cards on it.                                                                                                                         |
+| `order-not-payable`     | The order is already paid or cancelled, or a payment is being taken on it right now.                                                                                  |
+| `try-again`             | Nothing was changed. The same call can be made again.                                                                                                                 |
+| `offline`               | No connection.                                                                                                                                                        |
+| `error`                 | Anything else.                                                                                                                                                        |
 
 After a refusal the card fields are as they were before the call.

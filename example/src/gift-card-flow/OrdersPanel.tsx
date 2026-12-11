@@ -5,7 +5,7 @@ import {
   type RefundPlanRow,
   type RefundPlanSource,
 } from '@final-commerce/command-frame';
-import { messageOf, type Money } from './money';
+import { messageOf, refundFailureMessage, type Money } from './money';
 import { RefundOverlay } from './RefundOverlay';
 import { useToast } from './toast';
 
@@ -122,7 +122,7 @@ export function OrdersPanel({ money }: { money: Money }) {
       await runRefund();
       toast.success(`Refunded ${money.format(total)}.`);
     } catch (error) {
-      toast.error(messageOf(error));
+      toast.error(refundFailureMessage(error));
     } finally {
       setBusy(false);
     }
@@ -142,7 +142,7 @@ export function OrdersPanel({ money }: { money: Money }) {
       setPlan(null);
       await loadOrders();
     } catch (error) {
-      toast.error(messageOf(error));
+      toast.error(refundFailureMessage(error));
     } finally {
       setBusy(false);
     }

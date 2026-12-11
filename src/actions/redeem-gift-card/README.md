@@ -74,16 +74,17 @@ if (answer.success) {
 
 The command does not throw. It resolves `{ success: false, code, reason }` with one of:
 
-| `code`                 | When                                                                                         | The card       |
-| ---------------------- | -------------------------------------------------------------------------------------------- | -------------- |
-| `invalid-card-number`  | Empty, not text, or longer than 64 characters.                                               | untouched      |
-| `no-cart`              | There is nothing on the cart to pay for.                                                     | untouched      |
-| `invalid-amount`       | Not a positive whole number, more than is due, or nothing is due.                            | untouched      |
-| `not-found`            | No card has that number.                                                                     | untouched      |
-| `insufficient-balance` | The card holds less than the amount. `balance` says how much (the till's copy when offline). | untouched      |
-| `offline`              | The server could not be reached and this till has no copy of the card.                       | untouched      |
-| `payment-failed`       | The card was debited but the payment is not on the order.                                    | see `reversed` |
-| `error`                | Anything else; `reason` carries the host's message.                                          | untouched      |
+| `code`                 | When                                                                                                                                                 | The card       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `invalid-card-number`  | Empty, not text, or longer than 64 characters.                                                                                                       | untouched      |
+| `no-cart`              | There is nothing on the cart to pay for.                                                                                                             | untouched      |
+| `invalid-amount`       | Not a positive whole number, more than is due, or nothing is due.                                                                                    | untouched      |
+| `not-found`            | No card has that number.                                                                                                                             | untouched      |
+| `card-not-sold`        | The card was imported from a supplier's list and has not been sold yet (the till's copy says so when offline). Sell it with `addGiftCardLoad` first. | untouched      |
+| `insufficient-balance` | The card holds less than the amount. `balance` says how much (the till's copy when offline).                                                         | untouched      |
+| `offline`              | The server could not be reached and this till has no copy of the card.                                                                               | untouched      |
+| `payment-failed`       | The card was debited but the payment is not on the order.                                                                                            | see `reversed` |
+| `error`                | Anything else; `reason` carries the host's message.                                                                                                  | untouched      |
 
 `payment-failed` is the one case to show staff plainly. With `reversed: true` the host already put the money back
 on the card and it is safe to try again. With `reversed: false` the host could not confirm that, so the card may
