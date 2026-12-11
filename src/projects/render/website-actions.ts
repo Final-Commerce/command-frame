@@ -51,6 +51,10 @@ export const WEBSITE_ACTIONS = [
   'getShopperOrder',
   'searchAddresses',
   'getAddressDetails',
+  // Custom tables, READ ONLY, and only the tables the store has shared with its websites: a public one
+  // (every row, the shared columns) or a per-customer one (the signed-in shopper's own rows). Anything
+  // else resolves `success: false` with a `code` and a `reason` to show (see `GetCustomTableDataResponse`).
+  'getCustomTableData',
 ] as const satisfies readonly (keyof RenderProviderActions)[];
 
 /**
