@@ -5,6 +5,8 @@ import { mockRedeemGiftCard } from './mock';
 import { mockAddGiftCardLoad } from '../add-gift-card-load/mock';
 import { mockAddEgiftCard } from '../add-egift-card/mock';
 import { mockGetGiftCardSettings } from '../get-gift-card-settings/mock';
+import { mockProcessPartialRefund } from '../process-partial-refund/mock';
+import { mockRedeemRefund } from '../redeem-refund/mock';
 
 // The mocks answer the way the host does, so a flow built against them handles the real register.
 describe('gift-card mocks', () => {
@@ -56,7 +58,6 @@ describe('gift-card mocks', () => {
         timestamp: expect.any(String),
       });
       for (const [cardNumber, pin] of [
-        ['GC-1000', ''],
         ['GC-1000', '000000'],
         ['GC-UNSOLD-25', '252525'],
         ['GC-UNSOLD', '1234'],
@@ -67,6 +68,15 @@ describe('gift-card mocks', () => {
           success: false,
           code: 'not-found',
           reason: 'No gift card matches that number and PIN.',
+        });
+      }
+    });
+
+    it('an empty or blank PIN is no PIN, as the host reads it: the till answers', async () => {
+      for (const pin of ['', '   ']) {
+        await expect(mockGetGiftCard({ cardNumber: 'GC-1000', pin })).resolves.toMatchObject({
+          success: true,
+          card: { cardNumber: 'GC-1000', balance: 5000 },
         });
       }
     });
@@ -307,6 +317,42 @@ describe('gift-card mocks', () => {
       } finally {
         MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = true;
       }
+    });
+  });
+
+  describe('refunds onto a gift card', () => {
+    const NOT_SOLD = "card-not-sold: This card has not been sold yet, so a refund can't go onto it.";
+
+    it('processPartialRefund refuses the printed card not sold yet, named by the refund or by a leg', async () => {
+      await expect(
+        mockProcessPartialRefund({ openUI: false, giftCard: { referenceId: ' GC-UNSOLD-25 ' } }),
+      ).rejects.toThrow(NOT_SOLD);
+      await expect(
+        mockProcessPartialRefund({
+          openUI: false,
+          legs: [{ transactionId: 'tx-1', amount: 500, giftCard: { referenceId: 'GC-UNSOLD-25' } }],
+        }),
+      ).rejects.toThrow(NOT_SOLD);
+    });
+
+    it('processPartialRefund lets an open card not sold yet, a live card and a new number take it', async () => {
+      for (const referenceId of ['GC-UNSOLD', 'GC-1000', 'GC-NEW']) {
+        await expect(mockProcessPartialRefund({ openUI: false, giftCard: { referenceId } })).resolves.toMatchObject({
+          success: true,
+        });
+      }
+    });
+
+    it('redeemRefund puts no cash or card money on a gift card, but still on an extension card or store credit', async () => {
+      await expect(mockRedeemRefund({ amount: 100, referenceId: 'GC-1000' })).rejects.toThrow(
+        /^refund\.giftCardFromOtherTender: /,
+      );
+      await expect(
+        mockRedeemRefund({ amount: 100, referenceId: 'EXT-1', extensionId: 'my-gift-cards' }),
+      ).resolves.toMatchObject({ success: true });
+      await expect(
+        mockRedeemRefund({ amount: 100, referenceId: 'SC-1', processor: 'storeCredit' }),
+      ).resolves.toMatchObject({ success: true });
     });
   });
 });

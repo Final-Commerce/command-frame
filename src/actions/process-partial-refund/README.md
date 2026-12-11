@@ -62,6 +62,7 @@ try {
 - Throws an error if no items are selected for refund.
 - Throws `refund.partialNotAllowedOnUnfulfilled` when the order's fulfillment state is `draft`, `pending`, or `on_hold` — a partial refund requires an already-fulfilled order; void the order instead.
 - Throws `card-not-sold: This card has not been sold yet, so a refund can't go onto it.` when a gift card the refund would credit is printed with a fixed value and has not been sold yet. Nothing is recorded. Prefix-match `card-not-sold` and ask for another card (see recipe B below).
+- Throws `refund.giftCardFromOtherTender: Cash or card money can't go onto a gift card. Refund it to the payment it came from.` when a leg (or the `giftCard` routing) would put money from a cash or card payment onto a gift card: a destination whose `processor` is `giftCard`, the default. Only gift-card money goes back onto a gift card. Nothing is recorded. Prefix-match `refund.giftCardFromOtherTender`.
 
 ```typescript
 // Example of error when no items selected
@@ -129,7 +130,11 @@ back itself. `getRefundPlan` marks such a source `hostCredits: true` and
   refund and then credits the card. If the till is offline the refund carries the
   credit to the server, which applies it when the refund syncs.
 - This money always lands on a gift card. It cannot be paid out as cash or to a
-  bank card.
+  bank card. The other way round is refused too: cash or card money never goes
+  onto a gift card (`refund.giftCardFromOtherTender: `, nothing recorded).
+- If the server refuses the credit after the refund is recorded (a card the till
+  did not know was printed and unsold, say), the refund stands and the cashier is
+  told which card (its last 4), how much and why.
 
 `voidOrder` on a part-paid order returns a gift-card deposit to its card the same
 way.
@@ -259,8 +264,10 @@ sources.
 
 > **Mock divergence:** the standalone mock does **not** enforce the `legs`
 > validation above (negative amounts, unknown `transactionId`s and missing
-> `giftCard.referenceId` all "succeed" outside the iframe). Test the error
-> paths against the real runtime.
+> `giftCard.referenceId` all "succeed" outside the iframe), nor the refusal of
+> cash or card money onto a gift card. It does refuse a refund onto the demo
+> card printed with a value and not sold yet (`GC-UNSOLD-25`) with
+> `card-not-sold: `. Test the other error paths against the real runtime.
 
 ## Refunding onto a card without doing the math
 
@@ -272,16 +279,22 @@ allocate, exactly as it does for every other refund path.
 That is `giftCard`:
 
 ```typescript
-// Refund the selection. C$5.00 lands on card GC1; whatever is left goes back to
-// the original payments, allocated by the engine.
-await creditCard('GC1', 500); // credit-first, your ledger
+// Refund the selection. C$5.00 lands on store credit SC1; whatever is left goes
+// back to the original payments, allocated by the engine.
+await creditStoreCredit('SC1', 500); // credit-first, your ledger
 await command.processPartialRefund({
   orderId: 'order-123',
   items: [{ itemKey: 'line-1', quantity: 1, type: 'product' }],
   openUI: false,
-  giftCard: { referenceId: 'GC1', amount: 500 },
+  giftCard: { referenceId: 'SC1', amount: 500, processor: 'storeCredit' },
 });
 ```
+
+A gift card (`processor` left at `giftCard`) takes gift-card money only. The
+engine fills the destination from the order's cash and card payments too, so on
+such an order a gift-card destination is refused
+(`refund.giftCardFromOtherTender: `); return the money to where it came from
+instead.
 
 Omit `amount` and the whole refund lands on the card — the same end state as an
 all-`giftCard` `legs` staging, without building one.
@@ -325,17 +338,22 @@ that splits its destinations:
 
 ```typescript
 // Refund a 40.00 selection: 20.00 back to the cash tender, 20.00 of the card
-// slice onto gift card GC1.
+// slice onto store credit SC1.
 await command.processPartialRefund({
   orderId: 'order-123',
   items: [{ itemKey: 'line-1', quantity: 1, type: 'product' }],
   openUI: false,
   legs: [
     { transactionId: 'cash-txn-id', amount: 2000 },
-    { transactionId: 'card-txn-id', amount: 2000, giftCard: { referenceId: 'GC1' } },
+    { transactionId: 'card-txn-id', amount: 2000, giftCard: { referenceId: 'SC1', processor: 'storeCredit' } },
   ],
 });
 ```
+
+A leg drawing from a cash or card payment may not land on a gift card
+(`processor` left at `giftCard`): the refund is refused with
+`refund.giftCardFromOtherTender: ` and nothing is recorded. Only gift-card money
+goes back onto a gift card (recipe B).
 
 A gift-card leg still **draws from its source** for capacity and audit (its
 `saleId` stays the source transaction) — only the money's landing tender

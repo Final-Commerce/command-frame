@@ -1,5 +1,6 @@
 import { ProcessPartialRefund, ProcessPartialRefundParams, ProcessPartialRefundResponse } from './types';
-import { MOCK_DECLINES } from '../../demo/database';
+import { MOCK_DECLINES, MOCK_GIFT_CARDS } from '../../demo/database';
+import { mockGiftCardNumber } from '../get-gift-card/mock';
 
 export const mockProcessPartialRefund: ProcessPartialRefund = async (
   params?: ProcessPartialRefundParams,
@@ -10,12 +11,24 @@ export const mockProcessPartialRefund: ProcessPartialRefund = async (
   // routing are all inert here — the shape is accepted and echoed, nothing
   // else. No gift card is credited.
   //
-  // The one rule worth mirroring is the mutual exclusion, so a flow built
-  // against the mock fails the same way it will against the runtime.
+  // The rules worth mirroring are the mutual exclusion and the unsold-card
+  // refusal below, so a flow built against the mock fails the same way it will
+  // against the runtime.
   if (params?.legs && params?.giftCard) {
     throw new Error(
       'refund.giftCardAndLegs: pass either `legs` (you allocate) or `giftCard` (the engine allocates), not both',
     );
+  }
+
+  // A printed card not sold yet takes no refund: the host refuses before writing anything. The
+  // mock knows the demo cards, so it refuses one named as a destination (`GC-UNSOLD-25`).
+  const destinations = [params?.giftCard, ...(params?.legs ?? []).map((leg) => leg.giftCard)];
+  for (const destination of destinations) {
+    const cardNumber = mockGiftCardNumber(destination?.referenceId);
+    const card = cardNumber ? MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber) : undefined;
+    if (card?.status === 'unsold' && typeof card.faceValue === 'number') {
+      throw new Error("card-not-sold: This card has not been sold yet, so a refund can't go onto it.");
+    }
   }
 
   if (MOCK_DECLINES.refunds) {

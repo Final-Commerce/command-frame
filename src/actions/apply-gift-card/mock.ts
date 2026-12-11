@@ -4,6 +4,7 @@ import {
   mockGiftCardNumber,
   mockGiftCardRefusal,
   mockOnlineGiftCard,
+  mockPinGiven,
 } from '../get-gift-card/mock';
 import { mockCheckoutGiftCards, renderMockPaymentFields } from '../start-checkout/mock';
 import type { ApplyGiftCard, ApplyGiftCardParams, ApplyGiftCardResponse } from './types';
@@ -25,19 +26,23 @@ const holdsAnEgiftCard = (): boolean =>
  * card is held for its balance or for what is still due, whichever is less, and the mock payment
  * fields are drawn again for the rest. Only a card that has a PIN and has been sold is taken. An
  * unknown number, a wrong or missing PIN and a card not sold yet are all `not-found`, the one
- * answer the real command gives for each of them.
+ * answer the real command gives for each of them. A missing PIN is refused first, before the
+ * checkout is looked at, as the host refuses it.
  */
 export const mockApplyGiftCard: ApplyGiftCard = async (
   params?: ApplyGiftCardParams,
 ): Promise<ApplyGiftCardResponse> => {
   console.log('[Mock] applyGiftCard called', { ...params, pin: params?.pin ? '(given)' : undefined });
+  // The host's order: the number, the bag, then the PIN (none: `not-found` at once, as a wrong one),
+  // and only then the checkout and the card.
   const cardNumber = mockGiftCardNumber(params?.cardNumber);
   if (!cardNumber) return mockGiftCardRefusal('invalid-card-number', 'A card number is 1 to 64 characters.');
-  if (!MOCK_CHECKOUT.order) {
-    return mockGiftCardRefusal('checkout-not-started', 'Start the checkout before using a gift card.');
-  }
   if (holdsAnEgiftCard()) {
     return mockGiftCardRefusal('not-allowed-for-order', 'A gift card cannot pay for an order that buys a gift card.');
+  }
+  if (!mockPinGiven(params?.pin)) return mockGiftCardRefusal('not-found', MOCK_ONLINE_NOT_FOUND);
+  if (!MOCK_CHECKOUT.order) {
+    return mockGiftCardRefusal('checkout-not-started', 'Start the checkout before using a gift card.');
   }
   const card = mockOnlineGiftCard(cardNumber, params?.pin);
   if (!card) return mockGiftCardRefusal('not-found', MOCK_ONLINE_NOT_FOUND);

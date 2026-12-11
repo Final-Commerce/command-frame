@@ -85,6 +85,13 @@ describe('paying a mock website order with a gift card', () => {
       success: false,
       code: 'checkout-not-started',
     });
+    // As the host: a card with no PIN is not-found before the checkout is looked at.
+    for (const pin of [undefined, '', '  ']) {
+      await expect(mockApplyGiftCard({ cardNumber: 'GC-1000', pin })).resolves.toMatchObject({
+        success: false,
+        code: 'not-found',
+      });
+    }
     await expect(mockRemoveGiftCard()).resolves.toMatchObject({ success: false, code: 'checkout-not-started' });
     await expect(mockCompleteCheckout()).resolves.toMatchObject({ success: false, code: 'checkout-not-started' });
   });

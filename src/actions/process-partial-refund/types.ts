@@ -86,6 +86,10 @@ export interface ProcessPartialRefundParams {
      * there is nothing to reverse. Omit `giftCard` on such a leg to return the
      * money to the card that paid; set `referenceId` to land it on another
      * card, which is created when the number is new.
+     *
+     * A leg drawn from a cash or card payment may not land on a gift card
+     * (`processor` left at `giftCard`): the refund is refused with
+     * `refund.giftCardFromOtherTender: ` and nothing is recorded.
      */
     giftCard?: {
       /** Card/account id the flow already credited (stored raw). */
@@ -123,6 +127,10 @@ export interface ProcessPartialRefundParams {
    * to place and one to reverse. **Credit-first:** credit `referenceId` for
    * `amount` (or the full refund total when omitted) BEFORE calling; on any
    * throw nothing was recorded — reverse it.
+   *
+   * A gift card (`processor` left at `giftCard`) takes gift-card money only:
+   * when the allocation would draw a cash or card payment onto it, the refund
+   * is refused with `refund.giftCardFromOtherTender: ` and nothing is recorded.
    *
    * Requires `openUI: false`. Mutually exclusive with `legs` — passing both
    * throws, since they are two answers to the same question.

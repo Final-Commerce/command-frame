@@ -35,16 +35,20 @@ export function mockOnlineGiftCard(cardNumber: string, pin: unknown): (typeof MO
 
 export const MOCK_ONLINE_NOT_FOUND = 'No gift card matches that number and PIN.';
 
+/** Was a PIN given? The host's test: a string with something in it once trimmed. */
+export const mockPinGiven = (pin: unknown): boolean => typeof pin === 'string' && pin.trim() !== '';
+
 /**
  * Same answers as the host, from the demo cards. A mock cannot tell a till from a website, so it
- * answers the website way when the call sends a `pin` (a till never does) or a website checkout has
- * been started: the card is found only with its PIN, and only once sold.
+ * answers the website way when the call sends a PIN (a till never does; an empty one is no PIN, as
+ * the host reads it) or a website checkout has been started: the card is found only with its PIN,
+ * and only once sold.
  */
 export const mockGetGiftCard: GetGiftCard = async (params?: GetGiftCardParams): Promise<GetGiftCardResponse> => {
   console.log('[Mock] getGiftCard called', { ...params, pin: params?.pin ? '(given)' : undefined });
   const cardNumber = mockGiftCardNumber(params?.cardNumber);
   if (!cardNumber) return mockGiftCardRefusal('invalid-card-number', 'A card number is 1 to 64 characters.');
-  if (params?.pin !== undefined || MOCK_CHECKOUT.order) {
+  if (mockPinGiven(params?.pin) || MOCK_CHECKOUT.order) {
     const online = mockOnlineGiftCard(cardNumber, params?.pin);
     if (!online) return mockGiftCardRefusal('not-found', MOCK_ONLINE_NOT_FOUND);
     return {
