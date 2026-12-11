@@ -81,6 +81,7 @@ The command does not throw. It resolves `{ success: false, code, reason }` with 
 | `invalid-amount`       | Not a positive whole number, more than is due, or nothing is due.                                                                                    | untouched      |
 | `not-found`            | No card has that number.                                                                                                                             | untouched      |
 | `card-not-sold`        | The card was imported from a supplier's list and has not been sold yet (the till's copy says so when offline). Sell it with `addGiftCardLoad` first. | untouched      |
+| `card-locked`          | The shop locked the card (lost or stolen, or a chargeback on the order that bought it). The till's copy says so when offline. Ask the shop to look at it in the back office. | untouched      |
 | `insufficient-balance` | The card holds less than the amount. `balance` says how much (the till's copy when offline).                                                         | untouched      |
 | `offline`              | The server could not be reached and this till has no copy of the card.                                                                               | untouched      |
 | `payment-failed`       | The card was debited but the payment is not on the order.                                                                                            | see `reversed` |

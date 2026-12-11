@@ -1955,12 +1955,15 @@ export const MOCK_GIFT_CARDS: {
   status?: 'unsold';
   faceValue?: number;
   pin?: string;
+  /** Locked by the shop: refused at the till and online (`card-locked`), balance kept. */
+  locked?: boolean;
 }[] = [
   { cardNumber: 'GC-1000', balance: 5000, pin: '123456' },
   { cardNumber: 'GC-2000', balance: 1250, pin: '200020' },
   { cardNumber: 'GC-EMPTY', balance: 0, pin: '000000' },
   { cardNumber: 'GC-UNSOLD', balance: 0, status: 'unsold' },
   { cardNumber: 'GC-UNSOLD-25', balance: 0, status: 'unsold', faceValue: 2500, pin: '252525' },
+  { cardNumber: 'GC-LOCKED', balance: 2000, pin: '424242', locked: true },
 ];
 
 // Demo of paying a website order with a gift card (`applyGiftCard`, `removeGiftCard`,

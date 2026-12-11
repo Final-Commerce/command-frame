@@ -356,3 +356,40 @@ describe('gift-card mocks', () => {
     });
   });
 });
+
+describe('a card the shop locked', () => {
+  const cart = { ...MOCK_CART, products: [...MOCK_CART.products], nonRevenueItems: [] };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    MOCK_CART.products = [{ id: 'line-1' } as (typeof MOCK_CART.products)[number]];
+    MOCK_CART.total = 3000;
+    MOCK_CART.amountToBeCharged = 3000;
+  });
+  afterEach(() => {
+    Object.assign(MOCK_CART, cart);
+    MOCK_CART.nonRevenueItems = [];
+    vi.restoreAllMocks();
+  });
+
+  it('is found at the till with locked: true and its balance, and refused for spending and loading', async () => {
+    await expect(mockGetGiftCard({ cardNumber: 'GC-LOCKED' })).resolves.toMatchObject({
+      success: true,
+      card: { cardNumber: 'GC-LOCKED', balance: 2000, status: 'active', locked: true },
+    });
+    await expect(mockRedeemGiftCard({ cardNumber: 'GC-LOCKED', amount: 100 })).resolves.toMatchObject({
+      success: false,
+      code: 'card-locked',
+    });
+    await expect(mockAddGiftCardLoad({ cardNumber: 'GC-LOCKED', amount: 2500 })).resolves.toMatchObject({
+      success: false,
+      code: 'card-locked',
+    });
+  });
+
+  it('is not found on a website, even with its PIN', async () => {
+    await expect(mockGetGiftCard({ cardNumber: 'GC-LOCKED', pin: '424242' })).resolves.toMatchObject({
+      success: false,
+      code: 'not-found',
+    });
+  });
+});

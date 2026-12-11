@@ -14,6 +14,12 @@ export type GiftCardRefusalCode =
   /** `redeemGiftCard`: the card was imported from a supplier's list and has not been sold yet. Sell it first. */
   | 'card-not-sold'
   /**
+   * `redeemGiftCard`, `addGiftCardLoad`: the shop locked the card (lost or stolen, or a chargeback
+   * on the order that bought it). Nothing can be spent from it or added to it until the shop
+   * unlocks it in the back office. Its balance is untouched.
+   */
+  | 'card-locked'
+  /**
    * `addGiftCardLoad`: the card is printed with a fixed value and has not been sold yet, so it is
    * sold for exactly that amount. `faceValue` says what it is.
    */
@@ -87,6 +93,13 @@ export interface GiftCardDetails extends GiftCardBalance {
    * open card, which is sold for any amount the company allows.
    */
   faceValue?: number;
+  /**
+   * True when the shop has locked the card (lost or stolen, or a chargeback on the order that
+   * bought it): `redeemGiftCard` and `addGiftCardLoad` refuse it with `card-locked` until the
+   * shop unlocks it. Absent or false otherwise. A card locked only on websites (too many wrong
+   * PINs) is not locked at the till and answers false here.
+   */
+  locked?: boolean;
 }
 
 export interface GiftCardRefusal {

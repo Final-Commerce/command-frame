@@ -23,6 +23,7 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
   }
   // A printed card not sold yet goes for the value on it, whatever the presets are.
   const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  if (card?.locked) return mockGiftCardRefusal('card-locked', 'This gift card is locked. Ask the shop to look at it.');
   const faceValue = card?.status === 'unsold' ? card.faceValue : undefined;
   if (faceValue) {
     if (amount !== faceValue) {
