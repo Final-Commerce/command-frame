@@ -24,6 +24,10 @@ when `status === 'unsold' && faceValue`, show it as the amount instead of the pr
 `faceValue` once sold, so check `status` too: a sold card is reloaded for any amount the company allows. Every
 other card is `active`.
 
+A card the shop has **locked** (lost or stolen, or a chargeback on the order that bought it) answers
+`locked: true`: show it as locked. Its balance is still shown, but `redeemGiftCard` and `addGiftCardLoad` refuse
+it with `card-locked` until the shop unlocks it in the back office. On a website a locked card is not found at all.
+
 ## Parameters
 
 - `cardNumber` (string, required): as typed or scanned. The host trims it and otherwise matches it exactly.
@@ -39,6 +43,7 @@ other card is `active`.
       balance: number;
       status: 'active' | 'unsold'; // 'unsold': imported, not sold at a till yet
       faceValue?: number; // a printed card's fixed value; absent for an open card
+      locked?: boolean; // true: the shop locked it; it cannot be spent or loaded here
     };
     offline: boolean;
     timestamp: string;

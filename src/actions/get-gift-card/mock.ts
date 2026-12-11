@@ -29,7 +29,7 @@ const pinKey = (value: unknown): string => (typeof value === 'string' ? value.re
  */
 export function mockOnlineGiftCard(cardNumber: string, pin: unknown): (typeof MOCK_GIFT_CARDS)[number] | null {
   const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
-  if (!card || card.status === 'unsold' || !card.pin || !pinKey(pin)) return null;
+  if (!card || card.status === 'unsold' || card.locked || !card.pin || !pinKey(pin)) return null;
   return pinKey(card.pin) === pinKey(pin) ? card : null;
 }
 
@@ -67,6 +67,7 @@ export const mockGetGiftCard: GetGiftCard = async (params?: GetGiftCardParams): 
       balance: card.balance,
       status: card.status ?? 'active',
       ...(card.faceValue ? { faceValue: card.faceValue } : {}),
+      ...(card.locked ? { locked: true } : {}),
     },
     offline: false,
     timestamp: new Date().toISOString(),
