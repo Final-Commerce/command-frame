@@ -90,7 +90,8 @@ own card. Nobody stands between a stranger and the card there, so the server ans
 - `offline` is always `false` on success: a website has no copy of the cards and is never answered from one.
 - `card.cardNumber` is the number as the shopper typed it, trimmed.
 - The mock (no host) cannot tell a till from a website: it answers the website way when the call sends a `pin`
-  or a mock checkout has been started. The demo cards `GC-1000`, `GC-2000` and `GC-EMPTY` have the PINs
+  with something in it (an empty or blank `pin` is no PIN, as the host reads it) or a mock checkout has been
+  started. The demo cards `GC-1000`, `GC-2000` and `GC-EMPTY` have the PINs
   `123456`, `200020` and `000000`.
 
 ## Refusals
