@@ -1,5 +1,10 @@
-import { MOCK_CART, MOCK_CHECKOUT, MOCK_GIFT_CARDS } from '../../demo/database';
-import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
+import { MOCK_CART, MOCK_CHECKOUT } from '../../demo/database';
+import {
+  MOCK_ONLINE_NOT_FOUND,
+  mockGiftCardNumber,
+  mockGiftCardRefusal,
+  mockOnlineGiftCard,
+} from '../get-gift-card/mock';
 import { mockCheckoutGiftCards, renderMockPaymentFields } from '../start-checkout/mock';
 import type { ApplyGiftCard, ApplyGiftCardParams, ApplyGiftCardResponse } from './types';
 
@@ -13,12 +18,14 @@ const holdsAnEgiftCard = (): boolean =>
 
 /**
  * Standalone mock of paying a website order with a gift card, against the demo cards (`GC-1000`
- * holds 50.00, `GC-2000` holds 12.50, `GC-EMPTY` holds nothing).
+ * holds 50.00, PIN `123456`; `GC-2000` holds 12.50, PIN `200020`; `GC-EMPTY` holds nothing, PIN
+ * `000000`).
  *
- * Same answers as the published site: the page names a card and never an amount, the card is held
- * for its balance or for what is still due, whichever is less, and the mock payment fields are
- * drawn again for the rest. The demo cards have no PIN, so `pin` is ignored; an unknown number is
- * `not-found`, the one answer the real command gives for a wrong number and a wrong PIN alike.
+ * Same answers as the published site: the page names a card and its PIN, never an amount, the
+ * card is held for its balance or for what is still due, whichever is less, and the mock payment
+ * fields are drawn again for the rest. Only a card that has a PIN and has been sold is taken. An
+ * unknown number, a wrong or missing PIN and a card not sold yet are all `not-found`, the one
+ * answer the real command gives for each of them.
  */
 export const mockApplyGiftCard: ApplyGiftCard = async (
   params?: ApplyGiftCardParams,
@@ -32,8 +39,8 @@ export const mockApplyGiftCard: ApplyGiftCard = async (
   if (holdsAnEgiftCard()) {
     return mockGiftCardRefusal('not-allowed-for-order', 'A gift card cannot pay for an order that buys a gift card.');
   }
-  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
-  if (!card) return mockGiftCardRefusal('not-found', 'No gift card matches that number and PIN.');
+  const card = mockOnlineGiftCard(cardNumber, params?.pin);
+  if (!card) return mockGiftCardRefusal('not-found', MOCK_ONLINE_NOT_FOUND);
   if (MOCK_CHECKOUT.giftCards.length >= MOCK_GIFT_CARDS_PER_ORDER) {
     return mockGiftCardRefusal('too-many-cards', 'This order already has the most gift cards it can be paid with.');
   }

@@ -11,6 +11,13 @@ export type GiftCardRefusalCode =
   | 'not-found'
   /** The card holds less than the amount asked for. `balance` says how much it holds. */
   | 'insufficient-balance'
+  /** `redeemGiftCard`: the card was imported from a supplier's list and has not been sold yet. Sell it first. */
+  | 'card-not-sold'
+  /**
+   * `addGiftCardLoad`: the card is printed with a fixed value and has not been sold yet, so it is
+   * sold for exactly that amount. `faceValue` says what it is.
+   */
+  | 'amount-not-face-value'
   /**
    * The server could not be reached and this till has no copy of the card to fall back on.
    * Nothing was changed.
@@ -64,6 +71,24 @@ export interface GiftCardBalance {
   balance: number;
 }
 
+/**
+ * Where a card stands. `unsold`: the shop imported it from its supplier's list of printed cards
+ * and no till has sold it yet. It holds nothing and cannot be spent; selling it with
+ * `addGiftCardLoad` is its first load. `active`: every other card.
+ */
+export type GiftCardState = 'active' | 'unsold';
+
+/** A card as `getGiftCard` answers it: the balance, and whether the card has been sold. */
+export interface GiftCardDetails extends GiftCardBalance {
+  status: GiftCardState;
+  /**
+   * A card printed with a fixed value: what it is sold for, in integer MINOR currency units. Only
+   * an unsold card has one that matters: `addGiftCardLoad` sells it for exactly this. Absent for an
+   * open card, which is sold for any amount the company allows.
+   */
+  faceValue?: number;
+}
+
 export interface GiftCardRefusal {
   success: false;
   code: GiftCardRefusalCode;
@@ -84,7 +109,7 @@ export interface GetGiftCardParams {
 
 export interface GetGiftCardSuccess {
   success: true;
-  card: GiftCardBalance;
+  card: GiftCardDetails;
   /**
    * False: the server answered, so the balance is the truth right now. True: the server could not
    * be reached and this is the till's own copy, as of its last sync plus what this till did

@@ -32,6 +32,7 @@ export const mockRedeemGiftCard: RedeemGiftCard = async (
 
   const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
   if (!card) return mockGiftCardRefusal('not-found', 'No gift card has that number.');
+  if (card.status === 'unsold') return mockGiftCardRefusal('card-not-sold', 'This card has not been sold yet.');
   if (card.balance < amount) {
     return {
       ...mockGiftCardRefusal('insufficient-balance', "The card's balance doesn't cover this amount."),

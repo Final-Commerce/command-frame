@@ -13,14 +13,23 @@ type Step = 'enter' | 'amount';
  * What changed underneath: the presets come from `getGiftCardSettings`, the lookup is
  * `getGiftCard`, and the line is added with `addGiftCardLoad`. The server credits the card when
  * the paid order arrives; this screen writes no table.
+ *
+ * New since the extension: a card the shop imported from its supplier's list is "Not sold yet"
+ * (`status: 'unsold'`). Selling it is a new sale. A card printed with a fixed value
+ * (`faceValue`) is sold for exactly that, so its amount is shown instead of the presets.
  */
 export function ChargePage({ money, onCartChanged }: { money: Money; onCartChanged: () => void }) {
   const toast = useToast();
   const [settings, setSettings] = useState<GetGiftCardSettingsResponse | null>(null);
   const [step, setStep] = useState<Step>('enter');
   const [cardInput, setCardInput] = useState('');
-  /** The card's balance when it exists; null for a new sale. */
-  const [existing, setExisting] = useState<{ balance: number; offline: boolean } | null>(null);
+  /** The card when it exists (sold or not); null for a number that is not a card yet. */
+  const [existing, setExisting] = useState<{
+    balance: number;
+    offline: boolean;
+    unsold: boolean;
+    faceValue?: number;
+  } | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [custom, setCustom] = useState('');
   const [adding, setAdding] = useState(false);
@@ -38,8 +47,14 @@ export function ChargePage({ money, onCartChanged }: { money: Money; onCartChang
     if (!cardNumber) return toast.error('Enter a card number.');
     try {
       const answer = await command.getGiftCard({ cardNumber });
-      if (answer.success) setExisting({ balance: answer.card.balance, offline: answer.offline });
-      else if (answer.code === 'not-found' || answer.code === 'offline') setExisting(null);
+      if (answer.success) {
+        setExisting({
+          balance: answer.card.balance,
+          offline: answer.offline,
+          unsold: answer.card.status === 'unsold',
+          faceValue: answer.card.faceValue,
+        });
+      } else if (answer.code === 'not-found' || answer.code === 'offline') setExisting(null);
       else return toast.error(answer.reason || 'Lookup failed');
       setStep('amount');
       setSelected(null);
@@ -49,9 +64,12 @@ export function ChargePage({ money, onCartChanged }: { money: Money; onCartChang
     }
   };
 
+  /** A printed card not sold yet: the only amount it can be sold for. */
+  const fixedAmount = existing?.unsold ? existing.faceValue : undefined;
+
   const addToCart = async () => {
-    let amount = selected;
-    if (settings?.allowCustomAmount && custom.trim()) {
+    let amount = fixedAmount ?? selected;
+    if (fixedAmount === undefined && settings?.allowCustomAmount && custom.trim()) {
       const typed = money.toMinor(custom);
       if (typed === undefined) return toast.error('Invalid amount.');
       amount = typed;
@@ -61,6 +79,9 @@ export function ChargePage({ money, onCartChanged }: { money: Money; onCartChang
     try {
       const line = await command.addGiftCardLoad({ cardNumber: cardInput, amount });
       if (!line.success) {
+        if (line.code === 'amount-not-face-value' && typeof line.faceValue === 'number') {
+          return toast.error(`This card is sold for its printed value, ${money.format(line.faceValue)}.`);
+        }
         const held =
           'balance' in line && typeof line.balance === 'number' ? ` It holds ${money.format(line.balance)}.` : '';
         return toast.error(`${line.reason}${held}`);
@@ -120,7 +141,19 @@ export function ChargePage({ money, onCartChanged }: { money: Money; onCartChang
           <div className="gcf-card-header">
             <h2>Amount</h2>
             <p className="gcf-muted">
-              {existing ? (
+              {existing?.unsold ? (
+                <>
+                  <span className="gcf-badge gcf-badge--off">Not sold yet</span>{' '}
+                  {fixedAmount !== undefined ? (
+                    <>
+                      New sale — printed value <strong>{money.format(fixedAmount)}</strong>
+                    </>
+                  ) : (
+                    'New sale — choose load amount.'
+                  )}
+                  {existing.offline && " (this till's copy: no connection)"}
+                </>
+              ) : existing ? (
                 <>
                   Reload — current balance <strong>{money.format(existing.balance)}</strong>
                   {existing.offline && " (this till's copy: no connection)"}
@@ -131,37 +164,48 @@ export function ChargePage({ money, onCartChanged }: { money: Money; onCartChang
             </p>
           </div>
           <div className="gcf-card-content">
-            <div className="gcf-row">
-              {settings.presetAmounts.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  className={selected === preset ? 'gcf-btn' : 'gcf-btn gcf-btn--outline'}
-                  onClick={() => {
-                    setSelected(preset);
-                    setCustom('');
-                  }}
-                >
-                  {money.format(preset)}
-                </button>
-              ))}
-            </div>
-            {settings.allowCustomAmount && (
+            {fixedAmount !== undefined ? (
+              <div className="gcf-tiles">
+                <div>
+                  <p className="gcf-tile-label">Amount</p>
+                  <p className="gcf-tile-value">{money.format(fixedAmount)}</p>
+                </div>
+              </div>
+            ) : (
               <>
-                <label className="gcf-label" htmlFor="gcf-charge-custom">
-                  Custom amount
-                </label>
-                <input
-                  id="gcf-charge-custom"
-                  className="gcf-input"
-                  value={custom}
-                  onChange={(event) => {
-                    setCustom(event.target.value);
-                    setSelected(null);
-                  }}
-                  placeholder="0.00"
-                  inputMode="decimal"
-                />
+                <div className="gcf-row">
+                  {settings.presetAmounts.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={selected === preset ? 'gcf-btn' : 'gcf-btn gcf-btn--outline'}
+                      onClick={() => {
+                        setSelected(preset);
+                        setCustom('');
+                      }}
+                    >
+                      {money.format(preset)}
+                    </button>
+                  ))}
+                </div>
+                {settings.allowCustomAmount && (
+                  <>
+                    <label className="gcf-label" htmlFor="gcf-charge-custom">
+                      Custom amount
+                    </label>
+                    <input
+                      id="gcf-charge-custom"
+                      className="gcf-input"
+                      value={custom}
+                      onChange={(event) => {
+                        setCustom(event.target.value);
+                        setSelected(null);
+                      }}
+                      placeholder="0.00"
+                      inputMode="decimal"
+                    />
+                  </>
+                )}
               </>
             )}
             <div className="gcf-row">

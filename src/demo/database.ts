@@ -1924,11 +1924,25 @@ export const buildCartLineModifiers = (
   return rows;
 };
 
-// Demo of `getGiftCard` / `redeemGiftCard`: three cards, one of them empty. Balances are integer minor units.
-export const MOCK_GIFT_CARDS: { cardNumber: string; balance: number }[] = [
-  { cardNumber: 'GC-1000', balance: 5000 },
-  { cardNumber: 'GC-2000', balance: 1250 },
-  { cardNumber: 'GC-EMPTY', balance: 0 },
+// Demo of `getGiftCard` / `redeemGiftCard` / `addGiftCardLoad`: three live cards, one of them empty,
+// and two printed cards a shop imported and has not sold yet (`status: 'unsold'`), one of them
+// printed with a fixed value. A card without a `status` is active. Integer minor units.
+//
+// On a website a card is used only with its PIN (`applyGiftCard`, and `getGiftCard` called with a
+// `pin`): the live cards have one. The printed card's PIN does not make it usable online: it has
+// not been sold yet. A till never asks for a PIN.
+export const MOCK_GIFT_CARDS: {
+  cardNumber: string;
+  balance: number;
+  status?: 'unsold';
+  faceValue?: number;
+  pin?: string;
+}[] = [
+  { cardNumber: 'GC-1000', balance: 5000, pin: '123456' },
+  { cardNumber: 'GC-2000', balance: 1250, pin: '200020' },
+  { cardNumber: 'GC-EMPTY', balance: 0, pin: '000000' },
+  { cardNumber: 'GC-UNSOLD', balance: 0, status: 'unsold' },
+  { cardNumber: 'GC-UNSOLD-25', balance: 0, status: 'unsold', faceValue: 2500, pin: '252525' },
 ];
 
 // Demo of paying a website order with a gift card (`applyGiftCard`, `removeGiftCard`,

@@ -29,6 +29,8 @@ export interface AddGiftCardLoadRefusal extends GiftCardRefusal {
    * card holds now (as of this till's last sync), in integer MINOR currency units.
    */
   balance?: number;
+  /** With `amount-not-face-value`: the amount the card is printed with, in integer MINOR currency units. */
+  faceValue?: number;
 }
 
 export type AddGiftCardLoadResponse = AddGiftCardLoadSuccess | AddGiftCardLoadRefusal;

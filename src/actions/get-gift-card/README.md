@@ -14,6 +14,16 @@ balance.
 A number may be typed with spaces: an e-gift card's email shows its 16 digits in groups of four. The card is found
 by the number as given, then by the same number without spaces, and the answer carries the card's stored number.
 
+### Cards not sold yet
+
+A shop that orders printed cards imports its supplier's list of numbers in the back office. Those cards exist but
+are **not sold yet** (`status: 'unsold'`): they hold nothing and cannot be spent until a till sells one with
+[`addGiftCardLoad`](../add-gift-card-load/README.md). A till's lookup answers them, so the sell screen can show
+"Not sold yet". A card printed with a fixed value carries it as `faceValue`, and is sold for exactly that amount:
+when `status === 'unsold' && faceValue`, show it as the amount instead of the preset buttons. A card keeps its
+`faceValue` once sold, so check `status` too: a sold card is reloaded for any amount the company allows. Every
+other card is `active`.
+
 ## Parameters
 
 - `cardNumber` (string, required): as typed or scanned. The host trims it and otherwise matches it exactly.
@@ -22,12 +32,23 @@ by the number as given, then by the same number without spaces, and the answer c
 ## Response
 
 ```typescript
-| { success: true; card: { cardNumber: string; balance: number }; offline: boolean; timestamp: string }
+| {
+    success: true;
+    card: {
+      cardNumber: string;
+      balance: number;
+      status: 'active' | 'unsold'; // 'unsold': imported, not sold at a till yet
+      faceValue?: number; // a printed card's fixed value; absent for an open card
+    };
+    offline: boolean;
+    timestamp: string;
+  }
 | { success: false; code: GiftCardRefusalCode; reason: string; timestamp: string }
 ```
 
-`balance` is in integer MINOR currency units (e.g. `1575` = $15.75). An empty card is a card with `balance: 0`.
-A balance below zero means the card was overdrawn while a till was offline.
+`balance` and `faceValue` are in integer MINOR currency units (e.g. `1575` = $15.75). An empty card is a card with
+`balance: 0`. A balance below zero means the card was overdrawn while a till was offline. An unsold card always
+holds `0`.
 
 ## Usage
 
@@ -35,7 +56,9 @@ A balance below zero means the card was overdrawn while a till was offline.
 import { command } from '@final-commerce/command-frame';
 
 const answer = await command.getGiftCard({ cardNumber });
-if (answer.success) {
+if (answer.success && answer.card.status === 'unsold') {
+  showNotSoldYet(answer.card.faceValue); // sell it with addGiftCardLoad; a printed value is the only amount
+} else if (answer.success) {
   showBalance(answer.card.balance, { mayBeOutOfDate: answer.offline });
 } else if (answer.code === 'not-found') {
   showMessage('No gift card has that number.');
@@ -53,16 +76,22 @@ own card. Nobody stands between a stranger and the card there, so the server ans
 
 - The company has to turn gift cards on for its website first. Until it does, the command refuses with
   `not-available` (`onlineEnabled` from `getGiftCardSettings` says so up front).
-- A card that has a PIN is only answered with it. An e-gift card's email shows its PIN. Show a PIN field next
-  to the number and send what the shopper typed as `pin`.
-- A card with no PIN is only answered when its number is 12 characters or longer. A shorter number is an
-  in-store card and is refused like a card that does not exist.
-- Every refusal about the card is `not-found`: a wrong number, a wrong or missing PIN, a locked card and an
-  in-store card all read the same. Say "No gift card matches that number and PIN", never which part was wrong.
+- A card needs a PIN to be used on a website, and is only answered with it. An e-gift card's email shows its
+  PIN; a printed card's PIN comes from the shop's supplier. Show a PIN field next to the number and send what the
+  shopper typed as `pin`. A card with no PIN is an in-store card: it is refused like a card that does not exist.
+  Without a `pin` the command refuses at once, without asking the server.
+- A card not sold yet is refused the same way: it is answered on a website only once a till has sold it, so
+  `status` is always `active` there.
+- Every refusal about the card is `not-found`: a wrong number, a wrong or missing PIN, a locked card, an in-store
+  card and an unsold card all read the same. Say "No gift card matches that number and PIN", never which part was
+  wrong.
 - A card locks for 15 minutes after 5 wrong PINs, and a visitor who tries too often is refused with
   `too-many-attempts`.
 - `offline` is always `false` on success: a website has no copy of the cards and is never answered from one.
 - `card.cardNumber` is the number as the shopper typed it, trimmed.
+- The mock (no host) cannot tell a till from a website: it answers the website way when the call sends a `pin`
+  or a mock checkout has been started. The demo cards `GC-1000`, `GC-2000` and `GC-EMPTY` have the PINs
+  `123456`, `200020` and `000000`.
 
 ## Refusals
 

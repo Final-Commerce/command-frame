@@ -846,8 +846,10 @@ export type {
   GetGiftCardResponse,
   GetGiftCardSuccess,
   GiftCardBalance,
+  GiftCardDetails,
   GiftCardRefusal,
   GiftCardRefusalCode,
+  GiftCardState,
 } from './actions/get-gift-card/types';
 export type {
   AddGiftCardLoad,

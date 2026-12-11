@@ -48,6 +48,29 @@ describe('gift-card mocks', () => {
       expect(answer).not.toHaveProperty('card');
     });
 
+    it('on a website (a PIN is sent) finds a sold card only with its PIN, and never an unsold one', async () => {
+      await expect(mockGetGiftCard({ cardNumber: 'GC-1000', pin: '123-456' })).resolves.toEqual({
+        success: true,
+        card: { cardNumber: 'GC-1000', balance: 5000, status: 'active' },
+        offline: false,
+        timestamp: expect.any(String),
+      });
+      for (const [cardNumber, pin] of [
+        ['GC-1000', ''],
+        ['GC-1000', '000000'],
+        ['GC-UNSOLD-25', '252525'],
+        ['GC-UNSOLD', '1234'],
+        ['GC-NONE', '123456'],
+      ]) {
+        const answer = await mockGetGiftCard({ cardNumber, pin });
+        expect(answer).toMatchObject({
+          success: false,
+          code: 'not-found',
+          reason: 'No gift card matches that number and PIN.',
+        });
+      }
+    });
+
     it('refuses what cannot be a card number', async () => {
       for (const cardNumber of ['', '   ', 'x'.repeat(65), JSON.parse('1000'), undefined]) {
         await expect(mockGetGiftCard({ cardNumber })).resolves.toMatchObject({
@@ -221,6 +244,64 @@ describe('gift-card mocks', () => {
           code: 'invalid-amount',
         });
         await expect(mockAddGiftCardLoad({ cardNumber: 'GC-P1', amount: 2500 })).resolves.toMatchObject({
+          success: true,
+        });
+      } finally {
+        MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = true;
+      }
+    });
+  });
+
+  // Printed cards a shop imported from its supplier's list: live once a till sells one.
+  describe('a card not sold yet', () => {
+    it('getGiftCard says so, with the printed value when it has one; a live card is active', async () => {
+      await expect(mockGetGiftCard({ cardNumber: 'GC-UNSOLD-25' })).resolves.toEqual({
+        success: true,
+        card: { cardNumber: 'GC-UNSOLD-25', balance: 0, status: 'unsold', faceValue: 2500 },
+        offline: false,
+        timestamp: expect.any(String),
+      });
+      const open = await mockGetGiftCard({ cardNumber: 'GC-UNSOLD' });
+      expect(open).toMatchObject({ success: true, card: { status: 'unsold', balance: 0 } });
+      expect((open as { card: object }).card).not.toHaveProperty('faceValue');
+      await expect(mockGetGiftCard({ cardNumber: 'GC-1000' })).resolves.toMatchObject({
+        card: { status: 'active' },
+      });
+    });
+
+    it('redeemGiftCard refuses it with card-not-sold and takes nothing', async () => {
+      const answer = await mockRedeemGiftCard({ cardNumber: 'GC-UNSOLD', amount: 100 });
+      expect(answer).toMatchObject({ success: false, code: 'card-not-sold' });
+      expect(MOCK_CART.amountToBeCharged).toBe(3000);
+    });
+
+    it('addGiftCardLoad sells a printed card for its value only, presets or not', async () => {
+      await expect(mockAddGiftCardLoad({ cardNumber: 'GC-UNSOLD-25', amount: 5000 })).resolves.toMatchObject({
+        success: false,
+        code: 'amount-not-face-value',
+        faceValue: 2500,
+      });
+      expect(MOCK_CART.nonRevenueItems).toHaveLength(0);
+      MOCK_GIFT_CARD_SETTINGS.presetAmounts = [5000];
+      MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = false;
+      try {
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-UNSOLD-25', amount: 2500 })).resolves.toMatchObject({
+          success: true,
+          amount: 2500,
+        });
+      } finally {
+        MOCK_GIFT_CARD_SETTINGS.presetAmounts = [2500, 5000, 10000];
+        MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = true;
+      }
+    });
+
+    it('addGiftCardLoad sells an open card like a new one: the sale rules, any amount they allow', async () => {
+      MOCK_GIFT_CARD_SETTINGS.allowCustomAmount = false;
+      try {
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-UNSOLD', amount: 1234 })).resolves.toMatchObject({
+          code: 'invalid-amount',
+        });
+        await expect(mockAddGiftCardLoad({ cardNumber: 'GC-UNSOLD', amount: 10000 })).resolves.toMatchObject({
           success: true,
         });
       } finally {

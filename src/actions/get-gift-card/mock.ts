@@ -1,4 +1,4 @@
-import { MOCK_GIFT_CARDS } from '../../demo/database';
+import { MOCK_CHECKOUT, MOCK_GIFT_CARDS } from '../../demo/database';
 import type {
   GetGiftCard,
   GetGiftCardParams,
@@ -20,16 +20,50 @@ export function mockGiftCardRefusal(code: GiftCardRefusalCode, reason: string): 
   return { success: false, code, reason, timestamp: new Date().toISOString() };
 }
 
-// Same answers as the host, from the demo cards.
+/** A PIN as the host compares it: spaces and hyphens dropped, upper-cased. */
+const pinKey = (value: unknown): string => (typeof value === 'string' ? value.replace(/[\s-]/g, '').toUpperCase() : '');
+
+/**
+ * The demo card a website may use: found by its number AND its PIN, and sold. Null for anything
+ * else, which a website is told as the one `not-found` (never which part was wrong).
+ */
+export function mockOnlineGiftCard(cardNumber: string, pin: unknown): (typeof MOCK_GIFT_CARDS)[number] | null {
+  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  if (!card || card.status === 'unsold' || !card.pin || !pinKey(pin)) return null;
+  return pinKey(card.pin) === pinKey(pin) ? card : null;
+}
+
+export const MOCK_ONLINE_NOT_FOUND = 'No gift card matches that number and PIN.';
+
+/**
+ * Same answers as the host, from the demo cards. A mock cannot tell a till from a website, so it
+ * answers the website way when the call sends a `pin` (a till never does) or a website checkout has
+ * been started: the card is found only with its PIN, and only once sold.
+ */
 export const mockGetGiftCard: GetGiftCard = async (params?: GetGiftCardParams): Promise<GetGiftCardResponse> => {
-  console.log('[Mock] getGiftCard called', params);
+  console.log('[Mock] getGiftCard called', { ...params, pin: params?.pin ? '(given)' : undefined });
   const cardNumber = mockGiftCardNumber(params?.cardNumber);
   if (!cardNumber) return mockGiftCardRefusal('invalid-card-number', 'A card number is 1 to 64 characters.');
+  if (params?.pin !== undefined || MOCK_CHECKOUT.order) {
+    const online = mockOnlineGiftCard(cardNumber, params?.pin);
+    if (!online) return mockGiftCardRefusal('not-found', MOCK_ONLINE_NOT_FOUND);
+    return {
+      success: true,
+      card: { cardNumber, balance: online.balance, status: 'active' },
+      offline: false,
+      timestamp: new Date().toISOString(),
+    };
+  }
   const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
   if (!card) return mockGiftCardRefusal('not-found', 'No gift card has that number.');
   return {
     success: true,
-    card: { cardNumber: card.cardNumber, balance: card.balance },
+    card: {
+      cardNumber: card.cardNumber,
+      balance: card.balance,
+      status: card.status ?? 'active',
+      ...(card.faceValue ? { faceValue: card.faceValue } : {}),
+    },
     offline: false,
     timestamp: new Date().toISOString(),
   };
