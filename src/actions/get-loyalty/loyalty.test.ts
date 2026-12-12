@@ -7,7 +7,7 @@ vi.mock('../../client', () => ({
 }));
 
 import { commandFrameClient } from '../../client';
-import { MOCK_CART, MOCK_CUSTOMER_1, resetMockCart } from '../../demo/database';
+import { MOCK_CART, MOCK_CUSTOMER_1, MOCK_CUSTOMERS, resetMockCart } from '../../demo/database';
 import type { CFActiveProduct, CFLoyaltyDiscount } from '../../CommonTypes';
 import { MOCK_LOYALTY, MOCK_LOYALTY_CODE, mockApplyToCart, mockJoin } from '../../demo/loyalty';
 import { getLoyalty } from './action';
@@ -158,7 +158,7 @@ describe('the loyalty mock behaves like the host', () => {
     const joined = await mockJoinLoyalty({ name: 'Walk-in', email: 'walkin@example.com' });
     MOCK_CART.customer = { ...MOCK_CUSTOMER_1, _id: 'cust_new' };
     const first = await mockFindLoyaltyMember({ cardNumber: joined.member!.number });
-    expect(first).toMatchObject({ success: true, canLink: false });
+    expect(first).toMatchObject({ success: true, canLink: false, member: null, otherCustomer: { name: 'Walk-in' } });
 
     const card = mockJoin({ name: 'Unlinked', email: 'unlinked@example.com' });
     const asked = await mockFindLoyaltyMember({ cardNumber: card.number });
@@ -167,6 +167,20 @@ describe('the loyalty mock behaves like the host', () => {
     const linked = await mockFindLoyaltyMember({ cardNumber: card.number, link: true });
     expect(linked.canLink).toBe(false);
     expect(card.customerId).toBe('cust_new');
+  });
+
+  it('asks before a card that is another customer’s goes on the sale, and switches the customer on yes', async () => {
+    MOCK_CART.customer = MOCK_CUSTOMERS[1];
+    const asked = await mockFindLoyaltyMember({ cardNumber: '482913756' });
+    expect(asked).toMatchObject({ success: true, member: null, otherCustomer: { name: 'Giuseppe Verdi' } });
+    expect(MOCK_LOYALTY.memberId).toBeNull();
+    expect(MOCK_CART.customer?._id).toBe(MOCK_CUSTOMERS[1]._id);
+
+    const switched = await mockFindLoyaltyMember({ cardNumber: '482913756', switchCustomer: true });
+    expect(switched).toMatchObject({ success: true, member: { number: '482913756' } });
+    expect(switched.otherCustomer).toBeUndefined();
+    expect(MOCK_CART.customer?._id).toBe(MOCK_CUSTOMER_1._id);
+    expect(MOCK_LOYALTY.memberId).toBe('lm_mock_1');
   });
 });
 
