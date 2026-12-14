@@ -16,6 +16,10 @@ export const mockCreatePaymentLink: CreatePaymentLink = async (
     throw new Error('exactly one of email or phone is required to deliver the payment link');
   }
 
+  if (params.amount !== undefined && !(Number.isInteger(params.amount) && params.amount > 0)) {
+    throw new Error('amount must be a positive integer in minor units');
+  }
+
   const hasCart =
     MOCK_CART.products.length > 0 ||
     (MOCK_CART.customSales?.length ?? 0) > 0 ||
