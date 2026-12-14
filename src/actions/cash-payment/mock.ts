@@ -72,7 +72,8 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     paymentType: 'cash',
     order,
     timestamp: new Date().toISOString(),
-    saleFinalized: true,
-    remainingBalance: 0,
+    // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
+    saleFinalized: !!order,
+    remainingBalance: order ? 0 : MOCK_CART.remainingBalance ?? 0,
   };
 };

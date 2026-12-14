@@ -24,7 +24,8 @@ export const mockTapToPayPayment: TapToPayPayment = async (
     timestamp: new Date().toISOString(),
     change: 0,
     cashRounding: 0,
-    saleFinalized: true,
-    remainingBalance: 0,
+    // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
+    saleFinalized: !!order,
+    remainingBalance: order ? 0 : MOCK_CART.remainingBalance ?? 0,
   };
 };
