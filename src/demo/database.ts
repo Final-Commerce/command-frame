@@ -1677,6 +1677,24 @@ export const applyMockPayment = (
   return order;
 };
 
+/**
+ * MOCK ONLY: how a payment left the sale, for the payment mocks' answers. An order = the sale is finalized, nothing
+ * left. No order = a part of the balance was paid and the cart says what is left. No order AND nothing left cannot
+ * be answered truthfully — "not finalized, nothing owed" would leave a flow on its pay screen with no way forward —
+ * so it throws, as a failed payment does.
+ */
+export const mockPaymentOutcome = (
+  command: string,
+  order: CFActiveOrder | null,
+): { saleFinalized: boolean; remainingBalance: number } => {
+  if (order) return { saleFinalized: true, remainingBalance: 0 };
+  const remainingBalance = MOCK_CART.remainingBalance ?? 0;
+  if (!(remainingBalance > 0)) {
+    throw new Error(`${command}: the payment left nothing to pay but produced no order`);
+  }
+  return { saleFinalized: false, remainingBalance };
+};
+
 // ── Booking (FT-0064) ────────────────────────────────────────────────────────────
 // A salon: one service, two people who can perform it, a 30-minute slot with a
 // 5-minute turnaround, open 9–18. Enough to click through a booking screen with no

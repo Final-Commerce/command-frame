@@ -1,5 +1,5 @@
 import { TapToPayPayment, TapToPayPaymentParams, TapToPayPaymentResponse } from './types';
-import { applyMockPayment, assertMockPaymentNotDeclined, assertValidMockTip, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertMockPaymentNotDeclined, assertValidMockTip, MOCK_CART, mockPaymentOutcome } from '../../demo/database';
 
 export const mockTapToPayPayment: TapToPayPayment = async (
   params?: TapToPayPaymentParams,
@@ -25,7 +25,6 @@ export const mockTapToPayPayment: TapToPayPayment = async (
     change: 0,
     cashRounding: 0,
     // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
-    saleFinalized: !!order,
-    remainingBalance: order ? 0 : MOCK_CART.remainingBalance ?? 0,
+    ...mockPaymentOutcome('tapToPayPayment', order),
   };
 };

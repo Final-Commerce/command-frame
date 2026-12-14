@@ -1,4 +1,4 @@
-import { applyMockPayment, assertMockPaymentNotDeclined, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertMockPaymentNotDeclined, MOCK_CART, mockPaymentOutcome } from '../../demo/database';
 import { CardPayment, CardPaymentParams, CardPaymentResponse } from './types';
 
 export const mockCardPayment: CardPayment = async (params?: CardPaymentParams): Promise<CardPaymentResponse> => {
@@ -28,7 +28,6 @@ export const mockCardPayment: CardPayment = async (params?: CardPaymentParams): 
     change: 0,
     cashRounding: 0,
     // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
-    saleFinalized: !!order,
-    remainingBalance: order ? 0 : MOCK_CART.remainingBalance ?? 0,
+    ...mockPaymentOutcome('cardPayment', order),
   };
 };

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mockTerminalPayment } from './mock';
 import { mockTapToPayPayment } from '../tap-to-pay-payment/mock';
 import { mockCardPayment } from '../card-payment/mock';
-import { MOCK_CART, resetMockCart } from '../../demo/database';
+import { MOCK_CART, mockPaymentOutcome, resetMockCart } from '../../demo/database';
 
 // A split: each card mock answers a part of the balance as the host does — the sale stays open, with what is left.
 describe.each([
@@ -41,5 +41,29 @@ describe.each([
 
     expect(whole).toMatchObject({ success: true, saleFinalized: true, remainingBalance: 0 });
     expect(whole.order).not.toBeNull();
+  });
+});
+
+// The one rule the payment mocks answer by.
+describe('mockPaymentOutcome', () => {
+  beforeEach(() => {
+    resetMockCart();
+  });
+
+  it('finalizes with nothing left when the payment produced the order', () => {
+    MOCK_CART.remainingBalance = 3740; // the cart of the NEXT sale says nothing about this one
+    expect(mockPaymentOutcome('cashPayment', { _id: 'order_1' } as never)).toEqual({ saleFinalized: true, remainingBalance: 0 });
+  });
+
+  it('leaves the sale open with what the cart still owes when there is no order yet', () => {
+    MOCK_CART.remainingBalance = 3740;
+    expect(mockPaymentOutcome('cashPayment', null)).toEqual({ saleFinalized: false, remainingBalance: 3740 });
+  });
+
+  it('throws when no order came back and nothing is left to pay, naming the command', () => {
+    MOCK_CART.remainingBalance = 0;
+    expect(() => mockPaymentOutcome('terminalPayment', null)).toThrow('terminalPayment: the payment left nothing to pay but produced no order');
+    MOCK_CART.remainingBalance = undefined as never;
+    expect(() => mockPaymentOutcome('cardPayment', null)).toThrow(/cardPayment: .*produced no order/);
   });
 });

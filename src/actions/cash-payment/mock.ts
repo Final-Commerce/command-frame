@@ -1,5 +1,5 @@
 import { CashPayment, CashPaymentParams, CashPaymentResponse } from './types';
-import { applyMockPayment, MOCK_CART, mockTipError } from '../../demo/database';
+import { applyMockPayment, MOCK_CART, mockTipError, mockPaymentOutcome } from '../../demo/database';
 
 export const mockCashPayment: CashPayment = async (params: CashPaymentParams): Promise<CashPaymentResponse> => {
   console.log('[Mock] cashPayment called', params);
@@ -73,7 +73,6 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
     order,
     timestamp: new Date().toISOString(),
     // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
-    saleFinalized: !!order,
-    remainingBalance: order ? 0 : MOCK_CART.remainingBalance ?? 0,
+    ...mockPaymentOutcome('cashPayment', order),
   };
 };
