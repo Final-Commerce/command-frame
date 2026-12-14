@@ -1,6 +1,6 @@
 import type { RecordExternalPayment, RecordExternalPaymentParams, RecordExternalPaymentResponse } from './types';
 import { isFulfillmentState } from '@final-commerce/common';
-import { applyMockPayment, assertValidMockTip, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertValidMockTip, MOCK_CART, mockPaymentOutcome } from '../../demo/database';
 
 export const mockRecordExternalPayment: RecordExternalPayment = async (
   params: RecordExternalPaymentParams,
@@ -28,7 +28,6 @@ export const mockRecordExternalPayment: RecordExternalPayment = async (
   const tip = params.tip?.amount ?? 0;
 
   const order = applyMockPayment(amount, 'external', label, params.tip);
-  const remainingBalance = MOCK_CART.remainingBalance ?? 0;
 
   return {
     success: true,
@@ -39,8 +38,7 @@ export const mockRecordExternalPayment: RecordExternalPayment = async (
     change: 0,
     cashRounding: 0,
     order,
-    saleFinalized: !!order,
-    remainingBalance: order ? 0 : remainingBalance,
+    ...mockPaymentOutcome('recordExternalPayment', order),
     timestamp: new Date().toISOString(),
   };
 };
