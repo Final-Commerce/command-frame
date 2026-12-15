@@ -166,6 +166,13 @@ that hold off the bag, asks loyalty again (`loyalty`/`reward-removed` with `why:
 `loyalty_changed:`, followed by a sentence for the shopper. No order was created and nothing was
 charged.
 
+A hold can also stop working while the payment form is open. The host prices the open checkout
+again just after the first hold's 20 minutes run out, and whenever a hold leaves the bag after the
+checkout was priced (removed, or its line gone), so the form on the page always charges what the
+bag shows. If the server refuses a hold when the shopper presses Pay, the card is never sent: the
+hold comes off the bag the same way, and [`payment-failed`](../../pubsub/topics/checkout/payment-failed/README.md)
+carries `resultCode: 'LoyaltyChanged'` with the sentence as `message`, never `SoldOut`.
+
 ```typescript
 try {
   await command.startCheckout({ container: '#card-fields' });

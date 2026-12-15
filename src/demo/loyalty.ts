@@ -125,8 +125,9 @@ export const mockLoyaltyMode = (): CFLoyaltyMode =>
  * code proved.
  */
 export function setMockLoyaltyChannel(channel: 'pos' | 'website'): void {
+  // Only the channel: `mockLoyaltyMode` answers customer on a website, so going back to `pos` keeps
+  // the mode a test set before.
   MOCK_LOYALTY.channel = channel;
-  if (channel === 'website') MOCK_LOYALTY.mode = 'customer';
 }
 
 /**

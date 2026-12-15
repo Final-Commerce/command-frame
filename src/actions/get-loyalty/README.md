@@ -90,12 +90,14 @@ What is different from a till:
 
 - [`findLoyaltyMember`](../find-loyalty-member/README.md) is refused with `check_needed`: a number
   typed into a website proves nothing. Linking a card to a customer is a till's alone.
-- `refusal: 'unavailable'` also when the website has no loyalty set up or can't reach it just now.
+- `refusal: 'unavailable'` also when the website has no loyalty set up or can't reach it just now
+  (never `not_found` for a loyalty route the website doesn't have).
   From `getLoyalty` as the page loads, hide the loyalty box and carry on; never block the bag. After
   the shopper tapped something (send a code, use a reward, apply a coupon code), show the `reason`
   where they tapped, so they know it didn't work. The bag and checkout carry on either way.
 - At checkout, a hold that lapsed (20 minutes), or was used or released elsewhere, is refused with
-  `loyalty_changed`: `startCheckout` rejects with a message starting `loyalty_changed:`, the host
+  `loyalty_changed` (when the checkout starts or is priced again; at Pay, `payment-failed` with
+  `resultCode: 'LoyaltyChanged'`): `startCheckout` rejects with a message starting `loyalty_changed:`, the host
   has taken it off the cart and published `loyalty`/`reward-removed` (`why: 'lapsed'`). Keep the
   shopper on the bag, show the message after the colon, and let them apply it again or pay the new
   total. See [`startCheckout`](../start-checkout/README.md#loyalty-and-coupons).

@@ -227,6 +227,14 @@ describe('loyalty on a website', () => {
     expect(proved.member?.number).toBe('482913756');
   });
 
+  it('going back to a till keeps the mode a test set', async () => {
+    MOCK_LOYALTY.mode = 'staff';
+    setMockLoyaltyChannel('website');
+    expect((await mockGetLoyalty()).loyalty?.mode).toBe('customer');
+    setMockLoyaltyChannel('pos');
+    expect((await mockGetLoyalty()).loyalty?.mode).toBe('staff');
+  });
+
   it('takes a coupon code typed at checkout with no card', async () => {
     setMockLoyaltyChannel('website');
     const typed = await mockApplyLoyaltyReward({ code: ' welcome5 ' });
