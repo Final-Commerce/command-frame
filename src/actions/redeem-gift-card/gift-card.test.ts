@@ -185,7 +185,7 @@ describe('gift-card mocks', () => {
         recipientEmail: 'jo@example.com',
         label: 'E-gift card for Jo',
       });
-      const line = MOCK_CART.nonRevenueItems?.at(-1) as { metadata?: unknown; giftCardNumber?: string };
+      const line = MOCK_CART.nonRevenueItems?.slice(-1)[0] as { metadata?: unknown; giftCardNumber?: string };
       expect(line.metadata).toEqual({
         kind: 'egift',
         recipientEmail: 'jo@example.com',
