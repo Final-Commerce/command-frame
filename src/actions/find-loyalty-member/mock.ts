@@ -1,6 +1,6 @@
 import { FindLoyaltyMember, FindLoyaltyMemberParams, FindLoyaltyMemberResponse } from './types';
 import {
-  MOCK_LOYALTY,
+  mockLoyaltyMode,
   mockFindMember,
   mockLoyaltyOutcome,
   mockLoyaltyRefusal,
@@ -15,7 +15,7 @@ export const mockFindLoyaltyMember: FindLoyaltyMember = async (
 ): Promise<FindLoyaltyMemberResponse> => {
   console.log('[Mock] findLoyaltyMember called', params);
   // On a customer screen a number or an email proves nothing: the host refuses, and so does the mock.
-  if (MOCK_LOYALTY.mode === 'customer') {
+  if (mockLoyaltyMode() === 'customer') {
     return {
       ...mockLoyaltyRefusal('check_needed', 'Type your phone, email or card number to get a code first.'),
       member: null,

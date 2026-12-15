@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../client', () => ({
   commandFrameClient: {
@@ -9,7 +9,16 @@ vi.mock('../../client', () => ({
 import { commandFrameClient } from '../../client';
 import { MOCK_CART, MOCK_CUSTOMER_1, MOCK_CUSTOMERS, resetMockCart } from '../../demo/database';
 import type { CFActiveProduct, CFLoyaltyDiscount } from '../../CommonTypes';
-import { MOCK_LOYALTY, MOCK_LOYALTY_CODE, mockApplyToCart, mockJoin } from '../../demo/loyalty';
+import {
+  MOCK_LOYALTY,
+  MOCK_LOYALTY_CODE,
+  lapseMockLoyaltyHold,
+  mockApplyToCart,
+  mockJoin,
+  setMockLoyaltyChannel,
+} from '../../demo/loyalty';
+import { mockStartCheckout } from '../start-checkout/mock';
+import { WEBSITE_ACTIONS, WEBSITE_ONLY_ACTIONS } from '../../projects/render/website-actions';
 import { getLoyalty } from './action';
 import { mockGetLoyalty } from './mock';
 import { applyLoyaltyReward } from '../apply-loyalty-reward/action';
@@ -24,7 +33,7 @@ const mockCall = vi.mocked(commandFrameClient).call;
 
 beforeEach(() => {
   resetMockCart();
-  Object.assign(MOCK_LOYALTY, { mode: 'staff', memberId: null, check: null, applied: [] });
+  Object.assign(MOCK_LOYALTY, { mode: 'staff', channel: 'pos', memberId: null, check: null, applied: [], lapsed: [] });
 });
 
 describe('loyalty actions on the wire', () => {
@@ -181,6 +190,94 @@ describe('the loyalty mock behaves like the host', () => {
     expect(switched.otherCustomer).toBeUndefined();
     expect(MOCK_CART.customer?._id).toBe(MOCK_CUSTOMER_1._id);
     expect(MOCK_LOYALTY.memberId).toBe('lm_mock_1');
+  });
+});
+
+/** A page with the checkout's container on it (the tests run in node). */
+const stubPage = () => {
+  const element = () => ({
+    style: {},
+    setAttribute: () => undefined,
+    appendChild: () => undefined,
+    replaceChildren: () => undefined,
+    addEventListener: () => undefined,
+  });
+  vi.stubGlobal('document', { querySelector: () => element(), createElement: () => element() });
+};
+
+describe('loyalty on a website', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const LOYALTY_COMMANDS = [
+    'getLoyalty',
+    'findLoyaltyMember',
+    'startLoyaltyCheck',
+    'confirmLoyaltyCheck',
+    'joinLoyalty',
+    'applyLoyaltyReward',
+    'removeLoyaltyReward',
+  ];
+
+  it('lists the seven loyalty commands as website commands, on the till too', () => {
+    for (const command of LOYALTY_COMMANDS) {
+      expect(WEBSITE_ACTIONS).toContain(command);
+      expect(WEBSITE_ONLY_ACTIONS).not.toContain(command);
+    }
+  });
+
+  it('is always customer mode: a card number proves nothing, a code opens the card', async () => {
+    setMockLoyaltyChannel('website');
+    MOCK_LOYALTY.mode = 'staff'; // what a till would say; a website ignores it
+    MOCK_CART.customer = MOCK_CUSTOMER_1;
+    const { loyalty } = await mockGetLoyalty();
+    expect(loyalty).toMatchObject({ mode: 'customer', member: null });
+
+    expect((await mockFindLoyaltyMember({ cardNumber: '482913756' })).refusal).toBe('check_needed');
+    expect((await mockFindLoyaltyMember({ cardNumber: '482913756', link: true })).refusal).toBe('check_needed');
+    expect((await mockApplyLoyaltyReward({ rewardId: 'five_off' })).refusal).toBe('check_needed');
+
+    await mockStartLoyaltyCheck({ email: 'giuseppe@example.com' });
+    const proved = await mockConfirmLoyaltyCheck({ code: MOCK_LOYALTY_CODE });
+    expect(proved.member?.number).toBe('482913756');
+  });
+
+  it('going back to a till keeps the mode a test set', async () => {
+    MOCK_LOYALTY.mode = 'staff';
+    setMockLoyaltyChannel('website');
+    expect((await mockGetLoyalty()).loyalty?.mode).toBe('customer');
+    setMockLoyaltyChannel('pos');
+    expect((await mockGetLoyalty()).loyalty?.mode).toBe('staff');
+  });
+
+  it('takes a coupon code typed at checkout with no card', async () => {
+    setMockLoyaltyChannel('website');
+    const typed = await mockApplyLoyaltyReward({ code: ' welcome5 ' });
+    expect(typed).toMatchObject({ success: true, applied: { offerId: 'lo_mock_welcome', appliedTo: 'cart' } });
+  });
+
+  it('refuses a lapsed hold at checkout with loyalty_changed and takes it off the bag', async () => {
+    setMockLoyaltyChannel('website');
+    addLine('line-w', 1);
+    stubPage();
+    const coupon = await mockApplyLoyaltyReward({ code: 'WELCOME5' });
+    lapseMockLoyaltyHold(coupon.applied!.redemptionId);
+
+    await expect(mockStartCheckout({ container: '#card-fields' })).rejects.toThrow(
+      /^loyalty_changed: \$5 off your first order can't be used any more, so it came off your bag\./,
+    );
+    expect(MOCK_CART.discount).toBeUndefined();
+    expect((await mockGetLoyalty()).loyalty?.applied).toEqual([]);
+
+    // The bag without it checks out.
+    await expect(mockStartCheckout({ container: '#card-fields' })).resolves.toMatchObject({ success: true });
+  });
+
+  it('never refuses a till checkout for loyalty', async () => {
+    addLine('line-t', 1);
+    stubPage();
+    const coupon = await mockApplyLoyaltyReward({ code: 'WELCOME5' });
+    lapseMockLoyaltyHold(coupon.applied!.redemptionId);
+    await expect(mockStartCheckout({ container: '#card-fields' })).resolves.toMatchObject({ success: true });
   });
 });
 

@@ -19,8 +19,8 @@ sale with no customer, a card's own customer goes on the cart without asking.
 The customer attached to the cart needs no call: the host looks them up when they're assigned and
 publishes `loyalty`/`member-changed`.
 
-In customer mode it is refused with `refusal: 'check_needed'`: use
-[`startLoyaltyCheck`](../start-loyalty-check/README.md) instead.
+In customer mode, and so always on a website, it is refused with `refusal: 'check_needed'`: use
+[`startLoyaltyCheck`](../start-loyalty-check/README.md) instead. `link` is a till's alone.
 
 ## Parameters
 

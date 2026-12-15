@@ -2,7 +2,8 @@
 
 The code the customer typed back. Right: the card it proved becomes the member on this sale for the
 rest of it (half an hour at most), and their rewards and offers can go on the cart. Five wrong codes
-use the check up; ask for a new one.
+use the check up; ask for a new one. On a website the check belongs to the shopper's bag in this
+tab: a new tab, or an emptied bag, needs a new code.
 
 ## Parameters
 
@@ -18,7 +19,7 @@ interface ConfirmLoyaltyCheckParams {
 interface ConfirmLoyaltyCheckResponse {
   success: boolean;
   reason?: string;
-  refusal?: CFLoyaltyRefusal; // wrong_code, expired, used_up, not_found
+  refusal?: CFLoyaltyRefusal; // wrong_code, expired, used_up, not_found, unavailable
   member: CFLoyaltyMember | null; // null: they proved a phone or email that isn't a member's yet
   canJoin: boolean;
   timestamp: string;
