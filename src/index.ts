@@ -1127,6 +1127,7 @@ export * from './CommonTypes';
 
 // Mock database override (standalone / extension dev)
 export { setMockDatabase, setMockActiveProduct } from './demo/database';
+export { setMockLoyaltyChannel, lapseMockLoyaltyHold } from './demo/loyalty';
 export type { MockDatabaseConfig } from './demo/database';
 
 // Export Provider

@@ -2,6 +2,7 @@ import { JoinLoyalty, JoinLoyaltyParams, JoinLoyaltyResponse } from './types';
 import { MOCK_CART } from '../../demo/database';
 import {
   MOCK_LOYALTY,
+  mockLoyaltyMode,
   mockJoin,
   mockLoyaltyOutcome,
   mockLoyaltyRefusal,
@@ -14,7 +15,7 @@ export const mockJoinLoyalty: JoinLoyalty = async (params?: JoinLoyaltyParams): 
   console.log('[Mock] joinLoyalty called', params);
   const already = mockSaleMember();
   if (already) return { ...mockLoyaltyOutcome(), member: mockMemberView(already), created: false };
-  if (MOCK_LOYALTY.mode === 'customer') {
+  if (mockLoyaltyMode() === 'customer') {
     // A customer joins with what their code proved, never with what the screen says.
     if (!MOCK_LOYALTY.check?.confirmed)
       return {

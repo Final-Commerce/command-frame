@@ -22,6 +22,17 @@ refused (`cart_discount_taken`) rather than overwriting it: say so and let the c
 The hold lasts 20 minutes. The host gives it back when the discount comes off the cart, the member
 leaves the sale or the cart is cleared, and settles it with the order when the sale is paid.
 
+## On a website
+
+Customer mode, always. A reward or an offer on a card needs the card opened with a code first
+(`check_needed` otherwise); a coupon `code` needs no card, which is what a coupon box at checkout
+calls. The discount goes on the shopper's bag the same way, so the total they see is the one
+[`startCheckout`](../start-checkout/README.md) charges: the host sends the holds with the order and
+the website's server prices them like a till. One order takes at most five holds.
+
+A hold that lapsed before they paid is refused at checkout with `loyalty_changed` (see
+[`startCheckout`](../start-checkout/README.md#loyalty-and-coupons)); applying it again holds it anew.
+
 ## Parameters
 
 ```typescript
@@ -38,7 +49,7 @@ interface ApplyLoyaltyRewardParams {
 interface ApplyLoyaltyRewardResponse {
   success: boolean;
   reason?: string;
-  refusal?: CFLoyaltyRefusal; // unavailable, check_needed, cart_discount_taken, nothing_to_discount, not_found, offline
+  refusal?: CFLoyaltyRefusal; // unavailable, check_needed, cart_discount_taken, nothing_to_discount, not_found, used_up, offline
   applied?: CFLoyaltyApplied; // redemptionId, label, where it went, expiresAt
   timestamp: string;
 }
@@ -53,4 +64,12 @@ if (ready) {
   const used = await renderClient.applyLoyaltyReward({ rewardId: ready.id });
   if (!used.success) toast(used.reason);
 }
+```
+
+A coupon box at checkout, on a website or a till:
+
+```typescript
+const used = await renderClient.applyLoyaltyReward({ code: typed.trim() });
+if (!used.success) return showError(used.reason); // "That code isn't one this shop gave out."
+showApplied(used.applied!.name); // the bag's total already includes it
 ```

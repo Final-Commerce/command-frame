@@ -8,6 +8,8 @@ screen.
 Someone who isn't a member yet proves the phone or email they'll join with the same way, and then
 [`joinLoyalty`](../join-loyalty/README.md) joins them with it.
 
+This is how a card opens on a website, where the mode is always `customer`.
+
 ## Parameters
 
 ```typescript
@@ -24,7 +26,7 @@ interface StartLoyaltyCheckParams {
 interface StartLoyaltyCheckResponse {
   success: boolean;
   reason?: string;
-  refusal?: CFLoyaltyRefusal; // not_member, no_contact, too_many, cannot_send, not_live, offline
+  refusal?: CFLoyaltyRefusal; // not_member, no_contact, too_many, cannot_send, not_live, unavailable, offline
   channel?: 'sms' | 'email';
   expiresAt?: string; // the code works for 10 minutes
   timestamp: string;

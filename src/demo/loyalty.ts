@@ -3,6 +3,10 @@
  * every check accepts, and the cart's single discount slot. It refuses what the host refuses —
  * a card nobody proved on a customer screen, a reward the balance can't pay, a second cart
  * discount — so a loyalty screen built against it handles the answers a real till gives.
+ *
+ * `setMockLoyaltyChannel('website')` makes it answer like a published website: customer mode
+ * always, and a hold Engage no longer keeps (`lapseMockLoyaltyHold`) refused at checkout with
+ * `loyalty_changed`, the way the storefront runtime refuses it.
  */
 
 import type {
@@ -97,13 +101,56 @@ export function mockOfferByCode(code: string | null | undefined): CFLoyaltyOffer
   return [...SHARED_OFFERS, ...MEMBERS.flatMap((m) => m.offers)].find((o) => o.code.toUpperCase() === typed) ?? null;
 }
 
-/** What the mock till knows about this sale. `mode` can be set to try a customer screen. */
+/**
+ * What the mock till knows about this sale. `mode` can be set to try a customer screen; `channel`
+ * (`setMockLoyaltyChannel`) to try a website, where the mode is always `customer`.
+ */
 export const MOCK_LOYALTY: {
   mode: CFLoyaltyMode;
+  channel?: 'pos' | 'website';
   memberId: string | null;
   check: { memberId: string | null; contact: string; confirmed: boolean } | null;
   applied: CFLoyaltyApplied[];
-} = { mode: 'staff', memberId: null, check: null, applied: [] };
+  /** Holds Engage no longer keeps (lapsed, used or released elsewhere): a website's checkout refuses them. */
+  lapsed?: string[];
+} = { mode: 'staff', channel: 'pos', memberId: null, check: null, applied: [], lapsed: [] };
+
+/** Who is in front of the screen as the mock answers it: on a website always the customer. */
+export const mockLoyaltyMode = (): CFLoyaltyMode =>
+  MOCK_LOYALTY.channel === 'website' ? 'customer' : MOCK_LOYALTY.mode;
+
+/**
+ * Run the loyalty mock as a published website (`'website'`) or a till (`'pos'`, the default). A
+ * website is always in customer mode: a card opens only after a code, and joining uses what the
+ * code proved.
+ */
+export function setMockLoyaltyChannel(channel: 'pos' | 'website'): void {
+  MOCK_LOYALTY.channel = channel;
+  if (channel === 'website') MOCK_LOYALTY.mode = 'customer';
+}
+
+/**
+ * Make Engage stop holding a reward or coupon on the cart, as if it lapsed after its 20 minutes.
+ * On a website the next `startCheckout` refuses with `loyalty_changed` and takes it off the cart.
+ */
+export function lapseMockLoyaltyHold(redemptionId: string): void {
+  MOCK_LOYALTY.lapsed = [...(MOCK_LOYALTY.lapsed ?? []), redemptionId];
+}
+
+/**
+ * The checkout's loyalty check on a website, as the storefront runtime does it: a hold Engage no
+ * longer keeps comes off the cart (`reward-removed`, `lapsed`) and the checkout is refused with a
+ * message starting `loyalty_changed:`. Null when the checkout can go ahead.
+ */
+export function mockLoyaltyAtCheckout(): string | null {
+  if (MOCK_LOYALTY.channel !== 'website') return null;
+  const lapsed = MOCK_LOYALTY.applied.filter((a) => (MOCK_LOYALTY.lapsed ?? []).includes(a.redemptionId));
+  if (!lapsed.length) return null;
+  for (const a of lapsed) mockRemoveFromCart(a, 'lapsed');
+  const names = lapsed.map((a) => a.name).join(' and ');
+  const it = lapsed.length === 1 ? 'it' : 'they';
+  return `loyalty_changed: ${names} can't be used any more, so ${it} came off your bag. Check the new total and pay again.`;
+}
 
 let redemptions = 0;
 
@@ -155,7 +202,7 @@ export function mockMemberView(m: MockMember): CFLoyaltyMember {
 /** The member on this sale: one found, joined or proved on it, else (staff) the cart's customer. */
 export function mockSaleMember(): MockMember | null {
   if (MOCK_LOYALTY.memberId) return MEMBERS.find((m) => m.id === MOCK_LOYALTY.memberId) ?? null;
-  if (MOCK_LOYALTY.mode === 'staff')
+  if (mockLoyaltyMode() === 'staff')
     return mockFindMember({ customerId: (MOCK_CART.customer as { _id?: string } | null)?._id ?? null });
   return null;
 }
@@ -168,8 +215,8 @@ export function mockLoyaltyState(): CFLoyaltyState {
     coupons: true,
     member: member ? mockMemberView(member) : null,
     offers: [],
-    canJoin: !member && (MOCK_LOYALTY.mode === 'staff' ? Boolean(MOCK_CART.customer) : proved),
-    mode: MOCK_LOYALTY.mode,
+    canJoin: !member && (mockLoyaltyMode() === 'staff' ? Boolean(MOCK_CART.customer) : proved),
+    mode: mockLoyaltyMode(),
     checkPending: Boolean(MOCK_LOYALTY.check && !MOCK_LOYALTY.check.confirmed),
     applied: MOCK_LOYALTY.applied,
   };
@@ -311,7 +358,10 @@ export function mockApplyToCart(
   return applied;
 }
 
-export function mockRemoveFromCart(applied: CFLoyaltyApplied): void {
+export function mockRemoveFromCart(
+  applied: CFLoyaltyApplied,
+  why: 'removed' | 'cart-changed' | 'member-left' | 'cleared' | 'lapsed' = 'removed',
+): void {
   if (applied.appliedTo === 'cart' && MOCK_CART.discount?.label === applied.label) {
     delete MOCK_CART.discount;
     mockPublishEvent('cart', 'cart-discount-removed', {});
@@ -323,7 +373,7 @@ export function mockRemoveFromCart(applied: CFLoyaltyApplied): void {
     if (at >= 0) line.discounts = (line.discounts ?? []).filter((_, i) => i !== at);
   }
   MOCK_LOYALTY.applied = MOCK_LOYALTY.applied.filter((a) => a.redemptionId !== applied.redemptionId);
-  mockPublishEvent('loyalty', 'reward-removed', { redemptionId: applied.redemptionId, why: 'removed' });
+  mockPublishEvent('loyalty', 'reward-removed', { redemptionId: applied.redemptionId, why });
 }
 
 /** A reward's stamps come off when it's held, like the host. */
