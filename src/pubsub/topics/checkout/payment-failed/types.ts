@@ -12,7 +12,9 @@ export interface PaymentFailedPayload {
   receiptId: string;
   /**
    * The provider's result code, e.g. `Refused`, or an error name. `SoldOut`: the shopper pressed Pay
-   * and something in the cart can no longer be sold, so the card was never sent.
+   * and something in the cart can no longer be sold, so the card was never sent. `LoyaltyChanged`: the
+   * shopper pressed Pay and a reward or coupon on the bag can't be used any more; it is off the bag,
+   * `message` says which, and the card was never sent.
    */
   resultCode: string;
   /** Present when the failure carried a message worth showing. */
