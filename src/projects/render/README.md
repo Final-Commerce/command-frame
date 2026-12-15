@@ -555,7 +555,7 @@ Everything a loyalty screen needs about this sale: the company's programme (null
 
 ### [findLoyaltyMember](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/find-loyalty-member/README.md)
 
-Staff mode only: finds a card by its nine-digit number (typed or scanned), a phone or an email, makes it the member on this sale and links it to the cart's customer when it has none. Refused with `check_needed` in customer mode.
+Staff mode only: finds a card by its nine-digit number (typed or scanned), a phone or an email, makes it the member on this sale and links it to the cart's customer when it has none (`canLink`, then `link: true`). A card that is another customer's changes nothing and answers `otherCustomer: { name }`: ask the cashier, then `switchCustomer: true` puts the card's customer on the cart. Refused with `check_needed` in customer mode.
 
 ### [startLoyaltyCheck](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-loyalty-check/README.md)
 

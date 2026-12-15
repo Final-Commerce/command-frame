@@ -68,6 +68,10 @@ if (loyalty.member) {
   [`confirmLoyaltyCheck`](../confirm-loyalty-check/README.md). A card number is printed on the card
   and a phone number is no secret, so typing one proves nothing.
 
+Until Engage has said who uses a station, the host treats it as `customer`: a new kiosk never looks
+anyone up before Engage answered. A staffed till asks Engage first on its first loyalty command, so
+build for both and read `mode` from the answer.
+
 ## On a website
 
 All seven loyalty commands work on a published website, always in customer mode. A shopper's card
@@ -116,4 +120,10 @@ In the mock, `setMockLoyaltyChannel('website')` answers like a website, and
 - Earning and redeeming need no command: Engage earns from the saved sale and redeems the rewards on
   it on its own. A refund takes back what the sale earned and gives back the rewards used on it.
   Don't keep balances, stamps or points in custom tables.
+- While a card is on the sale the host names it in the order's metadata (`engage.loyalty.member`),
+  so the sale earns for that card even when nobody is on the cart as a customer. A flow leaves
+  `engage.loyalty.*` keys alone.
+- `offline` means the station can't reach loyalty. A slow answer (the host stops waiting after ten
+  seconds) is `unavailable` with "Loyalty is slow to answer just now. Carry on with the sale.":
+  show it small, never as offline.
 - Never block a sale on loyalty: offline or refused, carry on and say so.
