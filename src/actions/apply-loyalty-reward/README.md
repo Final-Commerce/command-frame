@@ -26,7 +26,10 @@ leaves the sale or the cart is cleared, and settles it with the order when the s
 
 Customer mode, always. A reward or an offer on a card needs the card opened with a code first
 (`check_needed` otherwise); a coupon `code` needs no card, which is what a coupon box at checkout
-calls. The discount goes on the shopper's bag the same way, so the total they see is the one
+calls. The box stays when `getLoyalty` says `program: null` with `coupons` on: coupons don't need a
+programme. A refusal's `reason` is Engage's own words for the shopper ("This coupon works at staffed
+stations only."), sometimes with no more specific `refusal` than `unavailable`: show `reason` by
+the box. The discount goes on the shopper's bag the same way, so the total they see is the one
 [`startCheckout`](../start-checkout/README.md) charges: the host sends the holds with the order and
 the website's server prices them like a till. One order takes at most five holds.
 

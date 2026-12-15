@@ -503,7 +503,8 @@ export interface CFLoyaltyState {
  *
  * - `unavailable`: loyalty can't answer just now (Engage slow or unreachable; on a website also
  *   when the website has no loyalty set up), or what Engage answered can't go on a cart. Carry on
- *   without it.
+ *   without it: from getLoyalty as the page loads, hide the loyalty box; after a tap, show
+ *   `reason`. Never block the sale or the bag.
  * - `loyalty_changed`: website only, at checkout. A reward or coupon held on the bag can't be used
  *   any more (it lapsed after 20 minutes, or was used or released elsewhere). The host has already
  *   taken it off the cart; `startCheckout` rejects with an error whose message starts with

@@ -73,7 +73,9 @@ if (loyalty.member) {
 All seven loyalty commands work on a published website, always in customer mode. A shopper's card
 shows the same way it does on a kiosk:
 
-1. `getLoyalty()`: with `program` and `coupons` both off, show nothing.
+1. `getLoyalty()`. With `program` null there is no card to open: show no loyalty panel, but keep
+   the coupon code box while `coupons` is on, because coupons don't need a programme. With both off,
+   show nothing.
 2. "Use your card": [`startLoyaltyCheck`](../start-loyalty-check/README.md) with the phone, email or
    card number they type, then [`confirmLoyaltyCheck`](../confirm-loyalty-check/README.md) with the
    code. Their card, rewards and offers come back; `canJoin` when they aren't a member yet, and
@@ -89,7 +91,9 @@ What is different from a till:
 - [`findLoyaltyMember`](../find-loyalty-member/README.md) is refused with `check_needed`: a number
   typed into a website proves nothing. Linking a card to a customer is a till's alone.
 - `refusal: 'unavailable'` also when the website has no loyalty set up or can't reach it just now.
-  Hide the loyalty box and carry on; never block the bag.
+  From `getLoyalty` as the page loads, hide the loyalty box and carry on; never block the bag. After
+  the shopper tapped something (send a code, use a reward, apply a coupon code), show the `reason`
+  where they tapped, so they know it didn't work. The bag and checkout carry on either way.
 - At checkout, a hold that lapsed (20 minutes), or was used or released elsewhere, is refused with
   `loyalty_changed`: `startCheckout` rejects with a message starting `loyalty_changed:`, the host
   has taken it off the cart and published `loyalty`/`reward-removed` (`why: 'lapsed'`). Keep the
