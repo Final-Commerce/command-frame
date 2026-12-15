@@ -102,6 +102,9 @@ The library provides a `command` namespace object containing all available comma
 - **[chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)** - Charge a keyed (card-not-present) MOTO sale for the current cart (Adyen-only)
 - **[startCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-checkout/README.md)** - Take an ONLINE payment on a published website: create the server-priced order and mount the provider's hosted card fields (the only tender available on a storefront)
 - **[resumeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resume-checkout/README.md)** - Finish an online checkout the shopper was redirected away from (3-D Secure, bank apps, wallets); call it on every page load of your checkout screen
+- **[applyGiftCard](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/apply-gift-card/README.md)** - On a website: pay the order `startCheckout` made with a gift card, by its number and PIN (never an amount); the card fields are made again for what is left
+- **[removeGiftCard](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-gift-card/README.md)** - On a website: take a gift card off the order again
+- **[completeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/complete-checkout/README.md)** - On a website: place an order that gift cards pay for in full (the "Place order" button when there is no card form)
 - **[getMotoConfig](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-moto-config/README.md)** - The Adyen client key, environment and country a flow needs to mount card fields for `chargeMoto` (host-injected; never bake a key into a build)
 - **[getLoyalty](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-loyalty/README.md)** - The programme, the member on this sale, whether they can join, staff or customer mode, and the rewards on the cart (Engage)
 - **[findLoyaltyMember](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/find-loyalty-member/README.md)** - Staff mode: find a card by its number, a phone or an email and make it the member on this sale
@@ -175,7 +178,7 @@ The library provides a `command` namespace object containing all available comma
 - **[calculateRefundTotal](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/calculate-refund-total/README.md)** - Calculate refund total based on current selections
 - **[getRefundPlan](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-refund-plan/README.md)** - Read-only: query the engine's own per-source and order-level refund capacity, so a flow can present accurate options without recomputing them client-side
 - **[processPartialRefund](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/process-partial-refund/README.md)** - Process a partial refund based on current selections, with optional headless multi-tender allocation (`openUI: false` + `legs`, including mixed gift-card destinations)
-- **[redeemRefund](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/redeem-refund/README.md)** - Refund an already-captured payment (cash, card, or a prior redeem) onto a gift-card/redeem tender; credit-first — the flow must credit the destination before calling
+- **[redeemRefund](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/redeem-refund/README.md)** - Refund an already-captured payment onto a gift-card/redeem tender; credit-first — the flow must credit the destination before calling. Cash or card money is never refunded onto a gift card the host holds (`refund.giftCardFromOtherTender`); an extension's card (`extensionId`) or store credit can take it
 - **[getRemainingRefundableQuantities](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-remaining-refundable-quantities/README.md)** - Get remaining refundable quantities for line items, custom sales, cart fees, and tips in the active order
 
 #### Custom Tables & Extensions
@@ -544,6 +547,18 @@ Takes an **online** payment on a published website. Creates a server-priced orde
 ### [resumeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resume-checkout/README.md)
 
 Finishes an online checkout the shopper was **redirected away from**. 3-D Secure and every redirect payment method send the shopper to their bank or wallet and back to your `returnUrl` as a fresh page load, at which point the charge is still not complete: the provider has handed the browser a one-time result in the URL that has to go back to the provider. `startCheckout` ran in the page that is now gone and cannot do it. Call this unconditionally when your checkout or confirmation screen mounts — on an ordinary visit it answers `{ resumed: false }` and does nothing. It also recovers the one-time `orderPassword` the redirect destroyed, and publishes the outcome on the [`checkout`](https://github.com/Final-Commerce/command-frame/blob/main/src/pubsub/topics/checkout/README.md) topic exactly as if the shopper had never left.
+
+### [applyGiftCard](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/apply-gift-card/README.md)
+
+Pays a website order with a gift card, in part or in full. The page sends the card's number and PIN and never an amount: the server holds the card's balance or what is still due, whichever is less, and the card fields are made again for the rest. Answers every gift card on the order, `amountDue` and `covered`. A refusal resolves `{ success: false, code, reason }`; every refusal about the card itself is `not-found`, so a page never says which of the number and the PIN was wrong. Storefront-only.
+
+### [removeGiftCard](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-gift-card/README.md)
+
+Takes one gift card (by its `holdId`), or all of them, off a website order. The held money goes back to the card and the card fields are made again for the new amount. Storefront-only.
+
+### [completeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/complete-checkout/README.md)
+
+Places a website order that gift cards pay for in full. When `applyGiftCard` answers `covered: true` there is no card form, so this is the "Place order" button. Publishes `payment-completed` on the `checkout` topic as a card payment does. Storefront-only.
 
 ### [getMotoConfig](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-moto-config/README.md)
 

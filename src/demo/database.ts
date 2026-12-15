@@ -46,7 +46,7 @@ import {
   resolveUnit,
   toBase,
 } from '@final-commerce/common';
-import { BookingRatePeriod, BookingResourceKind, BookingType, ReservationStatus } from '@final-commerce/common';
+import { BookingRatePeriod, BookingResourceKind, ReservationStatus } from '@final-commerce/common';
 
 export * from './mocks';
 
@@ -1843,7 +1843,6 @@ export const mockBookingAvailability = (
   return {
     productId,
     bookingRulesId: MOCK_BOOKING_RULES_ID,
-    bookingType: BookingType.APPOINTMENT,
     ratePeriod: BookingRatePeriod.SLOT,
     slots,
     timeZone: MOCK_SHOP_TIME_ZONE,
@@ -1923,4 +1922,44 @@ export const buildCartLineModifiers = (
     }
   }
   return rows;
+};
+
+// Demo of `getGiftCard` / `redeemGiftCard` / `addGiftCardLoad`: three live cards, one of them empty,
+// and two printed cards a shop imported and has not sold yet (`status: 'unsold'`), one of them
+// printed with a fixed value. A card without a `status` is active. Integer minor units.
+//
+// On a website a card is used only with its PIN (`applyGiftCard`, and `getGiftCard` called with a
+// `pin`): the live cards have one. The printed card's PIN does not make it usable online: it has
+// not been sold yet. A till never asks for a PIN.
+export const MOCK_GIFT_CARDS: {
+  cardNumber: string;
+  balance: number;
+  status?: 'unsold';
+  faceValue?: number;
+  pin?: string;
+  /** Locked by the shop: refused at the till and online (`card-locked`), balance kept. */
+  locked?: boolean;
+}[] = [
+  { cardNumber: 'GC-1000', balance: 5000, pin: '123456' },
+  { cardNumber: 'GC-2000', balance: 1250, pin: '200020' },
+  { cardNumber: 'GC-EMPTY', balance: 0, pin: '000000' },
+  { cardNumber: 'GC-UNSOLD', balance: 0, status: 'unsold' },
+  { cardNumber: 'GC-UNSOLD-25', balance: 0, status: 'unsold', faceValue: 2500, pin: '252525' },
+  { cardNumber: 'GC-LOCKED', balance: 2000, pin: '424242', locked: true },
+];
+
+// Demo of paying a website order with a gift card (`applyGiftCard`, `removeGiftCard`,
+// `completeCheckout`): the order the mock `startCheckout` last made, where its mock payment fields
+// are, and the demo cards held against it. Integer minor units.
+export const MOCK_CHECKOUT: {
+  order: { orderId: string; receiptId: string; serverTotal: number; currency: string } | null;
+  container: string | null;
+  giftCards: { holdId: string; cardNumber: string; last4: string; amount: number }[];
+} = { order: null, container: null, giftCards: [] };
+
+// Demo of `getGiftCardSettings`: what the demo company sells cards for. Integer minor units.
+export const MOCK_GIFT_CARD_SETTINGS: { presetAmounts: number[]; allowCustomAmount: boolean; maxAmount: number } = {
+  presetAmounts: [2500, 5000, 10000],
+  allowCustomAmount: true,
+  maxAmount: 1_000_000,
 };
