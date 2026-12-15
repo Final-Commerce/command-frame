@@ -270,7 +270,7 @@ describe('paying a mock website order with a gift card', () => {
       giftCardsReleased: true,
       paymentStatus: 'ready',
     });
-    expect(published.filter((event) => event.type === 'checkout-started').at(-1)?.data).toMatchObject({
+    expect(published.filter((event) => event.type === 'checkout-started').slice(-1)[0]?.data).toMatchObject({
       giftCardsReleased: true,
     });
   });
@@ -285,7 +285,7 @@ describe('paying a mock website order with a gift card', () => {
       receiptId: order.receiptId,
     });
     expect(MOCK_GIFT_CARDS[0].balance).toBe(2000);
-    expect(published.at(-1)).toMatchObject({
+    expect(published[published.length - 1]).toMatchObject({
       type: 'payment-completed',
       data: { orderId: order.orderId, receiptId: order.receiptId, resultCode: 'Authorised' },
     });
@@ -306,7 +306,7 @@ describe('paying a mock website order with a gift card', () => {
     await applied('GC-2000');
     page.pay();
     expect(MOCK_GIFT_CARDS[1].balance).toBe(0);
-    expect(published.at(-1)).toMatchObject({ type: 'payment-completed' });
+    expect(published[published.length - 1]).toMatchObject({ type: 'payment-completed' });
     expect(MOCK_CHECKOUT.order).toBeNull();
   });
 });
