@@ -36,6 +36,24 @@ describe('cashPayment mock', () => {
     MOCK_CART.remainingBalance = 4740;
   });
 
+  it('takes part of the balance and leaves the sale open for the rest, as the host does', async () => {
+    const first = await mockCashPayment({ amount: 1000, tenderedAmount: 2000 });
+
+    expect(first).toMatchObject({
+      success: true,
+      amount: 1000,
+      change: 1000,
+      order: null,
+      saleFinalized: false,
+      remainingBalance: 3740,
+    });
+
+    const last = await mockCashPayment({ amount: 3740, tenderedAmount: 3740 });
+
+    expect(last).toMatchObject({ success: true, saleFinalized: true, remainingBalance: 0 });
+    expect(last.order).not.toBeNull();
+  });
+
   it('reports no tip as 0 and leaves the change alone', async () => {
     const response = await mockCashPayment({ amount: 4740, tenderedAmount: 6000 });
 

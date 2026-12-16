@@ -1,6 +1,7 @@
 import { StartCheckout, StartCheckoutOrder, StartCheckoutParams, StartCheckoutResponse } from './types';
 import type { CheckoutGiftCards } from '../apply-gift-card/types';
 import { MOCK_CART, MOCK_CHECKOUT, MOCK_COMPANY, MOCK_GIFT_CARDS, mockPublishEvent } from '../../demo/database';
+import { mockLoyaltyAtCheckout } from '../../demo/loyalty';
 
 /**
  * How the mock order is paid: the demo gift cards held against it and what is left for the card
@@ -118,6 +119,11 @@ export const mockStartCheckout: StartCheckout = async (params: StartCheckoutPara
   if (!container) {
     throw new Error(`startCheckout: checkout container "${params.container}" was not found on the page`);
   }
+
+  // A reward or coupon Engage no longer holds is refused before any order exists, like the server's
+  // 409: it comes off the bag and the shopper stays there to see the new total (website mode only).
+  const loyaltyChanged = mockLoyaltyAtCheckout();
+  if (loyaltyChanged) throw new Error(loyaltyChanged);
 
   const serverTotal = Math.round(MOCK_CART.amountToBeCharged || MOCK_CART.total);
   const currency = (MOCK_COMPANY.settings as { currency?: string } | undefined)?.currency ?? 'USD';
