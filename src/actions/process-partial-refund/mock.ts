@@ -23,14 +23,21 @@ export const mockProcessPartialRefund: ProcessPartialRefund = async (
     );
   }
 
-  // A printed card not sold yet takes no refund: the host refuses before writing anything. The
-  // mock knows the demo cards, so it refuses one named as a destination (`GC-UNSOLD-25`).
+  // A printed card not sold yet, or a locked one, takes no refund: the host refuses before writing
+  // anything. The mock knows the demo cards, so it refuses one named as a destination
+  // (`GC-UNSOLD-25`, `GC-LOCKED`).
   const destinations = [params?.giftCard, ...(params?.legs ?? []).map((leg) => leg.giftCard)];
   for (const destination of destinations) {
     const cardNumber = mockGiftCardNumber(destination?.referenceId);
     const card = cardNumber ? MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber) : undefined;
     if (card?.status === 'unsold' && typeof card.faceValue === 'number') {
       throw new Error("card-not-sold: This card has not been sold yet, so a refund can't go onto it.");
+    }
+    // A card the shop locked takes no refund (the host reads the lock off the server or the till's copy).
+    if (card?.locked) {
+      throw new Error(
+        "card-locked: This card is locked, so a refund can't go onto it. It must be unlocked in the back office first.",
+      );
     }
   }
 
