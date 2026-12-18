@@ -62,6 +62,8 @@ try {
 - Throws an error if no items are selected for refund.
 - Throws `refund.partialNotAllowedOnUnfulfilled` when the order's fulfillment state is `draft`, `pending`, or `on_hold` — a partial refund requires an already-fulfilled order; void the order instead.
 - Throws `card-not-sold: This card has not been sold yet, so a refund can't go onto it.` when a gift card the refund would credit is printed with a fixed value and has not been sold yet. Nothing is recorded. Prefix-match `card-not-sold` and ask for another card (see recipe B below).
+- Throws `card-locked: This card is locked, so a refund can't go onto it. It must be unlocked in the back office first.` when a gift card the refund would credit is locked by the shop (lost or stolen, or a chargeback), and `card-locked: The gift card that paid is locked, so its money can't be refunded until it is unlocked in the back office.` when the card that paid is locked and the refund would move its money onto another card. A lock for too many wrong PINs online does not count. Nothing is recorded. Prefix-match `card-locked`: the refund has to wait until the card is unlocked.
+- Throws `card-full: A gift card can hold up to $10,000.00. This card can take $5.00 more, so this refund can't go onto it. Refund onto another card.` when a gift card the refund would credit would end up holding more than the gift-card maximum (10,000.00, the same limit `addGiftCardLoad` enforces). A number that is no card yet counts as empty. Nothing is recorded. Prefix-match `card-full` and ask for another card.
 - Throws `refund.giftCardFromOtherTender: Cash or card money can't go onto a gift card. Refund it to the payment it came from.` when a leg (or the `giftCard` routing) would put money from a cash or card payment onto a gift card: a destination whose `processor` is `giftCard`, the default. Only gift-card money goes back onto a gift card. Nothing is recorded. Prefix-match `refund.giftCardFromOtherTender`.
 
 ```typescript
@@ -126,6 +128,23 @@ back itself. `getRefundPlan` marks such a source `hostCredits: true` and
   is no card yet is allowed, as before. Prefix-match `card-not-sold` and ask the
   cashier for another card; a `voidOrder` that would return a deposit onto such a
   card is refused the same way.
+- **A locked card takes no refund and gives none.** When a card the refund
+  would credit (the one named, or the card that paid) is locked by the shop
+  (lost or stolen, or a chargeback), the host refuses the whole refund before
+  anything is recorded, with an error whose message starts `card-locked: `. The
+  same goes for a refund that would move the money a locked card paid onto
+  another card, and for a `voidOrder` that would return a deposit to a locked
+  card. It reads the cards the same way as above, so the till's copy of the lock
+  refuses offline. A lock for too many wrong PINs online is a website lock and
+  does not count here. Prefix-match `card-locked` and tell the cashier the card
+  must be unlocked in the back office first; another card does not help when the
+  locked card is the one that paid.
+- **A card holds up to 10,000.00, and a refund cannot take it over.** When a
+  card the refund would credit (the one named, or the card that paid) would end
+  up above the limit, the host refuses the whole refund before anything is
+  recorded, with an error whose message starts `card-full: ` and says how much
+  more the card can take. It reads the card the same way as above. Prefix-match
+  `card-full` and ask the cashier for another card, or a new number.
 - **Do not credit the card first, and reverse nothing.** The POS records the
   refund and then credits the card. If the till is offline the refund carries the
   credit to the server, which applies it when the refund syncs.
@@ -267,7 +286,11 @@ sources.
 > `giftCard.referenceId` all "succeed" outside the iframe), nor the refusal of
 > cash or card money onto a gift card. It does refuse a refund onto the demo
 > card printed with a value and not sold yet (`GC-UNSOLD-25`) with
-> `card-not-sold: `. Test the other error paths against the real runtime.
+> `card-not-sold: `, a refund onto the locked demo card (`GC-LOCKED`) with
+> `card-locked: `, and a leg (or `giftCard` with an `amount`) that would take a
+> demo card over 10,000.00 with `card-full: `. It does not know which card paid,
+> so it cannot refuse moving a locked card's money onto another card. Test the other error paths
+> against the real runtime.
 
 ## Refunding onto a card without doing the math
 
