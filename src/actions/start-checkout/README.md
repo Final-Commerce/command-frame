@@ -91,18 +91,37 @@ origin is refused by the server, not by this command.
 
 ### `StartCheckoutOrder`
 
-| Field           | Type                       | Description                                                                                                          |
-| :-------------- | :------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `orderId`       | `string`                   | The created order's id.                                                                                              |
-| `receiptId`     | `string`                   | Human-facing receipt number, e.g. `ON-004-000173`. Show this to the shopper.                                         |
-| `serverTotal`   | `number`                   | The **server's** price for the cart, integer minor units. The only total that matters.                               |
-| `currency`      | `string`                   | ISO 4217 code.                                                                                                       |
-| `paymentStatus` | `'ready' \| 'unavailable'` | `ready` — fields mounted, shopper can pay. `unavailable` — **the order exists** but payment could not be started.    |
-| `orderPassword` | `string?`                  | One-time password for reading this order back. Returned **only on the first create** — keep it or lose order status. |
+| Field               | Type                                    | Description                                                                                                                                                                         |
+| :------------------ | :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orderId`           | `string`                                | The created order's id.                                                                                                                                                             |
+| `receiptId`         | `string`                                | Human-facing receipt number, e.g. `ON-004-000173`. Show this to the shopper.                                                                                                        |
+| `serverTotal`       | `number`                                | The **server's** price for the cart, integer minor units. The only total that matters.                                                                                              |
+| `currency`          | `string`                                | ISO 4217 code.                                                                                                                                                                      |
+| `paymentStatus`     | `'ready' \| 'unavailable' \| 'covered'` | `ready` — fields mounted, shopper can pay. `unavailable` — **the order exists** but payment could not be started. `covered` — gift cards pay for all of it, so there are no fields. |
+| `orderPassword`     | `string?`                               | One-time password for reading this order back. Returned **only on the first create** — keep it or lose order status.                                                                |
+| `giftCards`         | `{ holdId, last4, amount }[]?`          | The gift cards on the order. See [Gift cards](#gift-cards).                                                                                                                         |
+| `giftCardTotal`     | `number?`                               | What the gift cards pay together, integer minor units.                                                                                                                              |
+| `amountDue`         | `number?`                               | What is left to pay by card: `serverTotal` less `giftCardTotal`. Show this as the amount to pay.                                                                                    |
+| `covered`           | `boolean?`                              | True when the gift cards pay for the whole order.                                                                                                                                   |
+| `giftCardsReleased` | `boolean?`                              | True when the bag changed and the server took the gift cards off the order.                                                                                                         |
 
 **`unavailable` is not a failed order.** The order exists and the shopper owes
 for it; only the payment could not be started, and they have **not** been
 charged. Say exactly that — never "your order failed".
+
+### Gift cards
+
+A shopper can pay the order with a gift card: [`applyGiftCard`](../apply-gift-card/README.md) puts one on the
+order `startCheckout` made, and [`removeGiftCard`](../remove-gift-card/README.md) takes it off. The five gift
+card fields above are absent until the order has been asked to take one.
+
+- A gift card stays on the order while the bag is the same. Calling `startCheckout` again, or a reload, answers
+  with the same `giftCards` and `amountDue`, and the card fields are for `amountDue`.
+- When the bag changed, the server takes the gift cards off and answers `giftCardsReleased: true` with an empty
+  `giftCards`. Nothing was spent. Tell the shopper their gift card was taken off because the bag changed, and
+  let them apply it again.
+- When the gift cards pay for everything, `paymentStatus` is `covered` and `covered` is true. No card fields
+  are mounted. Show a "Place order" button that calls [`completeCheckout`](../complete-checkout/README.md).
 
 ## Example Usage
 
@@ -221,6 +240,7 @@ resolved when the fields mounted. That outcome arrives as `payment-failed`.
 
 ## Related Actions
 
+- [`applyGiftCard`](../apply-gift-card/README.md) / [`removeGiftCard`](../remove-gift-card/README.md) / [`completeCheckout`](../complete-checkout/README.md) — pay the order with a gift card, in part or in full.
 - [`chargeMoto`](../charge-moto/README.md) — keyed card taken by phone or mail, **at a till**. Same shape, wrong channel for a website: it declares a merchant-keyed transaction, which carries no 3-D Secure and leaves fraud liability with the merchant.
 - [`createPaymentLink`](../create-payment-link/README.md) — sends the shopper elsewhere to pay, instead of paying in place.
 - [`getProducts`](../get-products/README.md) / [`addProductToCart`](../add-product-to-cart/README.md) — build the cart this charges.

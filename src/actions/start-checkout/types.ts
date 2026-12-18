@@ -8,6 +8,8 @@
 // On a register it does not exist, exactly as the till tenders (`cashPayment`,
 // `terminalPayment`, `tapToPayPayment`, `chargeMoto`) do not exist online.
 
+import type { CheckoutGiftCard } from '../apply-gift-card/types';
+
 /**
  * Guest contact for the order. There is no shopper account, so this is the only
  * way to reach them — `email` is where the receipt goes and is required.
@@ -81,8 +83,23 @@ export interface StartCheckoutOrder {
    * `ready` — the payment fields are mounted and the shopper can pay.
    * `unavailable` — THE ORDER EXISTS but no payment could be started, so the
    * shopper has NOT been charged. Never report this as a failed order.
+   * `covered` — gift cards pay for the whole order (see `applyGiftCard`), so there are no payment
+   * fields: show a "Place order" button that calls `completeCheckout`.
    */
-  paymentStatus: 'ready' | 'unavailable';
+  paymentStatus: 'ready' | 'unavailable' | 'covered';
+  /** The gift cards on the order (see `applyGiftCard`). Absent when the order was never asked to take one. */
+  giftCards?: CheckoutGiftCard[];
+  /** What the gift cards pay together, integer minor units. */
+  giftCardTotal?: number;
+  /** What is left to pay by card: `serverTotal` less `giftCardTotal`, integer minor units. Show this as the amount to pay. */
+  amountDue?: number;
+  /** True when the gift cards pay for the whole order. Same as `paymentStatus: 'covered'`. */
+  covered?: boolean;
+  /**
+   * True when the bag changed and the server took the gift cards off the order. Nothing was spent.
+   * Tell the shopper their gift card was taken off because the bag changed, and let them apply it again.
+   */
+  giftCardsReleased?: boolean;
   /**
    * One-time password for reading this order back, returned only on the first
    * create. It is the ONLY route to this order's status — the guest token

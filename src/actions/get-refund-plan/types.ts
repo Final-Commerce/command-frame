@@ -53,10 +53,21 @@ export interface RefundPlanSource {
   refundedAmount: number;
   /** Remaining refundable on this source (minor units) — the engine's own per-source cap. */
   maxRefundable: number;
-  /** False for sources the engine cannot refund to directly (redeem without a gift-card destination). */
+  /**
+   * False for sources the engine cannot refund to directly: a redeem tender an extension owns,
+   * which needs a destination the flow credited first. A gift card taken with `redeemGiftCard`
+   * is true: the POS returns the money to the card that paid by itself.
+   */
   refundableToSource: boolean;
-  /** For redeem sources: the card number from the payment entry's emv, when present. */
+  /** For redeem sources: the card that paid, when the payment recorded it. */
   cardNumber?: string;
+  /**
+   * True for a gift card taken with `redeemGiftCard`. The POS credits the card itself when the
+   * refund commits, so the flow must NOT credit it first. Money drawn from this source always
+   * lands on a gift card: `cardNumber` when the leg names no destination, or the number in the
+   * leg's `giftCard.referenceId` (a number that is not a card yet becomes one).
+   */
+  hostCredits?: boolean;
 }
 
 /**
@@ -72,10 +83,12 @@ export interface RefundPlanLeg {
   /** `cash` / `card` / `redeem` / etc., copied from the source. */
   paymentType: string;
   /**
-   * True when the leg must carry a destination tender (a `redeem` source
-   * cannot be refunded to itself — the money needs somewhere to land, credited
-   * by the flow FIRST). The destination is usually a gift card but redeem is
-   * the general rail: loyalty and store-credit extensions ride it too.
+   * True when the leg must carry a destination tender (a `redeem` source an
+   * extension owns cannot be refunded to itself — the money needs somewhere to
+   * land, credited by the flow FIRST). The destination is usually a gift card
+   * but redeem is the general rail: loyalty and store-credit extensions ride it
+   * too. False for a gift card taken with `redeemGiftCard` (`hostCredits` on its
+   * source): without a destination that money returns to the card that paid.
    */
   requiresDestination: boolean;
   /**
