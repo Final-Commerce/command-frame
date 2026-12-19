@@ -86,7 +86,8 @@ export interface CreateSubscriptionResponse {
 
 /**
  * Rings the plan up into the cart (as addSubscriptionPlanToCart, same refusals), makes the cart period 1's order and
- * sends its link. Refused: the order is voided and the plan's lines are taken back out of the cart; the rest of the
- * cart stays. Do not call addSubscriptionPlanToCart before it.
+ * sends its link. The plan's discount is on period 1's lines; cart discounts, fees and walk-in items are set aside and
+ * put back after (FC-2377). Refused: the order is voided and the plan's lines are taken back out of the cart; the rest
+ * of the cart stays. Do not call addSubscriptionPlanToCart before it.
  */
 export type CreateSubscription = (params: CreateSubscriptionParams) => Promise<CreateSubscriptionResponse>;

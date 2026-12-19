@@ -23,6 +23,9 @@ None.
     recurring: { interval: 'minute' | 'day' | 'week' | 'month' | 'year'; intervalCount: number };
     unavailable: string | null; // null: sold on this till; otherwise the sentence why not
     portionsToPick: { variantId: string }[]; // one per composite portion to pick for; [] when unavailable
+    discount: { percentOff: number; iterations: number } | null; // null: no discount
+    discountedUnitAmount: number | null; // minor units, the price of one discounted period; null: no discount or unavailable
+    iterations: number | null; // the subscription ends after this many periods; null: until canceled
   }[];
   products: CFProduct[]; // as getProducts serves them here; a composite carries `composite`
   timestamp: string;
@@ -37,6 +40,9 @@ None.
 - `portionsToPick`: the portions the cashier picks for, in plan line order — each composite line repeated `quantity`
   times; a simple product line takes none. Open the composite picker for each, and send each portion's picks back as a
   `picksSnapshot` entry (`{ variantId, quantity: 1, picks }`) to `createSubscription`. Empty when `unavailable`.
+- `discount`: the host applies `discount` to periods 1…`discount.iterations` itself. Show `discountedUnitAmount` for
+  those periods and `unitAmount` after; never compute a price and never add a discount to the cart for a subscription.
+- `iterations`: the subscription ends after this many periods and cannot be kept; `null` — until canceled.
 - `products` holds the lines' products exactly as `getProducts` would serve them on this till: the name to show and,
   for a composite, `composite` for the picker.
 
@@ -52,6 +58,7 @@ if (plan.unavailable) return showNotSold(plan.unavailable);
 const productOf = (variantId: string) => products.find((p) => p.variants.some((v) => v._id === variantId));
 const portions = plan.portionsToPick.map(({ variantId }) => ({ variantId, picks: null })); // one picker each
 const price = formatMoney(plan.unitAmount); // the plan's price, never a sum of the lines
+const firstPrice = plan.discount ? formatMoney(plan.discountedUnitAmount) : price; // periods 1…discount.iterations
 ```
 
 ## Error Handling

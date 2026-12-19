@@ -8,7 +8,8 @@ subscription's first payment — they do not store the card for the next periods
 
 **The host rings the plan up into the cart itself** (as `addSubscriptionPlanToCart` does, with its refusals) — do not
 call `addSubscriptionPlanToCart` before it. Set the subscriber as the cart's customer first. The flow sends no price:
-the order is the cart. Refused, the plan's lines are taken back out of the cart and the rest of the cart stays. The
+the order is the cart. The plan's discount is on period 1's lines; cart discounts, fees and walk-in items are set aside
+and put back after (FC-2377). Refused, the plan's lines are taken back out of the cart and the rest of the cart stays. The
 subscription is `incomplete` until period 1 is paid.
 
 ## Parameters

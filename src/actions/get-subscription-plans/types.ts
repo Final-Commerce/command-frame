@@ -20,6 +20,19 @@ export interface SubscriptionPlanView {
    * a simple line takes none. Empty when `unavailable`. Send each portion's picks back as a picksSnapshot entry.
    */
   portionsToPick: { variantId: string }[];
+  /**
+   * The host applies `discount` to periods 1…`discount.iterations` itself (`percentOff`: 0–100). Show
+   * `discountedUnitAmount` for those periods and `unitAmount` after; never compute a price and never add a discount to
+   * the cart for a subscription. null: no discount.
+   */
+  discount: { percentOff: number; iterations: number } | null;
+  /**
+   * The price of one of `discount`'s periods, minor units of `currency`, as the host charges the plan's lines (no
+   * portion's extra charges, no tax — like `unitAmount`). null: no `discount`, or `unavailable`.
+   */
+  discountedUnitAmount: number | null;
+  /** The subscription ends after this many periods and cannot be kept; null — until canceled. */
+  iterations: number | null;
 }
 
 export type GetSubscriptionPlansParams = Record<string, never>;
