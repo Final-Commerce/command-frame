@@ -1045,6 +1045,9 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlanView[] = [
     unavailable: null,
     // The composite line, once per portion.
     portionsToPick: Array.from({ length: 3 }, () => ({ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id })),
+    discount: null,
+    discountedUnitAmount: null,
+    iterations: null,
   },
 ];
 /** Nothing hidden by default; `setMockDatabase({ catalogVisibility })` hides products at an outlet. */

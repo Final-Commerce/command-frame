@@ -7,8 +7,8 @@ the picks the cashier chose; for a simple product line, the product itself (each
 
 The host prices the plan as one composite whose price is the plan's `unitAmount`: it is split over the portions by
 their catalogue prices (largest remainder, first portions first), and a portion's own extra charges (a picked item's
-upcharge) are added on top of its share. So the lines add up to `unitAmount` plus those extra charges. From then on
-they are ordinary cart lines: line and cart discounts, coupons and tax apply as to any composite line.
+upcharge) are added on top of its share. So the lines add up to `unitAmount` plus those extra charges. A plan with a
+`discount` (`getSubscriptionPlans`) has it on each of these lines already.
 
 Only a plan whose subscriber takes all its lines is supported for now. A bookable service line is refused: it is sold
 by holding a date and time, which a plan does not have yet.
