@@ -26,7 +26,7 @@ topics.unsubscribe('customers', subscriptionId);
 | [customers](./topics/customers/README.md)           | Customer lifecycle events                                                   | 8 events  | [View Details](./topics/customers/README.md)      |
 | [orders](./topics/orders/README.md)                 | Order lifecycle events                                                      | 5 events  | [View Details](./topics/orders/README.md)         |
 | [refunds](./topics/refunds/README.md)               | Refund lifecycle events                                                     | 4 events  | [View Details](./topics/refunds/README.md)        |
-| [products](./topics/products/README.md)             | Product sync events                                                         | 4 events  | [View Details](./topics/products/README.md)       |
+| [products](./topics/products/README.md)             | Product sync events                                                         | 9 events  | [View Details](./topics/products/README.md)       |
 | [cart](./topics/cart/README.md)                     | Cart operation events                                                       | 16 events | [View Details](./topics/cart/README.md)           |
 | [payments](./topics/payments/README.md)             | Payment processing events (till tenders)                                    | 2 events  | [View Details](./topics/payments/README.md)       |
 | [checkout](./topics/checkout/README.md)             | Online (website) checkout events — the storefront counterpart of `payments` | 3 events  | [View Details](./topics/checkout/README.md)       |

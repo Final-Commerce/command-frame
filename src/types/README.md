@@ -28,6 +28,7 @@ import type { CFOrder, CFLineItem, CFDiscountDetail /* ... */ } from '@final-com
 - [Address & Metadata](#address--metadata) -- CFAddress, CFMetadataItem, CFTax
 - [Context Types](#context-types) -- CFContextRender, CFContextManage, CFOutletInfo, CFProjectName, CFContext
 - [Custom Data Types](#custom-data-types) -- CFCustomTable, CFCustomTableField, CustomExtension, AttributeType
+- [Command Types](#command-types) -- CashEntry, CashEntryType, ClockedInEmployee, CardReaderType, CFInventoryRow, CFStockChange, CFVariantChanges, CFTaxExceptionInput, saveProduct inputs, product setup records
 
 ## Type Relationships
 
@@ -1194,3 +1195,54 @@ Enum for custom table field value types.
 | `BOOLEAN`     | `"boolean"` -- True/false values               |
 | `DATE`        | `"date"` -- Date/datetime values               |
 | `JSON_STRING` | `"json-string"` -- JSON-encoded string payload |
+
+---
+
+## Command Types
+
+Types that belong to one command or a family of commands. They are exported from the package root; each one's fields are described in the README linked next to it.
+
+### Cash and time clock
+
+| Type                | Description                                                                           | Reference                                                              |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `CashEntry`         | One line of a register session's cash ledger, with the drawer balance right after it. | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
+| `CashEntryType`     | `'sale' \| 'refund' \| 'add' \| 'withdrawal' \| 'cash-drawer-opened'`                 | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
+| `ClockedInEmployee` | An employee on shift: status, shift start, breaks, time worked and outlet.            | [getClockedInEmployees](../actions/get-clocked-in-employees/README.md) |
+| `CardReaderType`    | The reader a card payment went through: `'bluetooth' \| 'cloud' \| 'tapToPay'`.       | [cardPayment](../actions/card-payment/README.md)                       |
+
+### Products and stock
+
+| Type                      | Description                                                                                         | Reference                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `CFInventoryRow`          | A variant's stock row at one outlet: `quantity`, `manageStock`.                                     | [getInventory](../actions/get-inventory/README.md)        |
+| `CFStockChange`           | One entry of a product's stock-changes audit trail.                                                 | [getStockHistory](../actions/get-stock-history/README.md) |
+| `CFVariantChanges`        | The fields of a variant `saveProduct` may change; what `computeVariantChanges` returns per variant. | [saveProduct](../actions/save-product/README.md)          |
+| `CFTaxExceptionInput`     | A province tax exception as sent: common's `TaxException` without `setBy` and `setAt`.              | [saveProduct](../actions/save-product/README.md)          |
+| `SaveProductCreateFields` | Product fields of a create (`name` required).                                                       | [saveProduct](../actions/save-product/README.md)          |
+| `SaveProductUpdateFields` | Product fields of an update, all optional.                                                          | [saveProduct](../actions/save-product/README.md)          |
+| `SaveProductVariantInput` | A new variant.                                                                                      | [saveProduct](../actions/save-product/README.md)          |
+| `SaveProductBookingInput` | Booking setup of a booking product.                                                                 | [saveProduct](../actions/save-product/README.md)          |
+| `SaveCompositePartInput`  | One pick rule of a composite.                                                                       | [saveProduct](../actions/save-product/README.md)          |
+| `SaveCompositeItemInput`  | One choice inside a composite part.                                                                 | [saveProduct](../actions/save-product/README.md)          |
+
+### Product setup records
+
+Used by [saveProductSetup](../actions/save-product-setup/README.md), [getProductSetup](../actions/get-product-setup/README.md) and [deleteProductSetup](../actions/delete-product-setup/README.md).
+
+| Type                                                                                      | Description                                                                 |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `CFProductSetups`                                                                         | Map of every setup type to its record, create fields and edit fields.       |
+| `CFProductSetupType`                                                                      | A key of `CFProductSetups`.                                                 |
+| `CFProductSetupRecord<T>`                                                                 | The record of setup type `T`.                                               |
+| `CFListableProductSetupType`                                                              | The setup types `getProductSetup` lists (every type but `category`).        |
+| `CFDeletableProductSetupType`                                                             | The setup types `deleteProductSetup` deletes (every type but `unit`).       |
+| `CFMeasurementUnit`, `CFUnitCreateFields`, `CFUnitEditFields`                             | A selling unit, and its create and edit fields.                             |
+| `CFUnitFamily`, `CFUnitFamilyCreateFields`, `CFUnitFamilyEditFields`                      | A unit family, and its create and edit fields.                              |
+| `CFModifier`, `CFModifierCreateFields`, `CFModifierEditFields`                            | A modifier, and its create and edit fields.                                 |
+| `CFModifierCategoryInput`, `CFModifierChoiceInput`                                        | A category whose products ask the modifier (with its rule), and one choice. |
+| `CFBookingRuleSet`, `CFBookingRuleSetCreateFields`, `CFBookingRuleSetEditFields`          | A shared booking rule set, and its create and edit fields.                  |
+| `CFBookingResourceRecord`, `CFBookingResourceCreateFields`, `CFBookingResourceEditFields` | A bookable resource, and its create and edit fields.                        |
+| `CFBookingResourceOutlet`                                                                 | One outlet a resource works at.                                             |
+| `CFCategoryCreateFields`, `CFCategoryEditFields`                                          | A category's create and edit fields.                                        |
+| `CFAttributeCreateFields`, `CFAttributeEditFields`                                        | An attribute's create and edit fields.                                      |

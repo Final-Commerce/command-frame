@@ -3,6 +3,8 @@ import { renderClient as command, type CFComposite } from '@final-commerce/comma
 import type { CustomStockActionPayload, ManualStockReason } from '@final-commerce/command-frame';
 import { CommandSection } from '../CommandSection';
 import { JsonViewer } from '../JsonViewer';
+import { JsonCommandList } from './JsonCommandList';
+import { PRODUCT_QUERY_COMMANDS } from './productQueryCommands';
 import './Sections.css';
 
 interface ProductsSectionProps {
@@ -19,7 +21,7 @@ const STOCK_TYPE_BY_REASON: Record<ManualStockReason, 'add' | 'subtract' | 'set'
   INVENTORY_RECOUNT: 'set',
 };
 
-export function ProductsSection({ isInIframe: _ }: ProductsSectionProps) {
+export function ProductsSection({ isInIframe }: ProductsSectionProps) {
   const [products, setProducts] = useState<any[]>([]);
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState<string>('');
@@ -236,6 +238,8 @@ export function ProductsSection({ isInIframe: _ }: ProductsSectionProps) {
           </div>
         )}
       </CommandSection>
+
+      <JsonCommandList embedded isInIframe={isInIframe} commands={PRODUCT_QUERY_COMMANDS} />
 
       <CommandSection title="Product Variants (Select from list above)">
         <p className="section-description">Click on a product in the table above to see its variants.</p>

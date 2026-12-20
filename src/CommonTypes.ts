@@ -373,9 +373,10 @@ export type CFContext = CFContextRender;
 
 // ---------------------------------------------------------------------------
 // Loyalty (Engage). Engage keeps every programme, balance, reward and coupon;
-// the host asks Hub with the sign-in it already holds, Hub asks Engage, and the
-// host puts what Engage answers on the cart itself. A flow never sees a token,
-// a key or a customer's email or phone. See src/actions/get-loyalty/README.md.
+// the host asks Engage with the sign-in it already holds (a till through Hub, a
+// website through public-api with its storefront token) and puts what Engage
+// answers on the cart itself. A flow never sees a token, a key or a customer's
+// email or phone. See src/actions/get-loyalty/README.md, "On a website".
 // ---------------------------------------------------------------------------
 
 /** What a reward or an offer takes off. Money is in minor units. */
@@ -469,8 +470,9 @@ export interface CFLoyaltyApplied {
 
 /**
  * Who is in front of the screen. Decided on the server, never by the host or the flow: `customer`
- * on a website and on a station the shop marked in Engage as one customers use themselves (a kiosk,
- * a self-checkout), where a card shows only after a code sent to its phone or email came back.
+ * on a website (always) and on a station the shop marked in Engage as one customers use themselves
+ * (a kiosk, a self-checkout), where a card shows only after a code sent to its phone or email came
+ * back. A station the server hasn't answered for yet is `customer`.
  */
 export type CFLoyaltyMode = 'staff' | 'customer';
 
@@ -495,7 +497,20 @@ export interface CFLoyaltyState {
   applied: CFLoyaltyApplied[];
 }
 
-/** Why a loyalty command said no. Every refusal also carries `reason`, in words for the person in front of the screen. */
+/**
+ * Why a loyalty command said no. Every refusal also carries `reason`, in words for the person in
+ * front of the screen.
+ *
+ * - `unavailable`: loyalty can't answer just now (Engage slow or unreachable; on a website also
+ *   when the website has no loyalty set up), or what Engage answered can't go on a cart. Carry on
+ *   without it: from getLoyalty as the page loads, hide the loyalty box; after a tap, show
+ *   `reason`. Never block the sale or the bag.
+ * - `loyalty_changed`: website only, at checkout. A reward or coupon held on the bag can't be used
+ *   any more (it lapsed after 20 minutes, or was used or released elsewhere). The host has already
+ *   taken it off the cart; `startCheckout` rejects with an error whose message starts with
+ *   `loyalty_changed:` so the shopper stays on the bag and sees the new total. See
+ *   src/actions/start-checkout/README.md, "Loyalty and coupons".
+ */
 export type CFLoyaltyRefusal =
   | 'offline'
   | 'not_live'
@@ -512,6 +527,7 @@ export type CFLoyaltyRefusal =
   | 'unavailable'
   | 'cart_discount_taken'
   | 'nothing_to_discount'
+  | 'loyalty_changed'
   | 'bad_request';
 
 /** What every loyalty command answers besides its own fields. */

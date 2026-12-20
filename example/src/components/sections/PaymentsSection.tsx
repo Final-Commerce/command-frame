@@ -9,6 +9,7 @@ import {
 import { CommandSection } from '../CommandSection';
 import { JsonViewer } from '../JsonViewer';
 import { MotoSection } from './MotoSection';
+import { PaymentLinkSection } from './PaymentLinkSection';
 import './Sections.css';
 
 interface PaymentsSectionProps {
@@ -48,6 +49,11 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
   const [tapToPayAmount, setTapToPayAmount] = useState<string>('');
   const [tapToPayLoading, setTapToPayLoading] = useState(false);
   const [tapToPayResponse, setTapToPayResponse] = useState<string>('');
+
+  // Card Payment: picks the reader (Bluetooth, then cloud terminal, then Tap to Pay)
+  const [cardAmount, setCardAmount] = useState<string>('');
+  const [cardLoading, setCardLoading] = useState(false);
+  const [cardResponse, setCardResponse] = useState<string>('');
 
   // Terminal Payment
   const [terminalAmount, setTerminalAmount] = useState<string>('');
@@ -295,6 +301,51 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
         )}
       </CommandSection>
 
+      {/* Card Payment */}
+      <CommandSection title="Card Payment (picks the reader)">
+        <p className="section-description">
+          Takes a card payment on whichever reader the station has: a connected Bluetooth reader first, then the cloud
+          terminal, then Tap to Pay. The response says which one was used. Leave amount empty to use cart total.
+        </p>
+        <div className="form-group">
+          <div className="form-field">
+            <label>Amount (optional):</label>
+            <input
+              type="number"
+              step="1"
+              value={cardAmount}
+              onChange={(e) => setCardAmount(e.target.value)}
+              placeholder="Minor units, empty = balance due"
+            />
+          </div>
+        </div>
+        <button
+          onClick={async () => {
+            if (!isInIframe) {
+              setCardResponse('Error: Not running in iframe');
+              return;
+            }
+            setCardLoading(true);
+            setCardResponse('');
+            try {
+              const result = await command.cardPayment({ amount: await resolveTenderAmount(cardAmount) });
+              setCardResponse(JSON.stringify(result, null, 2));
+            } catch (error) {
+              setCardResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+            } finally {
+              setCardLoading(false);
+            }
+          }}
+          disabled={cardLoading}
+          className="btn btn--primary"
+        >
+          {cardLoading ? 'Processing...' : 'Card Payment'}
+        </button>
+        {cardResponse && (
+          <JsonViewer data={cardResponse} title={cardResponse.startsWith('Error') ? 'Error' : 'Success'} />
+        )}
+      </CommandSection>
+
       {/* Terminal Payment */}
       <CommandSection title="Terminal Payment">
         <p className="section-description">Initiates a terminal payment. Leave amount empty to use cart total.</p>
@@ -390,6 +441,8 @@ export function PaymentsSection({ isInIframe }: PaymentsSectionProps) {
       </CommandSection>
 
       <MotoSection isInIframe={isInIframe} />
+
+      <PaymentLinkSection isInIframe={isInIframe} />
 
       {/* Redeem payment (extension gift card, etc.) */}
       <CommandSection title="Redeem payment">
