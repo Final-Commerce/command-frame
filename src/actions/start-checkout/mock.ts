@@ -1,6 +1,7 @@
 import { StartCheckout, StartCheckoutOrder, StartCheckoutParams, StartCheckoutResponse } from './types';
 import type { CheckoutGiftCards } from '../apply-gift-card/types';
-import { MOCK_CART, MOCK_CHECKOUT, MOCK_COMPANY, MOCK_GIFT_CARDS, mockPublishEvent } from '../../demo/database';
+import { findMockGiftCard } from '../get-gift-card/mock';
+import { MOCK_CART, MOCK_CHECKOUT, MOCK_COMPANY, mockPublishEvent } from '../../demo/database';
 import { mockLoyaltyAtCheckout } from '../../demo/loyalty';
 
 /**
@@ -22,7 +23,7 @@ export function mockCheckoutGiftCards(): CheckoutGiftCards {
  */
 export function finishMockCheckout(): void {
   for (const held of MOCK_CHECKOUT.giftCards) {
-    const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === held.cardNumber);
+    const card = findMockGiftCard(held.cardNumber);
     if (card) card.balance -= held.amount;
   }
   MOCK_CHECKOUT.order = null;
