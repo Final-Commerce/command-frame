@@ -1,5 +1,6 @@
-import { MOCK_CART, MOCK_GIFT_CARDS, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
-import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
+import { isSameGiftCardNumber } from '@final-commerce/common';
+import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
+import { findMockGiftCard, mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
 import type { AddGiftCardLoad, AddGiftCardLoadParams, AddGiftCardLoadResponse } from './types';
 
 // Same checks and answers as the host: the line goes on the demo cart and nothing is credited.
@@ -22,7 +23,7 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
     );
   }
   // A printed card not sold yet goes for the value on it, whatever the presets are.
-  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  const card = findMockGiftCard(cardNumber);
   if (card?.locked) return mockGiftCardRefusal('card-locked', 'This gift card is locked. Ask the shop to look at it.');
   const faceValue = card?.status === 'unsold' ? card.faceValue : undefined;
   if (faceValue) {
@@ -47,7 +48,7 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
     };
   }
   const lines = (MOCK_CART.nonRevenueItems ??= []);
-  if (lines.some((line) => (line as { giftCardNumber?: string }).giftCardNumber === cardNumber)) {
+  if (lines.some((line) => isSameGiftCardNumber((line as { giftCardNumber?: string }).giftCardNumber, cardNumber))) {
     return mockGiftCardRefusal('already-in-cart', 'This card is already on the cart. Remove that line to change it.');
   }
 

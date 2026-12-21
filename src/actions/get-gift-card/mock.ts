@@ -1,3 +1,4 @@
+import { isSameGiftCardNumber, normalizeGiftCardNumber } from '@final-commerce/common';
 import { MOCK_CHECKOUT, MOCK_GIFT_CARDS } from '../../demo/database';
 import type {
   GetGiftCard,
@@ -7,13 +8,19 @@ import type {
   GiftCardRefusalCode,
 } from './types';
 
-const CARD_NUMBER_MAX_LENGTH = 64;
-
-/** The card number as the host matches it: trimmed, otherwise as typed. Null when it cannot be one. */
+/**
+ * The card number as the host matches it (`normalizeGiftCardNumber`): without spaces or hyphens,
+ * otherwise as typed. Null when it cannot be one.
+ */
 export function mockGiftCardNumber(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const cardNumber = value.trim();
-  return cardNumber && cardNumber.length <= CARD_NUMBER_MAX_LENGTH ? cardNumber : null;
+  return normalizeGiftCardNumber(value);
+}
+
+/** The demo card with that number, however either is written with spaces or hyphens. */
+export function findMockGiftCard(cardNumber: string | null | undefined): (typeof MOCK_GIFT_CARDS)[number] | undefined {
+  return cardNumber
+    ? MOCK_GIFT_CARDS.find((candidate) => isSameGiftCardNumber(candidate.cardNumber, cardNumber))
+    : undefined;
 }
 
 export function mockGiftCardRefusal(code: GiftCardRefusalCode, reason: string): GiftCardRefusal {
@@ -28,7 +35,7 @@ const pinKey = (value: unknown): string => (typeof value === 'string' ? value.re
  * else, which a website is told as the one `not-found` (never which part was wrong).
  */
 export function mockOnlineGiftCard(cardNumber: string, pin: unknown): (typeof MOCK_GIFT_CARDS)[number] | null {
-  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  const card = findMockGiftCard(cardNumber);
   if (!card || card.status === 'unsold' || card.locked || !card.pin || !pinKey(pin)) return null;
   return pinKey(card.pin) === pinKey(pin) ? card : null;
 }
@@ -58,7 +65,7 @@ export const mockGetGiftCard: GetGiftCard = async (params?: GetGiftCardParams): 
       timestamp: new Date().toISOString(),
     };
   }
-  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  const card = findMockGiftCard(cardNumber);
   if (!card) return mockGiftCardRefusal('not-found', 'No gift card has that number.');
   return {
     success: true,

@@ -1,5 +1,5 @@
-import { MOCK_CART, MOCK_GIFT_CARDS } from '../../demo/database';
-import { mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
+import { MOCK_CART } from '../../demo/database';
+import { findMockGiftCard, mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
 import { mockRedeemPayment } from '../redeem-payment/mock';
 import type { RedeemGiftCard, RedeemGiftCardParams, RedeemGiftCardResponse } from './types';
 
@@ -30,7 +30,7 @@ export const mockRedeemGiftCard: RedeemGiftCard = async (
   if (amount > due)
     return mockGiftCardRefusal('invalid-amount', `The amount ${amount} exceeds the balance due ${due}.`);
 
-  const card = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber);
+  const card = findMockGiftCard(cardNumber);
   if (!card) return mockGiftCardRefusal('not-found', 'No gift card has that number.');
   if (card.status === 'unsold') return mockGiftCardRefusal('card-not-sold', 'This card has not been sold yet.');
   if (card.locked) return mockGiftCardRefusal('card-locked', 'This gift card is locked. Ask the shop to look at it.');
