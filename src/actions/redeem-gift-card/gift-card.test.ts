@@ -169,6 +169,18 @@ describe('gift-card mocks', () => {
       }
       expect(MOCK_CART.nonRevenueItems).toHaveLength(1);
     });
+
+    it('refuses a reload that would take the card over the maximum, with its balance, as the host does', async () => {
+      // GC-1000 holds 5000; the demo maximum is 1_000_000.
+      await expect(mockAddGiftCardLoad({ cardNumber: 'GC-1000', amount: 995_001 })).resolves.toMatchObject({
+        success: false,
+        code: 'invalid-amount',
+        balance: 5000,
+      });
+      await expect(mockAddGiftCardLoad({ cardNumber: 'GC-1000', amount: 995_000 })).resolves.toMatchObject({
+        success: true,
+      });
+    });
   });
 
   describe('addEgiftCard', () => {

@@ -109,6 +109,26 @@ const subscriptionId = topics.subscribe('cart', (event) => {
 topics.unsubscribe('cart', subscriptionId);
 ```
 
+## Gift cards
+
+Gift cards are a core system: the server owns every balance, and a till keeps its own copy so it can sell and redeem offline. Eight commands cover them. Money is in integer minor units, and a refusal resolves `{ success: false, code, reason }` rather than throwing.
+
+At the till:
+
+- **[getGiftCard](./src/actions/get-gift-card/README.md)** - look a card up: balance, `status` (`unsold` for an imported card not sold yet), `faceValue`, `locked`; `offline: true` when answered from the till's copy
+- **[getGiftCardSettings](./src/actions/get-gift-card-settings/README.md)** - the amounts the company sells cards for (works offline)
+- **[addGiftCardLoad](./src/actions/add-gift-card-load/README.md)** - sell or reload a card: a cart line the server credits once the paid order reaches it
+- **[addEgiftCard](./src/actions/add-egift-card/README.md)** - sell an e-gift card: the server numbers it and emails it to the recipient once the paid order reaches it
+- **[redeemGiftCard](./src/actions/redeem-gift-card/README.md)** - pay with a card: the server debits it, then a `redeem` tender goes on the order (offline: against the till's copy)
+
+On a published website (storefront):
+
+- **[applyGiftCard](./src/actions/apply-gift-card/README.md)** - pay the order `startCheckout` made with a card's number and PIN
+- **[removeGiftCard](./src/actions/remove-gift-card/README.md)** - take a card off that order again
+- **[completeCheckout](./src/actions/complete-checkout/README.md)** - place an order gift cards pay for in full
+
+`getGiftCard`, `getGiftCardSettings` and `addEgiftCard` work on a website too, under the online rules each README describes. Refunds onto a gift card go through `redeemRefund` / `processPartialRefund` (below).
+
 ## Refunding redeem / extension payments
 
 When staff refund an order that was paid with `paymentType: "redeem"` (via `redeemPayment` or `extensionPayment`), use the **`redeemRefund`** command to refund the amount onto a gift card or redeem tender.
