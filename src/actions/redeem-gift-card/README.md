@@ -11,8 +11,10 @@ Use this instead of writing a balance yourself and calling `redeemPayment`.
   applies the redemption when the order syncs. The response says `offline: true`. A card that was spent on
   another till meanwhile ends below zero; that is the cost of selling while offline, and the back office shows it.
 
-A number may be typed with spaces: an e-gift card's email shows its 16 digits in groups of four. The card is found
-by the number as given, then by the same number without spaces, and the answer carries the card's stored number.
+A number may be typed with spaces or hyphens: an e-gift card's email shows its 16 digits in groups of four, and a
+printed card may show hyphens. The host matches and stores numbers without them (`normalizeGiftCardNumber` in
+`@final-commerce/common`), so `5062 0290 0107 7174`, `5062-0290-0107-7174` and `5062029001077174` are one card, and
+the answer carries the number as stored.
 
 ## Parameters
 

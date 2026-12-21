@@ -11,8 +11,10 @@ screen.
 "No such card" and "could not reach the server" are different answers, and neither is ever answered as a zero
 balance.
 
-A number may be typed with spaces: an e-gift card's email shows its 16 digits in groups of four. The card is found
-by the number as given, then by the same number without spaces, and the answer carries the card's stored number.
+A number may be typed with spaces or hyphens: an e-gift card's email shows its 16 digits in groups of four, and a
+printed card may show hyphens. The host matches and stores numbers without them (`normalizeGiftCardNumber` in
+`@final-commerce/common`), so `5062 0290 0107 7174`, `5062-0290-0107-7174` and `5062029001077174` are one card, and
+the answer carries the number as stored.
 
 ### Cards not sold yet
 

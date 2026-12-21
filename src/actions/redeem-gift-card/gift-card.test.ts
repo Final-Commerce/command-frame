@@ -37,6 +37,16 @@ describe('gift-card mocks', () => {
       });
     });
 
+    it('finds the card however its number is written with spaces or hyphens, as the host does', async () => {
+      for (const cardNumber of ['GC1000', 'GC 1000', 'G-C-1000']) {
+        await expect(mockGetGiftCard({ cardNumber })).resolves.toMatchObject({
+          success: true,
+          card: { balance: 5000 },
+        });
+      }
+      await expect(mockGetGiftCard({ cardNumber: 'gc1000' })).resolves.toMatchObject({ code: 'not-found' });
+    });
+
     it('an empty card is a card with a zero balance, not "not found"', async () => {
       await expect(mockGetGiftCard({ cardNumber: 'GC-EMPTY' })).resolves.toMatchObject({
         success: true,
@@ -53,7 +63,7 @@ describe('gift-card mocks', () => {
     it('on a website (a PIN is sent) finds a sold card only with its PIN, and never an unsold one', async () => {
       await expect(mockGetGiftCard({ cardNumber: 'GC-1000', pin: '123-456' })).resolves.toEqual({
         success: true,
-        card: { cardNumber: 'GC-1000', balance: 5000, status: 'active' },
+        card: { cardNumber: 'GC1000', balance: 5000, status: 'active' },
         offline: false,
         timestamp: expect.any(String),
       });
@@ -143,9 +153,9 @@ describe('gift-card mocks', () => {
   describe('addGiftCardLoad', () => {
     it('adds a line naming the card to the cart and credits nothing', async () => {
       const answer = await mockAddGiftCardLoad({ cardNumber: ' GC-NEW ', amount: 5000 });
-      expect(answer).toMatchObject({ success: true, cardNumber: 'GC-NEW', amount: 5000, label: 'Gift card GC-NEW' });
+      expect(answer).toMatchObject({ success: true, cardNumber: 'GCNEW', amount: 5000, label: 'Gift card GCNEW' });
       expect(MOCK_CART.nonRevenueItems).toEqual([
-        expect.objectContaining({ amount: 5000, giftCardNumber: 'GC-NEW', label: 'Gift card GC-NEW' }),
+        expect.objectContaining({ amount: 5000, giftCardNumber: 'GCNEW', label: 'Gift card GCNEW' }),
       ]);
       expect(MOCK_CART.total).toBe(8000);
       // The card does not exist until the paid order reaches the server.

@@ -1,6 +1,6 @@
 import { ProcessPartialRefund, ProcessPartialRefundParams, ProcessPartialRefundResponse } from './types';
-import { MOCK_DECLINES, MOCK_GIFT_CARDS } from '../../demo/database';
-import { mockGiftCardNumber } from '../get-gift-card/mock';
+import { MOCK_DECLINES } from '../../demo/database';
+import { findMockGiftCard, mockGiftCardNumber } from '../get-gift-card/mock';
 
 /** The most a gift card holds, in minor units (`GIFT_CARD_AMOUNT_MAX` in the host). */
 const MOCK_GIFT_CARD_MAX = 1_000_000;
@@ -29,7 +29,7 @@ export const mockProcessPartialRefund: ProcessPartialRefund = async (
   const destinations = [params?.giftCard, ...(params?.legs ?? []).map((leg) => leg.giftCard)];
   for (const destination of destinations) {
     const cardNumber = mockGiftCardNumber(destination?.referenceId);
-    const card = cardNumber ? MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber) : undefined;
+    const card = findMockGiftCard(cardNumber);
     if (card?.status === 'unsold' && typeof card.faceValue === 'number') {
       throw new Error("card-not-sold: This card has not been sold yet, so a refund can't go onto it.");
     }
@@ -50,7 +50,7 @@ export const mockProcessPartialRefund: ProcessPartialRefund = async (
   for (const credit of credits) {
     const cardNumber = mockGiftCardNumber(credit?.referenceId);
     if (!cardNumber || typeof credit?.amount !== 'number') continue;
-    const balance = MOCK_GIFT_CARDS.find((candidate) => candidate.cardNumber === cardNumber)?.balance ?? 0;
+    const balance = findMockGiftCard(cardNumber)?.balance ?? 0;
     if (balance + credit.amount > MOCK_GIFT_CARD_MAX) {
       throw new Error(
         `card-full: A gift card can hold up to ${(MOCK_GIFT_CARD_MAX / 100).toFixed(2)}. ` +
