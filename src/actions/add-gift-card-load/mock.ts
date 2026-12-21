@@ -35,6 +35,17 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
   } else if (!MOCK_GIFT_CARD_SETTINGS.allowCustomAmount && !MOCK_GIFT_CARD_SETTINGS.presetAmounts.includes(amount)) {
     return mockGiftCardRefusal('invalid-amount', 'Gift cards are sold for the preset amounts only.');
   }
+  // A reload may not take the card over the limit, as the host refuses it; a card with no copy here is empty.
+  const balance = Math.max(0, card?.balance ?? 0);
+  if (balance + amount > MOCK_GIFT_CARD_SETTINGS.maxAmount) {
+    return {
+      ...mockGiftCardRefusal(
+        'invalid-amount',
+        `A card can hold up to ${MOCK_GIFT_CARD_SETTINGS.maxAmount}; this one holds ${balance}.`,
+      ),
+      balance,
+    };
+  }
   const lines = (MOCK_CART.nonRevenueItems ??= []);
   if (lines.some((line) => (line as { giftCardNumber?: string }).giftCardNumber === cardNumber)) {
     return mockGiftCardRefusal('already-in-cart', 'This card is already on the cart. Remove that line to change it.');

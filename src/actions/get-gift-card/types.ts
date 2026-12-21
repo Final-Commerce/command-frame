@@ -1,3 +1,5 @@
+import type { GiftCardStatus } from '@final-commerce/common';
+
 /**
  * Why a gift-card command said no. A command never answers a zero balance in place of one of
  * these: "no such card" and "could not reach the server" are different answers.
@@ -80,9 +82,10 @@ export interface GiftCardBalance {
 /**
  * Where a card stands. `unsold`: the shop imported it from its supplier's list of printed cards
  * and no till has sold it yet. It holds nothing and cannot be spent; selling it with
- * `addGiftCardLoad` is its first load. `active`: every other card.
+ * `addGiftCardLoad` is its first load. `active`: every other card. The values of common's
+ * `GiftCardStatus`, so the two cannot drift.
  */
-export type GiftCardState = 'active' | 'unsold';
+export type GiftCardState = `${GiftCardStatus}`;
 
 /** A card as `getGiftCard` answers it: the balance, and whether the card has been sold. */
 export interface GiftCardDetails extends GiftCardBalance {
