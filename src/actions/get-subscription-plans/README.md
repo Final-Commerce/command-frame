@@ -26,6 +26,7 @@ None.
     discount: { percentOff: number; iterations: number } | null; // null: no discount
     discountedUnitAmount: number | null; // minor units, the price of one discounted period; null: no discount or unavailable
     iterations: number | null; // the subscription ends after this many periods; null: until canceled
+    termGroupId: string | null; // the same id: one plan sold for different periods; null: a plan sold alone
   }[];
   products: CFProduct[]; // as getProducts serves them here; a composite carries `composite`
   timestamp: string;
@@ -43,6 +44,10 @@ None.
 - `discount`: the host applies `discount` to periods 1…`discount.iterations` itself. Show `discountedUnitAmount` for
   those periods and `unitAmount` after; never compute a price and never add a discount to the cart for a subscription.
 - `iterations`: the subscription ends after this many periods and cannot be kept; `null` — until canceled.
+- `termGroupId`: plans with the same id are one plan sold for different billing periods. Every term of a group sells
+  the same `lines` (the host checks it): show the products once, let the buyer pick the term (its `name`, `recurring`,
+  `unitAmount`, `discountedUnitAmount`, `iterations`) and sell the chosen term's `_id`. Never group plans by name.
+  `null`, or no other plan in the list with this id: a plan sold alone.
 - `products` holds the lines' products exactly as `getProducts` would serve them on this till: the name to show and,
   for a composite, `composite` for the picker.
 

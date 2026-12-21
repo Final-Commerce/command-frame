@@ -539,7 +539,7 @@ Creates a hosted payment link for the current cart and texts or emails it to the
 
 ### [getSubscriptionPlans](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-subscription-plans/README.md)
 
-The merchant's active subscription plans — lines, the plan's own `unitAmount` per period, `recurring` — and the lines' products exactly as `getProducts` serves them here. Each plan carries `unavailable` (why it cannot be sold on this till; `null` = it can) and `portionsToPick` (the composite portions the cashier picks for) — show them, do not work them out.
+The merchant's active subscription plans — lines, the plan's own `unitAmount` per period, `recurring` — and the lines' products exactly as `getProducts` serves them here. Each plan carries `unavailable` (why it cannot be sold on this till; `null` = it can) and `portionsToPick` (the composite portions the cashier picks for) — show them, do not work them out. `discount` (`percentOff` on periods 1…`discount.iterations`, applied by the host), `discountedUnitAmount` (the price of one of those periods) and `iterations` (the subscription ends after this many periods; `null` — until canceled): show them, never compute a price. Plans with the same `termGroupId` are one plan sold for different periods with the same `lines`: show the products once, let the buyer pick the term and sell its `_id`; never group plans by name.
 
 ### [addSubscriptionPlanToCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-subscription-plan-to-cart/README.md)
 
