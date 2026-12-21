@@ -33,6 +33,13 @@ export interface SubscriptionPlanView {
   discountedUnitAmount: number | null;
   /** The subscription ends after this many periods and cannot be kept; null — until canceled. */
   iterations: number | null;
+  /**
+   * Plans with the same termGroupId are ONE plan sold for different billing periods. Every term of a group sells the
+   * same `lines` (the host checks it): show the products once and let the buyer pick the term — its `name`,
+   * `recurring`, `unitAmount`, `discountedUnitAmount`, `iterations` — and sell the chosen term's `_id`. Never group
+   * plans by name. null, or no other plan in the list with this id: a plan sold alone.
+   */
+  termGroupId: string | null;
 }
 
 export type GetSubscriptionPlansParams = Record<string, never>;
