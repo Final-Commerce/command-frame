@@ -1,6 +1,6 @@
 # getCustomTableData
 
-Retrieves data from a specific custom table in the parent application's local database. Supports filtering, pagination, and MongoDB-style queries.
+Retrieves data from a specific custom table. On a till or in the App it reads the local database. On a published website it is read only and answers only for a table the store shares with its websites, public (published on the internet, so never anything about one person) or per customer; anything else resolves `success: false` with a `code` and a `reason` to show. Supports filtering, pagination, and MongoDB-style queries.
 
 **Action label:** a control whose press calls `getCustomTableData` carries `data-final-action="get-custom-table-data"`.
 
@@ -211,6 +211,54 @@ A `tableName` that does not match any existing custom table is **not** an error 
   "limit": 10
 }
 ```
+
+## On a published website
+
+A website can only **read**, and only tables the store has shared with its websites. Final shares a table at the merchant's request, once the merchant and Final have both said yes; the share names the table, its type and the columns a website may read. Nothing is shared until then: a table that is not shared answers exactly like a table that does not exist.
+
+A shared table is one of two types:
+
+- **Public table:** published on the internet. Anyone who can reach the store's website can read every row of its shared columns, not only shoppers on the site: a script can send the same request. No sign-in needed. It holds only what the store would print on its website, such as opening hours, menus, promotions or event dates.
+- **Per-customer table:** only the signed-in shopper's own rows, with only the shared columns. Sign the shopper in first (`requestShopperCode`, `signInShopper`). Anything about one person belongs here: codes, balances, points, contact details, orders.
+
+Either way:
+
+- Rows have the same keys and value types as on the till (`_id`, `tableId`, `collectionName`, then the shared columns). `query`, `offset` and `limit` work as on the till, over the rows the website may read.
+- The data is read live from the server on each call. There is no copy to republish.
+- A website reads at most 1,000 rows of a table.
+
+### Designing a table for websites
+
+The organisation's developers design their tables as they want: Final does not judge a table or a column by its name. Who can read a row depends only on the table's type, so:
+
+1. **Never put anything about one person in a public table**, whatever its columns are called. A code, a balance, an email address, a phone number or an order in a public table can be read by anyone.
+2. **A per-customer table keeps each row's owner in one column**: the `_id` of the store's customer record, as text. The column can have any name; it is named when the table is shared. A row whose owner is empty, or is no customer at this store, is shown to nobody.
+3. **A shopper is matched by verified email.** A row is the shopper's when its owner is a customer record at this store with the email the shopper verified at sign-in. Matching by verified phone as well is possible when the store asks for it. It is off by default: staff type phone numbers into customer records, and one number can sit on several records.
+4. **Share only the columns the page shows.** Columns that are not shared never leave the server, so a table can keep internal notes next to what its websites read.
+5. **Handle every refusal.** Final can stop a share at any time; the page then gets `table_not_shared`.
+
+`sign_in_required` tells whoever asks that a table of that name is shared per customer, and nothing else: none of its rows.
+
+When there are no rows to give, the call resolves (a refusal never throws on a website; a `query` the engine cannot run still throws, as it does on a till):
+
+```typescript
+const result = await command.getCustomTableData({ tableName: 'little-loves-bagsey-accounts' });
+if (!result.success) {
+  // result.code: 'table_not_shared' | 'sign_in_required' | 'unavailable'
+  // result.reason: a short sentence to show the shopper, e.g. "Sign in to see this."
+  showMessage(result.reason);
+} else {
+  showBalance(result.data[0]?.pointsBalance ?? 0);
+}
+```
+
+| `code`             | Meaning                                               | What the page does                 |
+| ------------------ | ----------------------------------------------------- | ---------------------------------- |
+| `table_not_shared` | The store does not share this table with its websites | Show `reason`, or hide the section |
+| `sign_in_required` | A per-customer table and nobody is signed in          | Offer sign-in, then call again     |
+| `unavailable`      | Offline, or the server could not answer               | Show `reason`; try again later     |
+
+The flow preview does not apply these rules yet: there, every table answers. Check a page that reads tables on the published website.
 
 ## Notes
 

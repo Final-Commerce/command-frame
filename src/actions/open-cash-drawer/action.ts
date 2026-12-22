@@ -3,13 +3,14 @@
  * Calls the openCashDrawer action on the parent window
  */
 
-import { commandFrameClient } from "../../client";
-import type {
-    OpenCashDrawer,
-    OpenCashDrawerResponse
-} from "./types";
+import { commandFrameClient } from '../../client';
+import type { OpenCashDrawer, OpenCashDrawerParams, OpenCashDrawerResponse } from './types';
 
-export const openCashDrawer: OpenCashDrawer = async (): Promise<OpenCashDrawerResponse> => {
-    return await commandFrameClient.call<undefined, OpenCashDrawerResponse>("openCashDrawer", undefined);
+export const openCashDrawer: OpenCashDrawer = async (
+  params?: OpenCashDrawerParams,
+): Promise<OpenCashDrawerResponse> => {
+  return await commandFrameClient.call<OpenCashDrawerParams | undefined, OpenCashDrawerResponse>(
+    'openCashDrawer',
+    params,
+  );
 };
-

@@ -51,6 +51,22 @@ export const WEBSITE_ACTIONS = [
   'getShopperOrder',
   'searchAddresses',
   'getAddressDetails',
+  // Loyalty and coupons (Engage), always in customer mode on a website: a card opens only after a code
+  // sent to its phone or email came back (startLoyaltyCheck, confirmLoyaltyCheck), joining uses only
+  // what that code proved, and a coupon code typed at checkout needs no card. Card lookups by number,
+  // phone or email (findLoyaltyMember) are refused with `check_needed`, and linking a card to a
+  // customer is a till's alone. See src/actions/get-loyalty/README.md, "On a website".
+  'getLoyalty',
+  'findLoyaltyMember',
+  'startLoyaltyCheck',
+  'confirmLoyaltyCheck',
+  'joinLoyalty',
+  'applyLoyaltyReward',
+  'removeLoyaltyReward',
+  // Custom tables, READ ONLY, and only the tables the store has shared with its websites: a public one
+  // (every row, the shared columns) or a per-customer one (the signed-in shopper's own rows). Anything
+  // else resolves `success: false` with a `code` and a `reason` to show (see `GetCustomTableDataResponse`).
+  'getCustomTableData',
 ] as const satisfies readonly (keyof RenderProviderActions)[];
 
 /**

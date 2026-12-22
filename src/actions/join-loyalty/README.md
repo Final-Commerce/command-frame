@@ -6,9 +6,9 @@ in is found instead (`created: false`).
 - **Staff mode:** the customer attached to the cart joins, with their name, email and phone from
   the customer record; `email`/`phone` fill in what the record lacks, or join someone with no
   customer on the sale.
-- **Customer mode:** joins with the phone or email a confirmed check proved, and the `name` they
-  typed. Without a confirmed check it is refused (`check_needed`); an email or phone passed here is
-  ignored, because nobody proved it.
+- **Customer mode** (always on a website): joins with the phone or email a confirmed check proved,
+  and the `name` they typed. Without a confirmed check it is refused (`check_needed`); an email or
+  phone passed here is ignored, because nobody proved it.
 
 ## Parameters
 
@@ -26,7 +26,7 @@ interface JoinLoyaltyParams {
 interface JoinLoyaltyResponse {
   success: boolean;
   reason?: string;
-  refusal?: CFLoyaltyRefusal; // not_live, check_needed, bad_request
+  refusal?: CFLoyaltyRefusal; // not_live, check_needed, bad_request, unavailable
   member: CFLoyaltyMember | null;
   created: boolean;
   timestamp: string;

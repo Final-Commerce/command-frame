@@ -1,5 +1,5 @@
 import { TerminalPayment, TerminalPaymentParams, TerminalPaymentResponse } from './types';
-import { applyMockPayment, assertMockPaymentNotDeclined, assertValidMockTip, MOCK_CART } from '../../demo/database';
+import { applyMockPayment, assertMockPaymentNotDeclined, assertValidMockTip, MOCK_CART, mockPaymentOutcome } from '../../demo/database';
 
 export const mockTerminalPayment: TerminalPayment = async (
   params?: TerminalPaymentParams,
@@ -28,7 +28,7 @@ export const mockTerminalPayment: TerminalPayment = async (
     timestamp: new Date().toISOString(),
     change: 0,
     cashRounding: 0,
-    saleFinalized: true,
-    remainingBalance: 0,
+    // A payment for part of the balance leaves the sale open (no order yet), as the host answers it.
+    ...mockPaymentOutcome('terminalPayment', order),
   };
 };

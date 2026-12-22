@@ -1,6 +1,8 @@
 # getCustomStockActions
 
-Returns the stock adjustment actions the current company created for itself (in the back office or via the hub API).
+Returns the stock adjustment actions the current company created for itself (in the back office, via the hub API, or on a till with `saveProductSetup`).
+
+Create, rename and delete them with `saveProductSetup` and `deleteProductSetup` (`type: 'customStockAction'`).
 
 **Action label:** a control whose press calls `getCustomStockActions` carries `data-final-action="get-custom-stock-actions"`.
 
