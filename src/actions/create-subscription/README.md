@@ -1,9 +1,8 @@
 # createSubscription
 
-Subscribes the cart's customer to a plan; the cart becomes period 1's order. Period 1 can be paid two ways — **ask the
-merchant which one before building**: `link` — a link by email/SMS and a QR on screen, the customer may leave and pay
-later; `terminal` — the customer taps the card on the station's terminal now. Release the customer only when the order
-is `paid`. Do not compute a price; do not call `chargeMoto`, `terminalPayment` or `createPaymentLink` for a
+Subscribes the cart's customer to a plan; the cart becomes period 1's order. Period 1 is paid by `link` — a link by
+email/SMS and a QR on screen, the customer may leave and pay later. It is not paid on the terminal. Release the customer
+only when the order is `paid`. Do not compute a price; do not call `chargeMoto`, `terminalPayment` or `createPaymentLink` for a
 subscription's first payment — they do not store the card for the next periods.
 
 **The host rings the plan up into the cart itself** (as `addSubscriptionPlanToCart` does, with its refusals) — do not
@@ -27,7 +26,7 @@ subscription is `incomplete` until period 1 is paid.
   sends the link there. A customer with an email gets the link at that email: send none, blank, or the same one. Their
   My Account is made with that email.
 - `phone` (string, optional): method `link` also texts the link here, E.164 (e.g. `+15555550123`).
-- `firstPayment` (required): `{ method: 'link' }` or `{ method: 'terminal' }`.
+- `firstPayment` (required): `{ method: 'link' }`.
 
 ## Response
 
@@ -40,7 +39,7 @@ subscription is `incomplete` until period 1 is paid.
   status?: 'incomplete'; // until period 1 is paid
   orderId?: string; // period 1's order (the cart)
   firstPayment?: {
-    status: PaymentStatus; // `linkReady` (method `link`) or `success` (method `terminal`)
+    status: PaymentStatus; // `linkReady`
     paymentLink?: { url: string; expiresAt: string }; // method `link`
     delivery?: { email?: 'sent' | 'failed'; sms?: 'sent' | 'failed' }; // method `link`
   };
@@ -70,23 +69,6 @@ waitForPaid(result.orderId);
 When the email or SMS did not go out, keep the QR on screen and offer
 [resendSubscriptionPaymentLink](../resend-subscription-payment-link/README.md): it sends the same link again.
 
-## Method `terminal`
-
-The customer taps the card on the station's paired terminal (the host names it; the flow passes nothing) while the call
-is in flight. The host shows its terminal-wait screen with Cancel, as for any terminal sale, and records the payment
-on the order itself: on success the order is already `paid`. The card is stored for the next periods.
-
-```typescript
-const result = await command.createSubscription({
-  customerId,
-  planId,
-  picksSnapshot,
-  firstPayment: { method: 'terminal' },
-});
-if (!result.success) return showError(result.reason); // a refused card: the order is voided, start over
-showPaid();
-```
-
 ## Waiting for `paid` (method `link`)
 
 The server marks the order paid when the money is captured; the order then arrives on topic `orders` as
@@ -114,13 +96,10 @@ Keep the confirm button disabled while the call is in flight.
 2. The plan is rung up into the cart, one line per portion, as `addSubscriptionPlanToCart` does.
 3. The cart becomes an order `unpaid × in_progress`, and the host waits until the server has it.
 4. The host asks the server to subscribe the customer on that order, up to 4 times within the call (waits of 1, 2 and
-   4 seconds) while there is no answer. The same request for the same order gets the same answer; for `terminal` the
-   server never sells twice, it reads how the first sale ended.
-5. The server refused the request (it wrote nothing), the card was refused, or Cancel stopped the terminal before it
-   charged: the order is voided and the plan's lines are taken back out of the cart (the rest of the cart stays), so the
+   4 seconds) while there is no answer. The same request for the same order gets the same answer.
+5. The server refused the request (it wrote nothing) or the payment was refused: the order is voided and the plan's lines are taken back out of the cart (the rest of the cart stays), so the
    cashier can start over; each attempt makes a fresh order. Any refusal after step 2 takes the plan's lines out too.
-6. `linkReady`: the cart is cleared, the order owns the lines. `success`: the payment is recorded on the order and
-   the sale ends like any terminal sale.
+6. `linkReady`: the cart is cleared, the order owns the lines.
 7. No answer after the last try, or the server answers `inProgress`: the cart is cleared, the order is not voided, and the
    call resolves `{ success: false, reason }` with the receipt number — do not ring it up again, check the subscription
    list.
@@ -129,7 +108,7 @@ Keep the confirm button disabled while the call is in flight.
 
 It does not throw: a failure resolves `{ success: false, reason }` when
 
-- `customerId` or `planId` is missing, or `firstPayment.method` is not `link` or `terminal`;
+- `customerId` or `planId` is missing, or `firstPayment.method` is not `link`;
 - there is no active company;
 - the device is offline;
 - `customerId` is not the cart's customer; the customer has no email and none was sent; the customer has an email and
@@ -138,8 +117,6 @@ It does not throw: a failure resolves `{ success: false, reason }` when
   line, picks that do not fit a line, not enough stock, …);
 - the cart is empty or its total is not above zero, or the station / outlet is missing (same texts as `createPaymentLink`);
 - the order did not reach the server (`PAYMENT_LINK_SYNC_…`);
-- the station has no terminal (method `terminal`);
 - the server refuses: unknown customer, order or plan, inactive plan, picks that do not fill the composite lines
   exactly, no business timezone, an email that is not the customer's — its message is the `reason`;
-- the card is refused, or the sale was canceled on the terminal;
 - the server did not confirm the subscription — the reason has the receipt number.

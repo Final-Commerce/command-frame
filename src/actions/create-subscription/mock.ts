@@ -12,8 +12,12 @@ export const mockCreateSubscription: CreateSubscription = async (
     return { success: false, reason: 'customerId and planId are required', timestamp };
   }
   const method = params.firstPayment?.method;
-  if (method !== 'link' && method !== 'terminal') {
-    return { success: false, reason: "firstPayment.method must be 'link' or 'terminal'", timestamp };
+  if (method !== 'link') {
+    return {
+      success: false,
+      reason: "firstPayment.method must be 'link': period 1 is not paid on the terminal",
+      timestamp,
+    };
   }
   // The link goes to the customer's email; one without gets the typed one saved, as on the till.
   const customer = MOCK_CUSTOMERS.find(({ _id }) => _id === params.customerId);
@@ -29,19 +33,15 @@ export const mockCreateSubscription: CreateSubscription = async (
     subscriptionId: `sub_${Date.now()}`,
     status: 'incomplete',
     orderId: `order_${Date.now()}`,
-    ...(method === 'link' ? { linkEmail } : {}),
-    // The mock has no terminal: a terminal sale is answered as authorised at once.
-    firstPayment:
-      method === 'link'
-        ? {
-            status: PaymentStatus.LINK_READY,
-            paymentLink: {
-              url: `https://mock.finalpos.dev/pay/sub_${Date.now()}`,
-              expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-            },
-            delivery: { email: 'sent' },
-          }
-        : { status: PaymentStatus.SUCCESS },
+    linkEmail,
+    firstPayment: {
+      status: PaymentStatus.LINK_READY,
+      paymentLink: {
+        url: `https://mock.finalpos.dev/pay/sub_${Date.now()}`,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      },
+      delivery: { email: 'sent' },
+    },
     timestamp,
   };
 };

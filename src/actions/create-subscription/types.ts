@@ -30,15 +30,12 @@ export interface CreateSubscriptionParams {
   email?: string;
   /** Also text the link here, E.164 (e.g. "+15555550123"). */
   phone?: string;
-  /** How period 1 is paid. Ask the merchant which one before building. */
+  /** How period 1 is paid: by the link. */
   firstPayment: SubscriptionFirstPaymentMethod;
 }
 
-/**
- * `link`: a link by email/SMS and a QR on screen; the customer may leave and pay later.
- * `terminal`: the customer taps the card on the station's terminal now.
- */
-export type SubscriptionFirstPaymentMethod = { method: 'link' } | { method: 'terminal' };
+/** `link`: a link by email/SMS and a QR on screen; the customer may leave and pay later. Period 1 is not paid on the terminal. */
+export type SubscriptionFirstPaymentMethod = { method: 'link' };
 
 /** The link that pays period 1 and stores the customer's card. */
 export interface SubscriptionPaymentLink {
@@ -50,7 +47,7 @@ export interface SubscriptionPaymentLink {
 
 /**
  * Period 1's payment as the server took it. `linkReady`: wait for the order's `order-updated` with
- * `paymentState: 'paid'`. `success` (terminal): the order is already paid on this till. A `failed`
+ * `paymentState: 'paid'`. A `failed`
  * or `inProgress` answer never reaches the flow as a success: the host turns it into `{ success: false, reason }`.
  */
 export interface SubscriptionFirstPayment {
