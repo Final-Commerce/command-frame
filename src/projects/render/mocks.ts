@@ -42,6 +42,9 @@ import { mockCreatePaymentLink } from '../../actions/create-payment-link/mock';
 import { mockChargeMoto } from '../../actions/charge-moto/mock';
 import { mockStartCheckout } from '../../actions/start-checkout/mock';
 import { mockAttachCheckoutContact } from '../../actions/attach-checkout-contact/mock';
+import { mockApplyGiftCard } from '../../actions/apply-gift-card/mock';
+import { mockRemoveGiftCard } from '../../actions/remove-gift-card/mock';
+import { mockCompleteCheckout } from '../../actions/complete-checkout/mock';
 import { mockGetAddressOptions } from '../../actions/get-address-options/mock';
 import { mockSetOrderAddress } from '../../actions/set-order-address/mock';
 import { mockGetShippingOptions } from '../../actions/get-shipping-options/mock';
@@ -139,6 +142,11 @@ import { mockTerminalPayment } from '../../actions/terminal-payment/mock';
 import { mockCardPayment } from '../../actions/card-payment/mock';
 import { mockExtensionPayment } from '../../actions/extension-payment/mock';
 import { mockRedeemPayment } from '../../actions/redeem-payment/mock';
+import { mockGetGiftCard } from '../../actions/get-gift-card/mock';
+import { mockRedeemGiftCard } from '../../actions/redeem-gift-card/mock';
+import { mockAddGiftCardLoad } from '../../actions/add-gift-card-load/mock';
+import { mockAddEgiftCard } from '../../actions/add-egift-card/mock';
+import { mockGetGiftCardSettings } from '../../actions/get-gift-card-settings/mock';
 import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
 import { mockAddNonRevenueItem } from '../../actions/add-non-revenue-item/mock';
 import { mockGetFinalContext } from '../../actions/get-final-context/mock';
@@ -225,6 +233,9 @@ export const RENDER_MOCKS: RenderProviderActions = {
   chargeMoto: mockChargeMoto,
   startCheckout: mockStartCheckout,
   attachCheckoutContact: mockAttachCheckoutContact,
+  applyGiftCard: mockApplyGiftCard,
+  removeGiftCard: mockRemoveGiftCard,
+  completeCheckout: mockCompleteCheckout,
   getAddressOptions: mockGetAddressOptions,
   searchAddresses: mockSearchAddresses,
   getAddressDetails: mockGetAddressDetails,
@@ -315,6 +326,11 @@ export const RENDER_MOCKS: RenderProviderActions = {
   cardPayment: mockCardPayment,
   extensionPayment: mockExtensionPayment,
   redeemPayment: mockRedeemPayment,
+  getGiftCard: mockGetGiftCard,
+  redeemGiftCard: mockRedeemGiftCard,
+  addGiftCardLoad: mockAddGiftCardLoad,
+  addEgiftCard: mockAddEgiftCard,
+  getGiftCardSettings: mockGetGiftCardSettings,
   integrationPayment: mockIntegrationPayment,
   addNonRevenueItem: mockAddNonRevenueItem,
   getFinalContext: mockGetFinalContext,

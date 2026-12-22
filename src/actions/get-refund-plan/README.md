@@ -36,16 +36,17 @@ query this instead.
 
 ### `RefundPlanSource`
 
-| Field                | Type      | Description                                                                                            |
-| -------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `transactionId`      | `string`  | The source payment's transaction id — the key a refund leg draws against.                              |
-| `paymentType`        | `string`  | `cash` / `card` / `redeem` / etc.                                                                      |
-| `processor`          | `string?` | Processor label, when the capture recorded one.                                                        |
-| `capturedAmount`     | `number`  | Captured on this payment — **principal + captured tip** (minor units), matching the engine's capacity. |
-| `refundedAmount`     | `number`  | Already refunded against this source (minor units).                                                    |
-| `maxRefundable`      | `number`  | Remaining refundable on this source (minor units) — the engine's own per-source cap.                   |
-| `refundableToSource` | `boolean` | `false` for a `redeem` source with no gift-card destination (a plain refund to it hard-fails).         |
-| `cardNumber`         | `string?` | For redeem sources: the card number from the payment entry's `emv`, when present.                      |
+| Field                | Type       | Description                                                                                                                            |
+| -------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `transactionId`      | `string`   | The source payment's transaction id — the key a refund leg draws against.                                                              |
+| `paymentType`        | `string`   | `cash` / `card` / `redeem` / etc.                                                                                                      |
+| `processor`          | `string?`  | Processor label, when the capture recorded one.                                                                                        |
+| `capturedAmount`     | `number`   | Captured on this payment — **principal + captured tip** (minor units), matching the engine's capacity.                                 |
+| `refundedAmount`     | `number`   | Already refunded against this source (minor units).                                                                                    |
+| `maxRefundable`      | `number`   | Remaining refundable on this source (minor units) — the engine's own per-source cap.                                                   |
+| `refundableToSource` | `boolean`  | `false` for a `redeem` source an extension owns (a plain refund to it hard-fails). `true` for a gift card taken with `redeemGiftCard`. |
+| `cardNumber`         | `string?`  | For redeem sources: the card that paid, when the payment recorded it.                                                                  |
+| `hostCredits`        | `boolean?` | `true` for a gift card taken with `redeemGiftCard`: the POS credits the card itself when the refund commits. Do not credit it first.   |
 
 ### `RefundPlanAllocation`
 
@@ -92,14 +93,14 @@ query this instead.
 
 ### `RefundPlanLeg`
 
-| Field                         | Type      | Description                                                                                                  |
-| ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
-| `transactionId`               | `string`  | Source payment this leg draws from — the join key back to `sources`.                                         |
-| `amount`                      | `number`  | Amount to return to that source (minor units). **Submit verbatim.**                                          |
-| `paymentType`                 | `string`  | Copied from the source, for display grouping.                                                                |
-| `requiresDestination`         | `boolean` | `true` for a `redeem` source — the leg needs a destination tender (usually a gift card), credited **first**. |
-| `requiresGiftCardDestination` | `boolean` | **Deprecated** — same value as `requiresDestination` under the old, gift-card-specific name.                 |
-| `payout`                      | `object?` | Cash legs only: `{ amount, rounding }` — what the drawer pays after the snap, and the signed delta.          |
+| Field                         | Type      | Description                                                                                                                                                                                                                           |
+| ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `transactionId`               | `string`  | Source payment this leg draws from — the join key back to `sources`.                                                                                                                                                                  |
+| `amount`                      | `number`  | Amount to return to that source (minor units). **Submit verbatim.**                                                                                                                                                                   |
+| `paymentType`                 | `string`  | Copied from the source, for display grouping.                                                                                                                                                                                         |
+| `requiresDestination`         | `boolean` | `true` for a `redeem` source an extension owns — the leg needs a destination tender (usually a gift card), credited **first**. `false` for a gift card taken with `redeemGiftCard`: the POS returns that money to the card that paid. |
+| `requiresGiftCardDestination` | `boolean` | **Deprecated** — same value as `requiresDestination` under the old, gift-card-specific name.                                                                                                                                          |
+| `payout`                      | `object?` | Cash legs only: `{ amount, rounding }` — what the drawer pays after the snap, and the signed delta.                                                                                                                                   |
 
 ## Render the allocation — do not compute one
 
@@ -150,8 +151,11 @@ const legs = plan.allocation!.legs.map((leg) => {
 An order paid with three gift cards therefore refunds three cards, each getting
 back exactly what it paid. Stamping one `referenceId` on every leg pushes the
 whole refund onto that single card — a real bug this field exists to prevent.
-Credit each card **before** submitting (credit-first), and if the submit throws,
-reverse only the credits that attempt actually wrote. The full recipe, including
+For a source marked `hostCredits: true` (a gift card taken with `redeemGiftCard`)
+credit nothing: the POS credits the card itself once the refund is recorded, and
+a leg with no `giftCard` returns the money to that source's `cardNumber`. For any
+other redeem source, credit each card **before** submitting (credit-first), and
+if the submit throws, reverse only the credits that attempt actually wrote. The full recipe, including
 the no-gift-card case, is in `processPartialRefund`'s README under **Refund
 recipes**.
 
