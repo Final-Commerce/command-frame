@@ -10,6 +10,7 @@ Retrieves a list of customers from the parent application's local database.
 
 ```typescript
 interface GetCustomersParams {
+  sameEmailAs?: string;
   query?: {
     email?: string | { $regex?: string; $options?: string };
     firstName?: string | { $regex?: string; $options?: string };
@@ -22,6 +23,15 @@ interface GetCustomersParams {
   offset?: number;
   limit?: number;
 }
+```
+
+#### `sameEmailAs` (optional)
+
+The live customer whose email is this one, compared the way `addCustomer` and `editCustomer` compare it (trimmed, lower-cased, so `Sam@x.com` and `sam@x.com` are the same): `customers` holds that one customer, or is empty. It is the same rule those two commands refuse a second customer with, so ask it before `addCustomer` and offer the customer found instead of creating one. It takes no `query`, `offset` or `limit`: the host refuses the mix (the promise rejects).
+
+```typescript
+const { customers: [taken] } = await command.getCustomers({ sameEmailAs: 'sam@example.com' });
+if (taken) { /* offer `taken` instead of addCustomer */ }
 ```
 
 #### `query` (optional)

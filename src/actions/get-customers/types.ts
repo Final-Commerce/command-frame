@@ -2,6 +2,11 @@ import { CFCustomer } from "../../CommonTypes";
 
 // Get Customers Types
 export interface GetCustomersParams {
+    /**
+     * The live customer whose email is this one, compared as addCustomer/editCustomer compare it (trimmed,
+     * lower-cased): at most one. Takes no `query`/`offset`/`limit` — the host refuses the mix.
+     */
+    sameEmailAs?: string;
     /** MongoDB-like query object. */
     query?: {
         // MongoDB query fields

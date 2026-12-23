@@ -4,6 +4,7 @@
  */
 
 import type { CFOrderStatusDefinition } from '../common-types/order-state';
+import type { SubscriptionPlanView } from '../actions/get-subscription-plans/types';
 import type { CashEntry } from '../actions/get-cash-transactions/types';
 import {
   CFActiveCompany,
@@ -1097,6 +1098,41 @@ export const MOCK_PRODUCTS = [
   MOCK_PRODUCT_HAIRCUT,
 ];
 export const MOCK_ORDERS = [MOCK_ORDER_1, MOCK_ORDER_2, MOCK_ORDER_3, MOCK_ORDER_4];
+/**
+ * A plan on the demo composite, as `getSubscriptionPlans` serves it: its own price per period, not the sum of its lines.
+ * Two terms of one plan (`termGroupId`): the same lines, each its own period and price.
+ */
+export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlanView[] = [
+  {
+    _id: 'plan_paste_week',
+    name: 'Paste Trio - 3 a week',
+    lines: [{ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id, quantity: 3 }],
+    unitAmount: 7500,
+    currency: CurrencyCode.USD,
+    recurring: { interval: 'week', intervalCount: 1 },
+    unavailable: null,
+    // The composite line, once per portion.
+    portionsToPick: Array.from({ length: 3 }, () => ({ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id })),
+    discount: null,
+    discountedUnitAmount: null,
+    iterations: null,
+    termGroupId: 'term_group_paste',
+  },
+  {
+    _id: 'plan_paste_two_weeks',
+    name: 'Paste Trio - 3 every 2 weeks',
+    lines: [{ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id, quantity: 3 }],
+    unitAmount: 7000,
+    currency: CurrencyCode.USD,
+    recurring: { interval: 'week', intervalCount: 2 },
+    unavailable: null,
+    portionsToPick: Array.from({ length: 3 }, () => ({ variantId: MOCK_PRODUCT_PASTE_TRIO.variants[0]._id })),
+    discount: null,
+    discountedUnitAmount: null,
+    iterations: null,
+    termGroupId: 'term_group_paste',
+  },
+];
 /** Nothing hidden by default; `setMockDatabase({ catalogVisibility })` hides products at an outlet. */
 export const MOCK_CATALOG_VISIBILITY: MockCatalogVisibility[] = [];
 

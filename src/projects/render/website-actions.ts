@@ -83,6 +83,10 @@ export const WEBSITE_ACTIONS = [
   // (every row, the shared columns) or a per-customer one (the signed-in shopper's own rows). Anything
   // else resolves `success: false` with a `code` and a `reason` to show (see `GetCustomTableDataResponse`).
   'getCustomTableData',
+  // Subscriptions: the plans, and the sign-up — the website sends only what the shopper chose, the server prices
+  // period 1 and emails the link that pays it in My Account (see src/actions/start-subscription-checkout/README.md).
+  'getSubscriptionPlans',
+  'startSubscriptionCheckout',
 ] as const satisfies readonly (keyof RenderProviderActions)[];
 
 /**
@@ -107,6 +111,7 @@ export const WEBSITE_ONLY_ACTIONS = [
   'getShopperOrder',
   'searchAddresses',
   'getAddressDetails',
+  'startSubscriptionCheckout',
 ] as const satisfies readonly WebsiteAction[];
 
 export type WebsiteAction = (typeof WEBSITE_ACTIONS)[number];
