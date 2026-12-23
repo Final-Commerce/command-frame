@@ -5,8 +5,8 @@ email/SMS and a QR on screen, the customer may leave and pay later. It is not pa
 only when the order is `paid`. Do not compute a price; do not call `chargeMoto`, `terminalPayment` or `createPaymentLink` for a
 subscription's first payment — they do not store the card for the next periods.
 
-**The host rings the plan up into the cart itself** (as `addSubscriptionPlanToCart` does, with its refusals) — do not
-call `addSubscriptionPlanToCart` before it. Set the subscriber as the cart's customer first. The flow sends no price:
+**The host rings the plan up into the cart itself**, one line per portion — the flow does not add the plan's lines.
+Set the subscriber as the cart's customer first. The flow sends no price:
 the order is the cart. The plan's discount is on period 1's lines; cart discounts, fees and walk-in items are set aside
 and put back after (FC-2377). Refused, the plan's lines are taken back out of the cart and the rest of the cart stays. The
 subscription is `incomplete` until period 1 is paid.
@@ -93,7 +93,7 @@ Keep the confirm button disabled while the call is in flight.
 
 1. Checks before anything is written: the params, an active company, a connection, the cart's customer, the email —
    a customer without one gets `email` saved first (it stays saved if anything below refuses).
-2. The plan is rung up into the cart, one line per portion, as `addSubscriptionPlanToCart` does.
+2. The plan is rung up into the cart, one line per portion, the plan's `unitAmount` split over them.
 3. The cart becomes an order `unpaid × in_progress`, and the host waits until the server has it.
 4. The host asks the server to subscribe the customer on that order, up to 4 times within the call (waits of 1, 2 and
    4 seconds) while there is no answer. The same request for the same order gets the same answer.
@@ -113,7 +113,7 @@ It does not throw: a failure resolves `{ success: false, reason }` when
 - the device is offline;
 - `customerId` is not the cart's customer; the customer has no email and none was sent; the customer has an email and
   `email` is another one; `editCustomer` refuses the email sent (not valid, another customer has it);
-- `addSubscriptionPlanToCart` would refuse the plan (its reasons: unknown or switched-off plan, a bookable service
+- the plan cannot be rung up (unknown or switched-off plan, a bookable service
   line, picks that do not fit a line, not enough stock, …);
 - the cart is empty or its total is not above zero, or the station / outlet is missing (same texts as `createPaymentLink`);
 - the order did not reach the server (`PAYMENT_LINK_SYNC_…`);

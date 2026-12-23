@@ -165,9 +165,9 @@ import type {
   GetCheckoutStatus,
   GetShopperAccount,
   GetSubscriptionPlans,
-  AddSubscriptionPlanToCart,
   CreateSubscription,
   ResendSubscriptionPaymentLink,
+  StartSubscriptionCheckout,
   RequestShopperCode,
   SignInShopper,
   SignOutShopper,
@@ -295,9 +295,10 @@ export interface RenderProviderActions {
   /** The shopper account on a store's website (sign in, this store's orders). Storefront-only. */
   getShopperAccount: GetShopperAccount;
   getSubscriptionPlans: GetSubscriptionPlans;
-  addSubscriptionPlanToCart: AddSubscriptionPlanToCart;
   createSubscription: CreateSubscription;
   resendSubscriptionPaymentLink: ResendSubscriptionPaymentLink;
+  /** A website shopper subscribes to a plan; the server prices period 1 and emails the link. Storefront-only. */
+  startSubscriptionCheckout: StartSubscriptionCheckout;
   requestShopperCode: RequestShopperCode;
   signInShopper: SignInShopper;
   signOutShopper: SignOutShopper;

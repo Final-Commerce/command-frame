@@ -85,8 +85,8 @@ import { getCheckoutStatus } from './actions/get-checkout-status/action';
 import { getShopperAccount } from './actions/get-shopper-account/action';
 import { getSubscriptionPlans } from './actions/get-subscription-plans/action';
 import { createSubscription } from './actions/create-subscription/action';
-import { addSubscriptionPlanToCart } from './actions/add-subscription-plan-to-cart/action';
 import { resendSubscriptionPaymentLink } from './actions/resend-subscription-payment-link/action';
+import { startSubscriptionCheckout } from './actions/start-subscription-checkout/action';
 import { requestShopperCode } from './actions/request-shopper-code/action';
 import { signInShopper } from './actions/sign-in-shopper/action';
 import { signOutShopper } from './actions/sign-out-shopper/action';
@@ -315,9 +315,9 @@ export const command = {
   getCheckoutStatus,
   getShopperAccount,
   getSubscriptionPlans,
-  addSubscriptionPlanToCart,
   createSubscription,
   resendSubscriptionPaymentLink,
+  startSubscriptionCheckout,
   requestShopperCode,
   signInShopper,
   signOutShopper,
@@ -914,11 +914,6 @@ export type {
   SubscriptionPlanView,
 } from './actions/get-subscription-plans/types';
 export type {
-  AddSubscriptionPlanToCart,
-  AddSubscriptionPlanToCartParams,
-  AddSubscriptionPlanToCartResponse,
-} from './actions/add-subscription-plan-to-cart/types';
-export type {
   CreateSubscription,
   CreateSubscriptionParams,
   CreateSubscriptionResponse,
@@ -932,6 +927,12 @@ export type {
   ResendSubscriptionPaymentLinkParams,
   ResendSubscriptionPaymentLinkResponse,
 } from './actions/resend-subscription-payment-link/types';
+export type {
+  StartSubscriptionCheckout,
+  StartSubscriptionCheckoutParams,
+  StartSubscriptionCheckoutResponse,
+  StartSubscriptionCheckoutContact,
+} from './actions/start-subscription-checkout/types';
 export type {
   RequestShopperCode,
   RequestShopperCodeParams,

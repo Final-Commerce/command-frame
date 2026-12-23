@@ -52,9 +52,9 @@ import { mockResumeCheckout } from '../../actions/resume-checkout/mock';
 import { mockGetCheckoutStatus } from '../../actions/get-checkout-status/mock';
 import { mockGetShopperAccount } from '../../actions/get-shopper-account/mock';
 import { mockGetSubscriptionPlans } from '../../actions/get-subscription-plans/mock';
-import { mockAddSubscriptionPlanToCart } from '../../actions/add-subscription-plan-to-cart/mock';
 import { mockCreateSubscription } from '../../actions/create-subscription/mock';
 import { mockResendSubscriptionPaymentLink } from '../../actions/resend-subscription-payment-link/mock';
+import { mockStartSubscriptionCheckout } from '../../actions/start-subscription-checkout/mock';
 import { mockRequestShopperCode } from '../../actions/request-shopper-code/mock';
 import { mockSignInShopper } from '../../actions/sign-in-shopper/mock';
 import { mockSignOutShopper } from '../../actions/sign-out-shopper/mock';
@@ -241,9 +241,9 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getCheckoutStatus: mockGetCheckoutStatus,
   getShopperAccount: mockGetShopperAccount,
   getSubscriptionPlans: mockGetSubscriptionPlans,
-  addSubscriptionPlanToCart: mockAddSubscriptionPlanToCart,
   createSubscription: mockCreateSubscription,
   resendSubscriptionPaymentLink: mockResendSubscriptionPaymentLink,
+  startSubscriptionCheckout: mockStartSubscriptionCheckout,
   requestShopperCode: mockRequestShopperCode,
   signInShopper: mockSignInShopper,
   signOutShopper: mockSignOutShopper,
