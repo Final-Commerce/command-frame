@@ -15,12 +15,13 @@ subscription is `incomplete` until period 1 is paid.
 
 - `customerId` (string, required): the customer's `_id` (from `getCustomers` or `getActiveCustomer`). It must be the
   cart's customer: the order is theirs.
-- `planId` (string, required): an active plan. The customer gets one subscription to it, so a line's portions are the
-  plan line's `quantity` — the flow multiplies nothing.
+- `planId` (string, required): an active plan. The customer gets one subscription to it.
+- `quantity` (number, optional): how many units of the plan, a whole number from 1; none is 1. Each period delivers the
+  plan's lines `quantity` times; the host and the server price them. One order takes at most 100 portions.
 - `picksSnapshot` (required): `{ variantId, quantity, picks: CFCompositePick[] }[]` — the picks of every composite
-  portion the plan lists in `portionsToPick` (`getSubscriptionPlans`), exactly as the composite picker hands them to
-  `addProductToCart({ composite })`; `[]` for a plan without composite lines. One entry per portion is fine; entries may
-  repeat a `variantId`. Per variant the quantities must add up to the line's `quantity`.
+  portion: the plan's `portionsToPick` (`getSubscriptionPlans`, one unit) `quantity` times, exactly as the composite
+  picker hands them to `addProductToCart({ composite })`; `[]` for a plan without composite lines. One entry per portion
+  is fine; entries may repeat a `variantId`. Per variant the quantities must add up to the line's `quantity` × `quantity`.
 - `email` (string, optional): only for a customer without an email — the one the cashier typed. The host saves it to the
   customer first (as `editCustomer` does, with its refusals; it stays saved even if the subscription is refused) and
   sends the link there. A customer with an email gets the link at that email: send none, blank, or the same one. Their
@@ -55,7 +56,8 @@ import { command } from '@final-commerce/command-frame';
 const result = await command.createSubscription({
   customerId: customer._id,
   planId: plan._id,
-  picksSnapshot: plan.portionsToPick.map(({ variantId }, index) => ({ variantId, quantity: 1, picks: lunches[index] })),
+  quantity, // units of the plan; lunches = portionsToPick repeated `quantity` times
+  picksSnapshot: lunches.map(({ variantId, picks }) => ({ variantId, quantity: 1, picks })),
   email: typedEmail, // only read when the customer has no email
   firstPayment: { method: 'link' },
 });
