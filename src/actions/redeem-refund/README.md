@@ -36,18 +36,36 @@ Records a refund of one or more order payments onto a gift-card or redeem tender
 
 **Credit-First Contract**: The flow must credit the gift-card in its own tables BEFORE calling this command. If `redeemRefund` throws, nothing is recorded and the flow reverses its credit.
 
+**Only gift-card money goes onto a gift card.** Cash or bank-card money never becomes gift-card credit. A
+destination with the default `processor` (`giftCard`) and no `extensionId` is a gift card the host holds, and
+the command refuses it when the refund would draw any of the order's cash or card payments: the message starts
+`refund.giftCardFromOtherTender: `, and nothing is recorded. The amount is drawn from every payment on the
+order, so in practice it works for an order paid with gift cards alone. A card an extension owns (pass its
+`extensionId`) and a destination that is no gift card (another `processor`, such as store credit) are not
+affected.
+
 ## Supported Flows
 
-### Cash-Order → Gift Card
+### Cash-Order → Gift Card: refused
 
-Refund a cash order's payment back onto a gift card:
+Refunding a cash or card payment onto a gift card is refused; refund it to the payment it came from
+(`processPartialRefund`):
+
+```typescript
+await command.redeemRefund({ orderId: 'order_123', amount: 2500, referenceId: 'GIFTCARD-456' });
+// throws "refund.giftCardFromOtherTender: Cash or card money can't go onto a gift card. Refund it to the payment it came from."
+```
+
+### Cash-Order → an extension's card or store credit
+
+A card an extension owns still takes it, credit-first, when the call names the extension:
 
 ```typescript
 const result = await command.redeemRefund({
   orderId: 'order_123',
   amount: 2500, // $25.00
   referenceId: 'GIFTCARD-456',
-  processor: 'giftCard',
+  extensionId: 'my-gift-card-extension',
   label: 'Gift Card',
   reason: 'Customer requested return',
 });
@@ -113,18 +131,18 @@ When a refund is recorded:
 import { command } from '@final-commerce/command-frame';
 
 try {
-  // Refund a $25 payment onto a gift card
+  // Refund a $25 payment onto store credit the flow keeps (a gift card takes gift-card money only)
   const result = await command.redeemRefund({
     amount: 2500,
-    referenceId: 'GIFTCARD-789',
-    processor: 'giftCard',
-    label: 'Gift Card Refund',
+    referenceId: 'CREDIT-789',
+    processor: 'storeCredit',
+    label: 'Store Credit Refund',
     reason: 'Customer request',
   });
   console.log(`Refunded ${result.amount} to card ${result.referenceId}`);
 } catch (error) {
   console.error('Refund failed:', error.message);
-  // Flow must reverse its credit to the gift-card account
+  // Flow must reverse its credit to the store-credit account
 }
 ```
 
@@ -137,6 +155,7 @@ try {
 - **No active order**: throws "No order selected. Please provide orderId." when `orderId` is omitted and no order is currently active in the POS session.
 - **Exceeds remaining capacity**: throws "REFUND_AMOUNT_EXCEEDS_CAPACITY: requested {amount} exceeds remaining refundable {totalCapacity}" (kaching `planRefund.ts`). Extensions matching on this should match the `REFUND_AMOUNT_EXCEEDS_CAPACITY` prefix, not the exact phrasing after it.
 - **Partial refund on an unfulfilled order**: throws "refund.blocked: partial-refund-on-unfulfilled — Cannot partially refund an order that has not been fulfilled — use void or full refund instead" when this refund's amount is less than the order's full remaining refundable value and the order's fulfillment state is `draft`, `pending`, or `on_hold`. Prefix-match `refund.blocked`, not the guard/reason text that follows it. (kaching `runOrderOperation.ts` preflight)
+- **Cash or card money onto a gift card**: throws "refund.giftCardFromOtherTender: Cash or card money can't go onto a gift card. Refund it to the payment it came from." when the destination is a gift card the host holds (default `processor`, no `extensionId`) and the refund would draw a cash or card payment. Nothing is recorded. Prefix-match `refund.giftCardFromOtherTender`. (kaching `giftCardRefundCredit.ts`)
 - **Refund engine failure**: throws the order engine's own error message, or "refund.failed" if none is available, when the refund fails after preflight passes. (kaching `refundDispatcher.ts`)
 
-The demo mock (`mock.ts`) approximates these gates for local development but doesn't reproduce the runtime strings exactly — match the runtime strings above, not the mock's.
+The demo mock (`mock.ts`) approximates these gates for local development but doesn't reproduce the runtime strings exactly — match the runtime strings above, not the mock's. It refuses a gift-card destination on any demo order with a cash or card payment, as the host does; the demo orders are all paid that way.

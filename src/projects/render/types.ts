@@ -58,6 +58,11 @@ import type {
   CardPayment,
   ExtensionPayment,
   RedeemPayment,
+  GetGiftCard,
+  RedeemGiftCard,
+  AddGiftCardLoad,
+  AddEgiftCard,
+  GetGiftCardSettings,
   AddNonRevenueItem,
   AddCustomerNote,
   RemoveCustomerNote,
@@ -156,6 +161,9 @@ import type {
   ChargeMoto,
   StartCheckout,
   AttachCheckoutContact,
+  ApplyGiftCard,
+  RemoveGiftCard,
+  CompleteCheckout,
   GetAddressOptions,
   SetOrderAddress,
   GetShippingOptions,
@@ -265,6 +273,11 @@ export interface RenderProviderActions {
   cardPayment: CardPayment;
   extensionPayment: ExtensionPayment;
   redeemPayment: RedeemPayment;
+  getGiftCard: GetGiftCard;
+  redeemGiftCard: RedeemGiftCard;
+  addGiftCardLoad: AddGiftCardLoad;
+  addEgiftCard: AddEgiftCard;
+  getGiftCardSettings: GetGiftCardSettings;
   integrationPayment: IntegrationPayment;
   createPaymentLink: CreatePaymentLink;
   chargeMoto: ChargeMoto;
@@ -275,6 +288,13 @@ export interface RenderProviderActions {
    */
   startCheckout: StartCheckout;
   attachCheckoutContact: AttachCheckoutContact;
+  /**
+   * Paying an online order with a gift card. Storefront-only, like `startCheckout`: the page names
+   * a card and never an amount, and `completeCheckout` places an order the cards pay for in full.
+   */
+  applyGiftCard: ApplyGiftCard;
+  removeGiftCard: RemoveGiftCard;
+  completeCheckout: CompleteCheckout;
   /** Shipping, on the till (ship-to) and the website alike. The runtime prices; the flow renders. */
   getAddressOptions: GetAddressOptions;
   searchAddresses: SearchAddresses;

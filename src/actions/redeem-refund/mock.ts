@@ -22,6 +22,20 @@ export const mockRedeemRefund: RedeemRefund = async (params: RedeemRefundParams)
   }
   const orderId = order._id;
 
+  // Only gift-card money goes back onto a gift card. A gift card here is the default processor with
+  // no `extensionId` (a card an extension owns is credit-first, as before). The host draws a
+  // redeemRefund from every payment on the order, so an order with any cash or card payment is
+  // refused, before anything is recorded.
+  const ontoGiftCard = (params.processor ?? 'giftCard') === 'giftCard' && !params.extensionId;
+  const paidOtherwise = (order.paymentMethods ?? []).some(
+    (payment: { paymentType?: string }) => payment.paymentType !== 'redeem',
+  );
+  if (ontoGiftCard && paidOtherwise) {
+    throw new Error(
+      "refund.giftCardFromOtherTender: Cash or card money can't go onto a gift card. Refund it to the payment it came from.",
+    );
+  }
+
   // NO payment-state gate — the runtime has none (partially_paid orders are
   // refundable too); mirroring it here would teach devs a phantom error class.
 

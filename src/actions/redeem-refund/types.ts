@@ -16,7 +16,11 @@ export interface RedeemRefundParams {
    * local transaction rows, for the audit trail. Required.
    */
   referenceId: string;
-  /** Destination provider label; defaults to "giftCard" (matches redeemPayment). */
+  /**
+   * Destination provider label; defaults to "giftCard" (matches redeemPayment). A gift card the
+   * host holds (this default, with no `extensionId`) takes gift-card money only: a refund that
+   * would draw a cash or card payment onto it is refused (`refund.giftCardFromOtherTender: `).
+   */
   processor?: string;
   /** Human-readable label for receipts/reporting. */
   label?: string;

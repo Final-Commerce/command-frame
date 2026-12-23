@@ -16,6 +16,11 @@ a download, unlock content, or mark anything fulfilled — read the order back
 with the `orderPassword` from
 [`checkout-started`](../checkout-started/README.md) for the settled state.
 
+An order that gift cards pay for in full has no card payment at all. It is placed by
+[`completeCheckout`](../../../../actions/complete-checkout/README.md), which publishes this same
+event with `resultCode: "Authorised"` and no `sessionResult`, so one confirmation screen serves
+both ways of paying.
+
 ## Event Type
 
 - **Topic**: `checkout`
