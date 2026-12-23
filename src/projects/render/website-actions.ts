@@ -39,8 +39,24 @@ export const WEBSITE_ACTIONS = [
   'getShippingOptions',
   'selectShippingOption',
   'getCashRoundingAmount',
+  // E-gift cards: a shopper may put them in their own bag and take them out again. The server checks
+  // the amount again when the order is written, and the card is issued and emailed only after payment.
+  // A shopper may also ask what a card holds, under tighter rules than the till's: the company has
+  // turned gift cards on for its website, the card's PIN (or a long number when it has none), the
+  // same "not found" for every refusal, and a limit on tries. Spending one and loading one by its
+  // number stay on the till.
+  'getGiftCardSettings',
+  'addEgiftCard',
+  'removeNonRevenueItem',
+  'getGiftCard',
   'startCheckout',
   'attachCheckoutContact',
+  // Paying the order with a gift card. The page names a card (its number and PIN) and never an
+  // amount: the server holds what the card can cover and makes the payment form again for the rest.
+  // When the cards cover everything there is no card form, and `completeCheckout` places the order.
+  'applyGiftCard',
+  'removeGiftCard',
+  'completeCheckout',
   'resumeCheckout',
   'getCheckoutStatus',
   'getShopperAccount',
@@ -75,13 +91,17 @@ export const WEBSITE_ACTIONS = [
 
 /**
  * The website commands that exist ONLY on a website: a POS throws "not available on the POS channel"
- * for them. Online checkout, shopper accounts, the store picker and address lookup.
+ * for them. Online checkout (paying it with a gift card included), shopper accounts, the store
+ * picker and address lookup.
  */
 export const WEBSITE_ONLY_ACTIONS = [
   'setOutlet',
   'startCheckout',
   'resumeCheckout',
   'attachCheckoutContact',
+  'applyGiftCard',
+  'removeGiftCard',
+  'completeCheckout',
   'getCheckoutStatus',
   'getShopperAccount',
   'requestShopperCode',

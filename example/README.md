@@ -351,6 +351,33 @@ await command.triggerZapierWebhook({
 });
 ```
 
+## Gift cards
+
+The **Gift Cards** section of this app calls each of these, and **Gift card test flow →** is a small register built on them (both mocked when not in an iframe). All amounts are integer minor units; a refusal resolves `{ success: false, code, reason }`.
+
+```typescript
+// The sell screen: the company's amounts, then a card's current state.
+const settings = await command.getGiftCardSettings(); // { presetAmounts, allowCustomAmount, maxAmount }
+const looked = await command.getGiftCard({ cardNumber: '6032 1000 2000 3000' });
+if (looked.success && looked.card.status === 'unsold' && looked.card.faceValue) {
+  // A printed card not sold yet: it sells for exactly its face value.
+}
+
+// Sell or reload a card; the server credits it once the paid order reaches it.
+await command.addGiftCardLoad({ cardNumber: '6032 1000 2000 3000', amount: settings.presetAmounts[0] });
+
+// Sell an e-gift card; the server numbers it and emails it once the paid order reaches it.
+await command.addEgiftCard({ amount: 5000, recipientEmail: 'friend@example.com', recipientName: 'Sam' });
+
+// Pay with a gift card: refused with insufficient-balance (and the balance) rather than lowered.
+const paid = await command.redeemGiftCard({ cardNumber: '6032 1000 2000 3000', amount: 2500 });
+
+// On a published website, after startCheckout: pay with a card by number and PIN (never an amount).
+const applied = await command.applyGiftCard({ cardNumber: '6032100020003000', pin: '123456' });
+if (applied.success && applied.covered) await command.completeCheckout(); // gift cards pay it all
+await command.removeGiftCard({ holdId: 'hold-1' }); // or with no holdId: every card
+```
+
 ## Refunding redeem payments
 
 Refunding a **redeem** payment is initiated by calling the **`redeemRefund`** command (see [redeemRefund](../src/actions/redeem-refund/README.md) in the main command-frame documentation). This supports refunding a redeem payment back onto a gift card when the extension credits the card first.

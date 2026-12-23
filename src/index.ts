@@ -67,11 +67,19 @@ import { terminalPayment } from './actions/terminal-payment/action';
 import { cardPayment } from './actions/card-payment/action';
 import { extensionPayment } from './actions/extension-payment/action';
 import { redeemPayment } from './actions/redeem-payment/action';
+import { getGiftCard } from './actions/get-gift-card/action';
+import { redeemGiftCard } from './actions/redeem-gift-card/action';
+import { addEgiftCard } from './actions/add-egift-card/action';
+import { addGiftCardLoad } from './actions/add-gift-card-load/action';
+import { getGiftCardSettings } from './actions/get-gift-card-settings/action';
 import { integrationPayment } from './actions/integration-payment/action';
 import { createPaymentLink } from './actions/create-payment-link/action';
 import { chargeMoto } from './actions/charge-moto/action';
 import { startCheckout } from './actions/start-checkout/action';
 import { attachCheckoutContact } from './actions/attach-checkout-contact/action';
+import { applyGiftCard } from './actions/apply-gift-card/action';
+import { removeGiftCard } from './actions/remove-gift-card/action';
+import { completeCheckout } from './actions/complete-checkout/action';
 import { getAddressOptions } from './actions/get-address-options/action';
 import { searchAddresses } from './actions/search-addresses/action';
 import { getAddressDetails } from './actions/get-address-details/action';
@@ -299,11 +307,19 @@ export const command = {
   cardPayment,
   extensionPayment,
   redeemPayment,
+  getGiftCard,
+  redeemGiftCard,
+  addGiftCardLoad,
+  addEgiftCard,
+  getGiftCardSettings,
   integrationPayment,
   createPaymentLink,
   chargeMoto,
   startCheckout,
   attachCheckoutContact,
+  applyGiftCard,
+  removeGiftCard,
+  completeCheckout,
   getAddressOptions,
   searchAddresses,
   getAddressDetails,
@@ -833,6 +849,38 @@ export type {
 } from './actions/extension-payment/types';
 export type { RedeemPayment, RedeemPaymentParams, RedeemPaymentResponse } from './actions/redeem-payment/types';
 export type {
+  GetGiftCard,
+  GetGiftCardParams,
+  GetGiftCardResponse,
+  GetGiftCardSuccess,
+  GiftCardBalance,
+  GiftCardDetails,
+  GiftCardRefusal,
+  GiftCardRefusalCode,
+  GiftCardState,
+} from './actions/get-gift-card/types';
+export type {
+  AddGiftCardLoad,
+  AddGiftCardLoadParams,
+  AddGiftCardLoadRefusal,
+  AddGiftCardLoadResponse,
+  AddGiftCardLoadSuccess,
+} from './actions/add-gift-card-load/types';
+export type {
+  AddEgiftCard,
+  AddEgiftCardParams,
+  AddEgiftCardResponse,
+  AddEgiftCardSuccess,
+} from './actions/add-egift-card/types';
+export type { GetGiftCardSettings, GetGiftCardSettingsResponse } from './actions/get-gift-card-settings/types';
+export type {
+  RedeemGiftCard,
+  RedeemGiftCardParams,
+  RedeemGiftCardResponse,
+  RedeemGiftCardSuccess,
+  RedeemGiftCardRefusal,
+} from './actions/redeem-gift-card/types';
+export type {
   IntegrationPayment,
   IntegrationPaymentParams,
   IntegrationPaymentResponse,
@@ -861,6 +909,25 @@ export type {
   AttachCheckoutContactParams,
   AttachCheckoutContactResponse,
 } from './actions/attach-checkout-contact/types';
+export type {
+  ApplyGiftCard,
+  ApplyGiftCardParams,
+  ApplyGiftCardResponse,
+  ApplyGiftCardSuccess,
+  CheckoutGiftCard,
+  CheckoutGiftCards,
+} from './actions/apply-gift-card/types';
+export type {
+  RemoveGiftCard,
+  RemoveGiftCardParams,
+  RemoveGiftCardResponse,
+  RemoveGiftCardSuccess,
+} from './actions/remove-gift-card/types';
+export type {
+  CompleteCheckout,
+  CompleteCheckoutResponse,
+  CompleteCheckoutSuccess,
+} from './actions/complete-checkout/types';
 export type {
   GetAddressOptions,
   GetAddressOptionsParams,
