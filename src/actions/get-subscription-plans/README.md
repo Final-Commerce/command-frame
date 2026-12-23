@@ -66,6 +66,12 @@ const price = formatMoney(plan.unitAmount); // the plan's price, never a sum of 
 const firstPrice = plan.discount ? formatMoney(plan.discountedUnitAmount) : price; // periods 1…discount.iterations
 ```
 
+## On a website
+
+On a published website the host asks the store's server for the plans; the answer has the same shape. Sell the
+chosen plan with [startSubscriptionCheckout](../start-subscription-checkout/README.md): `portionsToPick` is for one
+unit, so a shopper taking `quantity` units picks for it `quantity` times.
+
 ## Error Handling
 
 The plans live on the server, so the host needs a connection. It does not throw: a failure resolves

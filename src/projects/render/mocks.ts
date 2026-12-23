@@ -54,6 +54,7 @@ import { mockGetShopperAccount } from '../../actions/get-shopper-account/mock';
 import { mockGetSubscriptionPlans } from '../../actions/get-subscription-plans/mock';
 import { mockCreateSubscription } from '../../actions/create-subscription/mock';
 import { mockResendSubscriptionPaymentLink } from '../../actions/resend-subscription-payment-link/mock';
+import { mockStartSubscriptionCheckout } from '../../actions/start-subscription-checkout/mock';
 import { mockRequestShopperCode } from '../../actions/request-shopper-code/mock';
 import { mockSignInShopper } from '../../actions/sign-in-shopper/mock';
 import { mockSignOutShopper } from '../../actions/sign-out-shopper/mock';
@@ -242,6 +243,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getSubscriptionPlans: mockGetSubscriptionPlans,
   createSubscription: mockCreateSubscription,
   resendSubscriptionPaymentLink: mockResendSubscriptionPaymentLink,
+  startSubscriptionCheckout: mockStartSubscriptionCheckout,
   requestShopperCode: mockRequestShopperCode,
   signInShopper: mockSignInShopper,
   signOutShopper: mockSignOutShopper,

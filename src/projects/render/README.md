@@ -102,6 +102,7 @@ The library provides a `command` namespace object containing all available comma
 - **[getSubscriptionPlans](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-subscription-plans/README.md)** - The active subscription plans (own price per period) and their lines' products as this till serves them
 - **[createSubscription](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-subscription/README.md)** - Subscribe the cart's customer to a plan: the plan is rung up and the cart becomes period 1's order, paid by link (`firstPayment: { method: 'link' }`); the card is stored
 - **[resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)** - Send a subscription's period-1 payment link again when the email or SMS did not go out (same live link)
+- **[startSubscriptionCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-subscription-checkout/README.md)** - Subscribe a shopper on a published website to `quantity` units of a plan: the server prices period 1 and emails the link that pays it in My Account (storefront-only)
 - **[chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)** - Charge a keyed (card-not-present) MOTO sale for the current cart (Adyen-only)
 - **[startCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-checkout/README.md)** - Take an ONLINE payment on a published website: create the server-priced order and mount the provider's hosted card fields (the only tender available on a storefront)
 - **[resumeCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resume-checkout/README.md)** - Finish an online checkout the shopper was redirected away from (3-D Secure, bank apps, wallets); call it on every page load of your checkout screen
@@ -547,6 +548,10 @@ Subscribes the cart's customer (`customerId`) to a plan, with `picksSnapshot` �
 ### [resendSubscriptionPaymentLink](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/resend-subscription-payment-link/README.md)
 
 Sends period 1's payment link of a subscription (`subscriptionId`) again when `createSubscription` answered `delivery.email` or `sms` as `failed`. The same live link; no new link or order. Returns `firstPayment` with the new `delivery`.
+
+### [startSubscriptionCheckout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/start-subscription-checkout/README.md)
+
+Storefront-only. Subscribes a website shopper to a plan: `planId`, `quantity` (whole, from 1), `picksSnapshot` — the plan's `portionsToPick` `quantity` times — and `contact` `{ email, name? }`. The flow sends no price and puts nothing in the cart: the server builds and prices period 1's order, writes the subscription and emails the payment link to `contact.email`; the shopper pays in My Account. Returns `subscriptionId`, `orderId`, `receiptId`, `serverTotal`, `currency` and `linkEmail`. A refusal resolves `{ success: false, reason }` and writes nothing.
 
 ### [chargeMoto](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/charge-moto/README.md)
 
