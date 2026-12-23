@@ -18,8 +18,13 @@ export interface CreateSubscriptionParams {
   /** An active plan from `getSubscriptionPlans`. The customer gets one subscription to it. */
   planId: string;
   /**
-   * Period 1's picks for every composite portion of the plan (`SubscriptionPlanView.portionsToPick`); `[]` for a plan
-   * without composite lines. The plan is rung up into the cart with them, and they become the period's snapshot.
+   * How many units of the plan, a whole number from 1; none is 1. Each period delivers the plan's lines `quantity` times.
+   * One order takes at most 100 portions.
+   */
+  quantity?: number;
+  /**
+   * Period 1's picks for every composite portion: the plan's `portionsToPick` (one unit) `quantity` times; `[]` for a
+   * plan without composite lines. The plan is rung up into the cart with them, and they become the period's snapshot.
    */
   picksSnapshot: SubscriptionPicksLine[];
   /**

@@ -11,6 +11,10 @@ export const mockCreateSubscription: CreateSubscription = async (
   if (!params?.customerId || !params.planId) {
     return { success: false, reason: 'customerId and planId are required', timestamp };
   }
+  const quantity = params.quantity ?? 1;
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return { success: false, reason: 'quantity must be a whole number from 1', timestamp };
+  }
   const method = params.firstPayment?.method;
   if (method !== 'link') {
     return {
