@@ -47,9 +47,22 @@ import {
   resolveUnit,
   toBase,
 } from '@final-commerce/common';
-import { BookingRatePeriod, BookingResourceKind, ReservationStatus } from '@final-commerce/common';
+import { BookingRatePeriod, BookingResourceKind, ReservationStatus, buildAvailability } from '@final-commerce/common';
+import type { BookingRulesInput } from '@final-commerce/common';
 
 export * from './mocks';
+
+/** One set of Booking rules in a dataset: the host's rule shape, keyed by the id products carry. */
+export type MockBookingRules = BookingRulesInput & {
+  id: string;
+  /**
+   * Seats per resource for rules that are not sessions (a session rule's places are
+   * `sessions.spots`). Keyed by resource id; a resource not listed has one seat.
+   */
+  seats?: Record<string, number>;
+  /** Only these resources serve the rule. Absent = every resource in the dataset. */
+  resourceIds?: string[];
+};
 
 /** Replace mock catalog / context data in place (same array references mock handlers use). */
 export interface MockDatabaseConfig {
@@ -67,6 +80,13 @@ export interface MockDatabaseConfig {
   bookingResources?: CFBookingResource[];
   /** Windows already taken when the dataset loads, so a calendar does not open empty. */
   bookings?: CFBooking[];
+  /**
+   * The Booking rules the dataset's bookable products point at by `bookingRulesId`. A product whose
+   * rule is here gets its calendar from the host's own engine (`buildAvailability` in
+   * `@final-commerce/common`), so scheduled sessions, courses, capacities and opening hours behave
+   * as authored. A product whose rule is absent keeps the built-in 30-minute appointment grid.
+   */
+  bookingRules?: MockBookingRules[];
   orderStatuses?: CFOrderStatusDefinition[];
   /** Products hidden at an outlet (the host's `catalog-visibility`, product-level rows). Empty = sold everywhere. */
   catalogVisibility?: MockCatalogVisibility[];
@@ -1411,6 +1431,9 @@ export function setMockDatabase(config: Partial<MockDatabaseConfig>): void {
   if (config.bookings !== undefined) {
     MOCK_BOOKINGS.splice(0, MOCK_BOOKINGS.length, ...config.bookings);
   }
+  if (config.bookingRules !== undefined) {
+    MOCK_BOOKING_RULES.splice(0, MOCK_BOOKING_RULES.length, ...config.bookingRules);
+  }
   if (config.catalogVisibility !== undefined) {
     MOCK_CATALOG_VISIBILITY.splice(0, MOCK_CATALOG_VISIBILITY.length, ...config.catalogVisibility);
   }
@@ -1849,12 +1872,75 @@ const shopDayOf = (instant: Date): string => {
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
 
+/**
+ * Booking rules a dataset brought with it. Empty in the built-in demo, whose one bookable product
+ * keeps the constant 30-minute grid below.
+ */
+export const MOCK_BOOKING_RULES: MockBookingRules[] = [];
+
+/** The dataset's rules for a product, when it carries them. */
+export const mockBookingRulesFor = (productId: string): MockBookingRules | undefined => {
+  const rulesId = (MOCK_PRODUCTS as { _id?: string; bookingRulesId?: string }[]).find(
+    (product) => product._id === productId,
+  )?.bookingRulesId;
+  return rulesId ? MOCK_BOOKING_RULES.find((rules) => rules.id === rulesId) : undefined;
+};
+
+/** Dates to ISO strings: the engine answers in `Date`s, the wire (and every screen) reads strings. */
+const onTheWire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+/**
+ * A dataset rule's calendar, from the same engine the host runs. The mock supplies what the
+ * host would read from its own tables: the resources, the live holds, and the one shop zone.
+ */
+const ruleDrivenAvailability = (
+  rules: MockBookingRules,
+  productId: string,
+  from: Date,
+  to: Date,
+  resourceId?: string,
+): CFBookingAvailability => {
+  const { id, seats, resourceIds, ...rule } = rules;
+  const resources = MOCK_BOOKING_RESOURCES.filter(
+    (resource) => (!resourceIds || resourceIds.includes(resource.id)) && (!resourceId || resource.id === resourceId),
+  ).map((resource) => ({
+    id: resource.id,
+    name: resource.name,
+    seats: seats?.[resource.id] ?? 1,
+    timeZone: MOCK_SHOP_TIME_ZONE,
+  }));
+  const occupied = mockLiveBookings().map((entry) => ({
+    resourceId: entry.resourceId,
+    productId: entry.productId,
+    qty: (entry as { qty?: number }).qty ?? 1,
+    startAt: new Date(entry.startAt),
+    bufferEndAt: new Date(entry.bufferEndAt),
+    outletId: (entry as { outletId?: string }).outletId,
+  }));
+  const answer = buildAvailability({
+    productId,
+    bookingRulesId: id,
+    rule,
+    resources,
+    occupied,
+    outletId: MOCK_OUTLET.id,
+    from,
+    to,
+    now: new Date(),
+    timeZone: MOCK_SHOP_TIME_ZONE,
+  });
+  return onTheWire(answer) as unknown as CFBookingAvailability;
+};
+
 export const mockBookingAvailability = (
   productId: string,
   from: Date,
   to: Date,
   resourceId?: string,
 ): CFBookingAvailability => {
+  const rules = mockBookingRulesFor(productId);
+  if (rules) return ruleDrivenAvailability(rules, productId, from, to, resourceId);
+
   const serving = resourceId
     ? MOCK_BOOKING_RESOURCES.filter((resource) => resource.id === resourceId)
     : MOCK_BOOKING_RESOURCES;

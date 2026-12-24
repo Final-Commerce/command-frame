@@ -4,6 +4,7 @@ import {
   MOCK_BOOKING_RESOURCES,
   MOCK_OUTLET,
   mockBookingAvailability,
+  mockBookingRulesFor,
   mockLiveBookings,
 } from '../../demo/database';
 import { ReservationStatus, pickFreeResource } from '@final-commerce/common';
@@ -43,8 +44,16 @@ export const mockHoldBooking: HoldBooking = async (params: HoldBookingParams): P
   if (!resourceId || !end) return refused(TAKEN);
   const startAt = new Date(params.startAt);
   const endAt = new Date(end);
-  const bufferEndAt = new Date(endAt.getTime() + BUFFER_MINUTES * 60_000);
-  if (windowIsTaken(resourceId, startAt, bufferEndAt)) return refused(TAKEN);
+  // A product with dataset Booking rules is judged by the calendar those rules produced: a class
+  // sells several places in one window, so "is the window taken" is the slot's own free count, and
+  // the turnaround is the rule's. Without rules, the built-in grid: one seat, five minutes.
+  const ruled = !!mockBookingRulesFor(params.productId);
+  if (ruled) {
+    const places = slot?.resources.find((entry) => entry.resourceId === resourceId);
+    if (!slot || !slot.canStart || !places || places.free < (params.qty ?? 1)) return refused(TAKEN);
+  }
+  const bufferEndAt = ruled && slot ? new Date(slot.bufferEndAt) : new Date(endAt.getTime() + BUFFER_MINUTES * 60_000);
+  if (!ruled && windowIsTaken(resourceId, startAt, bufferEndAt)) return refused(TAKEN);
 
   const booking = {
     // A counter, not a clock: two holds in the same millisecond used to share an id, and cancel
