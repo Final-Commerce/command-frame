@@ -625,26 +625,27 @@ A note attached to a customer.
 
 The current cart state in the POS session.
 
-| Field               | Type                                                     | Required | Description                                                    |
-| ------------------- | -------------------------------------------------------- | -------- | -------------------------------------------------------------- |
-| `tax`               | `number`                                                 | No       | Total tax amount                                               |
-| `taxes`             | [`CFTax`](#cftax)`[]`                                    | No       | Per-rate tax breakdown (e.g. gst, hst)                         |
-| `total`             | `number`                                                 | Yes      | Cart total                                                     |
-| `subtotal`          | `number`                                                 | Yes      | Subtotal before taxes and discounts                            |
-| `discount`          | [`CFDiscount`](#cfdiscount)                              | No       | Cart-level discount                                            |
-| `customFee`         | [`CFCustomFee`](#cfcustomfee)`[]`                        | No       | Cart-level custom fees                                         |
-| `products`          | [`CFActiveProduct`](#cfactiveproduct)`[]`                | Yes      | Products in the cart                                           |
-| `customSales`       | [`CFActiveCustomSales`](#cfactivecustomsales)`[]`        | No       | Custom sale items in the cart                                  |
-| `remainingBalance`  | `number`                                                 | No       | Remaining balance for split payments                           |
-| `amountToBeCharged` | `number`                                                 | Yes      | Amount to be charged                                           |
-| `customer`          | `Partial<`[`CFCustomer`](#cfcustomer)` \| null> \| null` | No       | Customer assigned to the cart                                  |
-| `orderNotes`        | `string`                                                 | No       | Order-level notes                                              |
-| `cartTotal`         | `number`                                                 | No       | Cart total (alternative calculation)                           |
-| `orderTotal`        | `number`                                                 | No       | Order total (alternative calculation)                          |
-| `orderId`           | `string`                                                 | No       | Associated order ID (for resumed orders)                       |
-| `nonRevenueItems`   | [`CFNonRevenueItem`](#cfnonrevenueitem)`[]`              | No       | Gift card / liability lines included in cart total             |
-| `currency`          | [`CurrencyCode`](#currencycode)                          | No       | Currency code for amounts on the cart                          |
-| `minorUnits`        | `number`                                                 | No       | Number of minor units (decimal places) for the cart's currency |
+| Field               | Type                                                     | Required | Description                                                                                                             |
+| ------------------- | -------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `tax`               | `number`                                                 | No       | Total tax amount                                                                                                        |
+| `taxes`             | [`CFTax`](#cftax)`[]`                                    | No       | Per-rate tax breakdown (e.g. gst, hst)                                                                                  |
+| `total`             | `number`                                                 | Yes      | Cart total                                                                                                              |
+| `subtotal`          | `number`                                                 | Yes      | Subtotal before taxes and discounts                                                                                     |
+| `discount`          | [`CFDiscount`](#cfdiscount)                              | No       | Cart-level discount                                                                                                     |
+| `customFee`         | [`CFCustomFee`](#cfcustomfee)`[]`                        | No       | Cart-level custom fees                                                                                                  |
+| `products`          | [`CFActiveProduct`](#cfactiveproduct)`[]`                | Yes      | Products in the cart                                                                                                    |
+| `customSales`       | [`CFActiveCustomSales`](#cfactivecustomsales)`[]`        | No       | Custom sale items in the cart                                                                                           |
+| `remainingBalance`  | `number`                                                 | No       | Remaining balance for split payments                                                                                    |
+| `amountToBeCharged` | `number`                                                 | Yes      | Amount to be charged                                                                                                    |
+| `customer`          | `Partial<`[`CFCustomer`](#cfcustomer)` \| null> \| null` | No       | Customer assigned to the cart                                                                                           |
+| `orderNotes`        | `string`                                                 | No       | Order-level notes                                                                                                       |
+| `cartTotal`         | `number`                                                 | No       | Cart total (alternative calculation)                                                                                    |
+| `orderTotal`        | `number`                                                 | No       | Order total (alternative calculation)                                                                                   |
+| `orderId`           | `string`                                                 | No       | Associated order ID (for resumed orders)                                                                                |
+| `nonRevenueItems`   | [`CFNonRevenueItem`](#cfnonrevenueitem)`[]`              | No       | Gift card / liability lines included in cart total                                                                      |
+| `payoutTotal`       | `number`                                                 | No       | Customer payouts in the cart, positive. Already taken off `total`, which goes below 0 when cash is owed to the customer |
+| `currency`          | [`CurrencyCode`](#currencycode)                          | No       | Currency code for amounts on the cart                                                                                   |
+| `minorUnits`        | `number`                                                 | No       | Number of minor units (decimal places) for the cart's currency                                                          |
 
 ### CFActivePark
 
@@ -662,14 +663,18 @@ A parked order. Extends [`CFActiveCart`](#cfactivecart) with parking-specific fi
 
 Non-revenue cart line (e.g. gift card load). Aligns with the host `NonRevenueItem` shape.
 
-| Field        | Type                      | Required | Description                                                                        |
-| ------------ | ------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `externalId` | `string`                  | Yes      | Unique line id generated by the host (persisted on orders).                        |
-| `amount`     | `number \| string`        | Yes      | Line amount (major or minor units per host; same convention as cart totals).       |
-| `label`      | `string`                  | No       | Display label                                                                      |
-| `metadata`   | `Record<string, unknown>` | No       | Often includes `refId` (extension reference from `addNonRevenueItem` params `id`). |
-| `applyTaxes` | `boolean`                 | No       | When true, line may be taxed                                                       |
-| `taxTableId` | `string`                  | No       | Tax table when taxing applies                                                      |
+| Field            | Type                                          | Required | Description                                                                        |
+| ---------------- | --------------------------------------------- | -------- | ---------------------------------------------------------------------------------- |
+| `externalId`     | `string`                                      | Yes      | Unique line id generated by the host (persisted on orders).                        |
+| `amount`         | `number \| string`                            | Yes      | Line amount (major or minor units per host; same convention as cart totals).       |
+| `label`          | `string`                                      | No       | Display label                                                                      |
+| `metadata`       | `Record<string, unknown>`                     | No       | Often includes `refId` (extension reference from `addNonRevenueItem` params `id`). |
+| `applyTaxes`     | `boolean`                                     | No       | When true, line may be taxed                                                       |
+| `taxTableId`     | `string`                                      | No       | Tax table when taxing applies                                                      |
+| `type`           | `'gift-card' \| 'customer-payout'`            | No       | `customer-payout`: money given to the customer, with a NEGATIVE `amount`           |
+| `payoutCategory` | `'lottery' \| 'container-deposit' \| 'other'` | No       | Payout lines only: what the payout was for                                         |
+| `reference`      | `string`                                      | No       | Payout lines only: the ticket number or other reference                            |
+| `quantity`       | `number`                                      | No       | Payout lines only: how many. `amount` is already the total                         |
 
 ### CFActiveProduct
 
@@ -1204,12 +1209,13 @@ Types that belong to one command or a family of commands. They are exported from
 
 ### Cash and time clock
 
-| Type                | Description                                                                           | Reference                                                              |
-| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `CashEntry`         | One line of a register session's cash ledger, with the drawer balance right after it. | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
-| `CashEntryType`     | `'sale' \| 'refund' \| 'add' \| 'withdrawal' \| 'cash-drawer-opened'`                 | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
-| `ClockedInEmployee` | An employee on shift: status, shift start, breaks, time worked and outlet.            | [getClockedInEmployees](../actions/get-clocked-in-employees/README.md) |
-| `CardReaderType`    | The reader a card payment went through: `'bluetooth' \| 'cloud' \| 'tapToPay'`.       | [cardPayment](../actions/card-payment/README.md)                       |
+| Type                       | Description                                                                                | Reference                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `CashEntry`                | One line of a register session's cash ledger, with the drawer balance right after it.      | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
+| `CFCustomerPayoutCategory` | `'lottery' \| 'container-deposit' \| 'other'`                                              | [addCustomerPayout](../actions/add-customer-payout/README.md)          |
+| `CashEntryType`            | `'sale' \| 'refund' \| 'add' \| 'withdrawal' \| 'customer-payout' \| 'cash-drawer-opened'` | [getCashTransactions](../actions/get-cash-transactions/README.md)      |
+| `ClockedInEmployee`        | An employee on shift: status, shift start, breaks, time worked and outlet.                 | [getClockedInEmployees](../actions/get-clocked-in-employees/README.md) |
+| `CardReaderType`           | The reader a card payment went through: `'bluetooth' \| 'cloud' \| 'tapToPay'`.            | [cardPayment](../actions/card-payment/README.md)                       |
 
 ### Products and stock
 

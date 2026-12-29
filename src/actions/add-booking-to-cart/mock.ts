@@ -68,8 +68,8 @@ export const mockAddBookingToCart: AddBookingToCart = async (
 
   MOCK_CART.subtotal += total;
   MOCK_CART.total += total;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
   // The cart topic, not the bookings one: a screen that only watches bookings still has to
   // repaint its cart, and every other cart mutation announces itself the same way.

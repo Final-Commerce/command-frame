@@ -29,8 +29,8 @@ export const mockEditCustomSale: EditCustomSale = async (
   const newLineTotal = sale.price * sale.quantity;
   MOCK_CART.subtotal += newLineTotal - oldLineTotal;
   MOCK_CART.total += newLineTotal - oldLineTotal;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
   // Publish custom-sale-updated event so cart subscribers refresh
   mockPublishEvent('cart', 'custom-sale-updated', { customSale: sale });

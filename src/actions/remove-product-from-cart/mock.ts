@@ -30,8 +30,8 @@ export const mockRemoveProductFromCart: RemoveProductFromCart = (
   const lineTotal = extendPrice(product.price, product.quantity);
   MOCK_CART.subtotal -= lineTotal;
   MOCK_CART.total -= lineTotal;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
   // Publish product-deleted event
   mockPublishEvent('cart', 'product-deleted', {

@@ -159,7 +159,7 @@ export const MOCK_STATION_2: CFActiveStation = {
 export const MOCK_SESSION: CFSession = {
   id: 'sess_mock_1',
   stationId: MOCK_STATION_1._id,
-  openingAmount: 100,
+  openingAmount: 20000,
   openedBy: 'user_mario',
   currency: CurrencyCode.USD,
   minorUnits: 2,
@@ -174,12 +174,13 @@ export const mockCashBalance = (): number =>
 
 /** Records a mock ledger entry, newest first, with its running balance. */
 export const mockRecordCashEntry = (
-  type: 'add' | 'withdrawal' | 'cash-drawer-opened',
+  type: 'add' | 'withdrawal' | 'cash-drawer-opened' | 'customer-payout',
   amount: number,
   note?: string,
 ): CashEntry => {
   const previous = mockCashBalance();
-  const balance = type === 'add' ? previous + amount : type === 'withdrawal' ? previous - amount : previous;
+  const leavesDrawer = type === 'withdrawal' || type === 'customer-payout';
+  const balance = type === 'add' ? previous + amount : leavesDrawer ? previous - amount : previous;
   const entry: CashEntry = {
     id: `mock_cash_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     type,
@@ -1331,6 +1332,16 @@ export const resetMockCart = () => {
   };
 };
 
+/**
+ * Sets the cart total and what is left to pay with it. A total below 0 (customer payouts worth more
+ * than the purchases) is cash owed to the customer, so nothing is left to pay.
+ */
+export const mockSettleCartTotal = (total: number): void => {
+  MOCK_CART.total = total;
+  MOCK_CART.amountToBeCharged = Math.max(0, total);
+  MOCK_CART.remainingBalance = Math.max(0, total);
+};
+
 function resolveMockOrderCurrency(): CurrencyCode {
   const settings = MOCK_COMPANY.settings as { currency?: string } | undefined;
   const raw = settings?.currency;
@@ -1563,6 +1574,9 @@ export const createOrderFromCart = (
       totalTaxes: 0,
       taxes: [],
       isTaxInclusive: false,
+      ...(MOCK_CART.payoutTotal
+        ? { payoutTotal: MOCK_CART.payoutTotal, totalBeforePayout: totalNum + MOCK_CART.payoutTotal }
+        : {}),
     },
     cartDiscount: MOCK_CART.discount
       ? { label: MOCK_CART.discount.label || 'Discount', amount: 0, percentage: MOCK_CART.discount.value }
@@ -1624,6 +1638,7 @@ export const createOrderFromCart = (
       // wrong from the next moment on.
     })),
     customSales: [],
+    nonRevenueItems: (MOCK_CART.nonRevenueItems ?? []).map((line) => ({ ...line })),
     balance: 0,
     user: employeeUser,
     outlet: primaryOutlet,
@@ -1685,6 +1700,9 @@ export const applyMockPayment = (
   processor: string = 'cash',
   tip?: CFPaymentTip,
 ): CFActiveOrder | null => {
+  if (MOCK_CART.total < 0) {
+    throw new Error('CASH_OWED_TO_CUSTOMER: this order owes the customer cash; use payOutCash');
+  }
   const remainingBefore = MOCK_CART.remainingBalance ?? MOCK_CART.total;
   const charge = Math.min(Math.max(0, amount || remainingBefore), remainingBefore);
   const remainingAfter = Math.max(0, remainingBefore - charge);

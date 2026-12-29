@@ -26,6 +26,7 @@ export const mockCashPayment: CashPayment = async (params: CashPaymentParams): P
   if (params?.amount === undefined || params.amount === null) {
     return fail('amount is required (integer minor currency units)');
   }
+  if (MOCK_CART.total < 0) return fail('CASH_OWED_TO_CUSTOMER: this order owes the customer cash; use payOutCash');
   const balanceDue = MOCK_CART.amountToBeCharged ?? MOCK_CART.total;
   if (params.amount > balanceDue) {
     return fail(`amount ${params.amount} exceeds balance due ${balanceDue}`);

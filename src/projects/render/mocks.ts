@@ -153,6 +153,9 @@ import { mockAddEgiftCard } from '../../actions/add-egift-card/mock';
 import { mockGetGiftCardSettings } from '../../actions/get-gift-card-settings/mock';
 import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
 import { mockAddNonRevenueItem } from '../../actions/add-non-revenue-item/mock';
+import { mockAddCustomerPayout } from '../../actions/add-customer-payout/mock';
+import { mockPayOutCash } from '../../actions/pay-out-cash/mock';
+import { mockRemoveNonRevenueItem } from '../../actions/remove-non-revenue-item/mock';
 import { mockGetFinalContext } from '../../actions/get-final-context/mock';
 import { mockPrint } from '../../actions/print/mock';
 import { mockSetActiveOrder } from '../../actions/set-active-order/mock';
@@ -341,6 +344,8 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getGiftCardSettings: mockGetGiftCardSettings,
   integrationPayment: mockIntegrationPayment,
   addNonRevenueItem: mockAddNonRevenueItem,
+  addCustomerPayout: mockAddCustomerPayout,
+  payOutCash: mockPayOutCash,
   getFinalContext: mockGetFinalContext,
   print: mockPrint,
   setActiveOrder: mockSetActiveOrder,
@@ -372,8 +377,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   removeCartFee: mockRemoveCartFee,
   removeOrderNote: mockRemoveOrderNote,
   removeCustomSale: mockRemoveCustomSale,
-  removeNonRevenueItem: (params) =>
-    Promise.resolve({ success: true, externalId: params.externalId, timestamp: new Date().toISOString() }),
+  removeNonRevenueItem: mockRemoveNonRevenueItem,
   canTransition: canTransitionMock,
   getAvailableTransitions: getAvailableTransitionsMock,
   applyTransition: applyTransitionMock,

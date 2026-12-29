@@ -67,8 +67,8 @@ export const mockUpdateCartItemQuantity: UpdateCartItemQuantity = (
     const lineTotal = extendPrice(product.price, previousQuantity);
     MOCK_CART.subtotal -= lineTotal;
     MOCK_CART.total -= lineTotal;
-    MOCK_CART.amountToBeCharged = MOCK_CART.total;
-    MOCK_CART.remainingBalance = MOCK_CART.total;
+    MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+    MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
     // Publish product-deleted event
     mockPublishEvent('cart', 'product-deleted', {
@@ -106,8 +106,8 @@ export const mockUpdateCartItemQuantity: UpdateCartItemQuantity = (
   const lineTotalDelta = extendPrice(product.price, quantity) - extendPrice(product.price, previousQuantity);
   MOCK_CART.subtotal += lineTotalDelta;
   MOCK_CART.total += lineTotalDelta;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
   // Publish product-updated event
   mockPublishEvent('cart', 'product-updated', {

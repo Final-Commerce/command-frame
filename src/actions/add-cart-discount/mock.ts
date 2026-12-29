@@ -24,8 +24,9 @@ export const mockAddCartDiscount: AddCartDiscount = async (
     } else {
       MOCK_CART.total = MOCK_CART.subtotal - value;
     }
-    MOCK_CART.amountToBeCharged = MOCK_CART.total;
-    MOCK_CART.remainingBalance = MOCK_CART.total;
+    MOCK_CART.total -= MOCK_CART.payoutTotal ?? 0;
+    MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+    MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
     // Publish cart-discount-added event
     mockPublishEvent('cart', 'cart-discount-added', {

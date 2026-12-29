@@ -1,5 +1,5 @@
 import { buildEgiftLineMetadata } from '@final-commerce/common';
-import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
+import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS, mockSettleCartTotal } from '../../demo/database';
 import { mockGiftCardRefusal } from '../get-gift-card/mock';
 import type { AddEgiftCard, AddEgiftCardParams, AddEgiftCardResponse } from './types';
 
@@ -33,8 +33,7 @@ export const mockAddEgiftCard: AddEgiftCard = async (params?: AddEgiftCardParams
   const label = params?.label?.trim() || `E-gift card for ${metadata.recipientName ?? metadata.recipientEmail}`;
   const lines = (MOCK_CART.nonRevenueItems ??= []);
   lines.push({ externalId, amount, label, metadata } as (typeof lines)[number]);
-  MOCK_CART.total += amount;
-  MOCK_CART.amountToBeCharged = (MOCK_CART.amountToBeCharged ?? 0) + amount;
+  mockSettleCartTotal(MOCK_CART.total + amount);
   return {
     success: true,
     externalId,
