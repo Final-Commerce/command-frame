@@ -135,6 +135,9 @@ import type {
   SelectShippingOption,
   GetShipments,
   GetShipmentLabels,
+  GetShipmentLabelPrice,
+  CreateShipmentLabel,
+  VoidShipmentLabel,
   GetOutlets,
   SetOutlet,
   ResumeCheckout,
@@ -245,9 +248,12 @@ export interface RenderProviderActions {
   setOrderAddress: SetOrderAddress;
   getShippingOptions: GetShippingOptions;
   selectShippingOption: SelectShippingOption;
-  /** Carrier shipments and their label links. Till only: a published website refuses both. */
+  /** Carrier shipments and their labels. Till only: a published website refuses them all. */
   getShipments: GetShipments;
   getShipmentLabels: GetShipmentLabels;
+  getShipmentLabelPrice: GetShipmentLabelPrice;
+  createShipmentLabel: CreateShipmentLabel;
+  voidShipmentLabel: VoidShipmentLabel;
   getOutlets: GetOutlets;
   setOutlet: SetOutlet;
   /**

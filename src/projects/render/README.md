@@ -34,7 +34,10 @@ The library provides a `command` namespace object containing all available comma
 - **[getCategories](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-categories/README.md)** - Retrieve a list of categories from the parent application
 - **[getOrders](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-orders/README.md)** - Retrieve a list of orders from the system with optional filtering, sorting, and pagination
 - **[getShipments](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipments/README.md)** - The company's carrier shipments, newest first, a page at a time (till only)
-- **[getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)** - Short-lived links to print a shipment's labels and customs form (till only)
+- **[getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)** - Links to a shipment's labels and customs form, or the same as pictures to print (till only)
+- **[getShipmentLabelPrice](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-label-price/README.md)** - What a shipment's label would be made with, and what the shopper paid for shipping (till only)
+- **[createShipmentLabel](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-shipment-label/README.md)** - Makes a shipment's label with the carrier (till only)
+- **[voidShipmentLabel](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/void-shipment-label/README.md)** - Cancels a shipment's label (till only)
 - **[getCurrentCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-current-cart/README.md)** - Retrieve the current cart object with all its contents
 - **[getActiveOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-active-order/README.md)** - Retrieve the currently active order from the POS session
 - **[getActiveCustomer](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-active-customer/README.md)** - Retrieve the active customer on the session/cart
@@ -287,7 +290,19 @@ The company's carrier shipments, newest first, a page at a time, filtered by `st
 
 ### [getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)
 
-Links to print a shipment's labels, one per parcel (`pdf` or `zpl`), plus the customs form when there is one. The links expire after about five minutes, so ask right before printing. Refusals (`offline`, `not_found`, `no_label`, `failed`) come back as `success: false`, never thrown. Till only.
+Links to print a shipment's labels, one per parcel (`pdf` or `zpl`), plus the customs form when there is one. The links expire after about five minutes, so ask right before printing. Refusals (`offline`, `not_found`, `no_label`, `failed`) come back as `success: false`, never thrown. Till only. With `as: 'image'` the answer holds the labels as pictures (PNG, base64), which is what `print` takes.
+
+### [getShipmentLabelPrice](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-label-price/README.md)
+
+What a shipment's label would be made with (carrier, service, parcels) and what the shopper paid for shipping at checkout. Read only. Says when the service sold at checkout has no price today and which one is offered in its place. What the label costs on the carrier account is never in the answer.
+
+### [createShipmentLabel](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-shipment-label/README.md)
+
+Makes the shipment's label with the carrier, for the carrier and service the shopper chose and paid for. The store is not charged. Needs the Orders right on the active user's role; online only. Refusals come back as `success: false` with a `reason`, and Hub's sentence in `message` when it gave one.
+
+### [voidShipmentLabel](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/void-shipment-label/README.md)
+
+Cancels the shipment's label with the carrier; the shipment waits for a label again. Needs the Orders right on the active user's role; online only.
 
 ### [getCurrentCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-current-cart/README.md)
 

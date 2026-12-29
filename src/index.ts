@@ -78,6 +78,9 @@ import { getShippingOptions } from './actions/get-shipping-options/action';
 import { selectShippingOption } from './actions/select-shipping-option/action';
 import { getShipments } from './actions/get-shipments/action';
 import { getShipmentLabels } from './actions/get-shipment-labels/action';
+import { getShipmentLabelPrice } from './actions/get-shipment-label-price/action';
+import { createShipmentLabel } from './actions/create-shipment-label/action';
+import { voidShipmentLabel } from './actions/void-shipment-label/action';
 import { setOutlet } from './actions/set-outlet/action';
 import { resumeCheckout } from './actions/resume-checkout/action';
 import { getCheckoutStatus } from './actions/get-checkout-status/action';
@@ -274,6 +277,9 @@ export const command = {
   selectShippingOption,
   getShipments,
   getShipmentLabels,
+  getShipmentLabelPrice,
+  createShipmentLabel,
+  voidShipmentLabel,
   setOutlet,
   resumeCheckout,
   getCheckoutStatus,
@@ -751,8 +757,28 @@ export type {
   GetShipmentLabelsParams,
   GetShipmentLabelsResponse,
   ShipmentLabelLink,
+  ShipmentLabelPage,
+  ShipmentLabelPicture,
   ShipmentLabelsRefusal,
 } from './actions/get-shipment-labels/types';
+export type {
+  GetShipmentLabelPrice,
+  GetShipmentLabelPriceParams,
+  GetShipmentLabelPriceResponse,
+  ShipmentLabelPriceView,
+  ShipmentLabelRefusal,
+  ShipmentLabelService,
+} from './actions/get-shipment-label-price/types';
+export type {
+  CreateShipmentLabel,
+  CreateShipmentLabelParams,
+  CreateShipmentLabelResponse,
+} from './actions/create-shipment-label/types';
+export type {
+  VoidShipmentLabel,
+  VoidShipmentLabelParams,
+  VoidShipmentLabelResponse,
+} from './actions/void-shipment-label/types';
 export type { SetOutlet, SetOutletParams, SetOutletResponse } from './actions/set-outlet/types';
 export type {
   ResumeCheckout,
