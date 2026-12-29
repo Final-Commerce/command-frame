@@ -286,7 +286,7 @@ Retrieves a list of orders from the system with optional filtering, sorting, and
 
 ### [getShipments](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipments/README.md)
 
-The company's carrier shipments, newest first, a page at a time, filtered by `status` or `orderId`. Each says its carrier, service, status, tracking numbers, parcels and whether a label is ready to print. Read only; refusals (`offline`, `failed`) come back as `success: false`, never thrown. Till only: a published website refuses it.
+The company's carrier shipments, newest first, a page at a time, filtered by `status`, `orderId` or `manual` (parcels the store sends itself, or only the others). Each says its carrier, service, status, tracking numbers, parcels and whether a label is ready to print; with `withOrder: true` also its order number, customer and the lines it carries. Read only; refusals (`offline`, `failed`) come back as `success: false`, never thrown. Till only: a published website refuses it.
 
 ### [getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)
 

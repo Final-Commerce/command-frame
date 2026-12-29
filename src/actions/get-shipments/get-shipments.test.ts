@@ -68,6 +68,19 @@ describe('the shipment mocks behave like the host', () => {
     expect(byOrder.shipments.map((s) => s.shipmentId)).toEqual(['shipment_1']);
   });
 
+  it('leaves out or keeps only the parcels the store sends itself', async () => {
+    expect((await mockGetShipments({ manual: false })).shipments).toHaveLength(2);
+    expect((await mockGetShipments({ manual: true })).shipments).toEqual([]);
+  });
+
+  it('adds the order only when asked', async () => {
+    const plain = await mockGetShipments({ status: 'awaiting_label' });
+    expect(plain.shipments[0]).not.toHaveProperty('order');
+
+    const withOrder = await mockGetShipments({ status: 'awaiting_label', withOrder: true });
+    expect(withOrder.shipments[0].order).toMatchObject({ receiptId: 'ON-001-001002', customerName: 'Avery Stone' });
+  });
+
   it('gives one label per parcel once the label is bought', async () => {
     const { success, labels } = await mockGetShipmentLabels({ shipmentId: 'shipment_1' });
     expect(success).toBe(true);
