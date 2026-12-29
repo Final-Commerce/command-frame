@@ -38,8 +38,8 @@ export const mockRemoveCartFee: RemoveCartFee = (params: RemoveCartFeeParams): P
   }
 
   MOCK_CART.total -= delta;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 
   mockPublishEvent('cart', 'cart-fee-removed', { feeIndex: index });
 

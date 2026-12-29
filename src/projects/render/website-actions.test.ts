@@ -44,6 +44,11 @@ describe('the website contract', () => {
       expect(website).not.toContain(action);
     }
   });
+
+  // Money given to a customer comes out of the till's drawer.
+  it('keeps customer payouts off a website', () => {
+    for (const action of ['addCustomerPayout', 'payOutCash']) expect(website).not.toContain(action);
+  });
 });
 
 describe('the e-gift types a website flow reads', () => {

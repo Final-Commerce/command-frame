@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  applyMockPayment,
+  MOCK_CART,
+  MOCK_CASH_ENTRIES,
+  mockCashBalance,
+  mockRecordCashEntry,
+  resetMockCart,
+} from '../../demo/database';
+import { mockAddCustomSale } from '../add-custom-sale/mock';
+import { mockAddCartDiscount } from '../add-cart-discount/mock';
+import { mockCashPayment } from '../cash-payment/mock';
+import { mockPayOutCash } from '../pay-out-cash/mock';
+import { mockRemoveNonRevenueItem } from '../remove-non-revenue-item/mock';
+import { mockAddCustomerPayout } from './mock';
+
+const lottery = (amount: number) =>
+  mockAddCustomerPayout({ category: 'lottery', label: 'Lottery payout', amount, reference: '0123' });
+const buy = (price: number) => mockAddCustomSale({ name: 'Snacks', price, quantity: 1 } as never);
+
+describe('customer payouts in the preview', () => {
+  beforeEach(() => {
+    resetMockCart();
+    MOCK_CASH_ENTRIES.length = 0;
+  });
+
+  it('comes off the bill, and the rest is paid as usual', async () => {
+    await buy(4000);
+    expect(await lottery(1500)).toMatchObject({ payoutTotal: 1500, cartTotal: 2500 });
+    expect(MOCK_CART).toMatchObject({ total: 2500, amountToBeCharged: 2500, subtotal: 4000 });
+
+    const paid = await mockCashPayment({ amount: 2500 });
+    expect(paid.order?.summary).toMatchObject({ total: 2500, payoutTotal: 1500, totalBeforePayout: 4000 });
+    expect(paid.order?.nonRevenueItems).toMatchObject([{ type: 'customer-payout', amount: -1500, reference: '0123' }]);
+  });
+
+  it('completes with no money moving when both are equal', async () => {
+    await buy(1500);
+    await lottery(1500);
+    expect(await mockCashPayment({ amount: 0 })).toMatchObject({ success: true, saleFinalized: true });
+    expect(MOCK_CASH_ENTRIES).toHaveLength(0);
+  });
+
+  it('pays the difference in rounded cash and takes it off the drawer', async () => {
+    const before = mockCashBalance();
+    await buy(500);
+    await lottery(1502);
+    expect(MOCK_CART).toMatchObject({ total: -1002, amountToBeCharged: 0, remainingBalance: 0 });
+
+    const paid = await mockPayOutCash();
+    expect(paid).toMatchObject({ amountOwed: 1002, cashPaid: 1000, cashRounding: -2, balance: before - 1000 });
+    const [tender] = paid.order!.paymentMethods;
+    expect(tender.amount - (tender.cashRounding ?? 0)).toBe(-1002);
+    expect(MOCK_CASH_ENTRIES).toMatchObject([{ type: 'customer-payout', amount: 1000 }]);
+  });
+
+  it('refuses every other way to pay a cart that owes the customer', async () => {
+    await lottery(1500);
+    expect((await mockCashPayment({ amount: 0 })).success).toBe(false);
+    expect(() => applyMockPayment(0, 'card')).toThrow('CASH_OWED_TO_CUSTOMER');
+  });
+
+  it('refuses a payout the drawer cannot cover, and one there is no need for', async () => {
+    await expect(mockPayOutCash()).rejects.toThrow('NOTHING_TO_PAY_OUT');
+    mockRecordCashEntry('withdrawal', mockCashBalance() - 500);
+    await lottery(1500);
+    await expect(mockPayOutCash()).rejects.toThrow('NOT_ENOUGH_CASH');
+    expect(MOCK_CART.total).toBe(-1500);
+  });
+
+  it('allows 600.00 on one order and not a cent more', async () => {
+    await lottery(60000);
+    await expect(lottery(1)).rejects.toThrow('PAYOUT_LIMIT_EXCEEDED');
+    expect(MOCK_CART.payoutTotal).toBe(60000);
+  });
+
+  it('refuses a negative, fractional or missing amount and an unknown category', async () => {
+    for (const amount of [-5, 0, 1.5, undefined as never])
+      await expect(lottery(amount)).rejects.toThrow('INVALID_PAYOUT');
+    await expect(mockAddCustomerPayout({ category: 'gift' as never, label: 'x', amount: 5 })).rejects.toThrow(
+      'INVALID_PAYOUT',
+    );
+  });
+
+  it('survives a cart discount and can be taken off again', async () => {
+    await buy(4000);
+    const { externalId } = await lottery(1500);
+    await mockAddCartDiscount({ amount: 50, isPercent: true, label: 'Half' } as never);
+    expect(MOCK_CART.total).toBe(500);
+    await mockRemoveNonRevenueItem({ externalId });
+    expect(MOCK_CART).toMatchObject({ total: 2000, payoutTotal: 0, amountToBeCharged: 2000 });
+  });
+});

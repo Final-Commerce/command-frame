@@ -23,8 +23,8 @@ export const mockAddCartFee: AddCartFee = async (params?: AddCartFeeParams): Pro
 
     const feeAmount = params.isPercent ? MOCK_CART.subtotal * storedAmount : storedAmount;
     MOCK_CART.total += feeAmount;
-    MOCK_CART.amountToBeCharged = MOCK_CART.total;
-    MOCK_CART.remainingBalance = MOCK_CART.total;
+    MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+    MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
   }
 
   return {

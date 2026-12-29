@@ -26,8 +26,8 @@ export const mockCancelBooking: CancelBooking = async (params: CancelBookingPara
     const line = removed.total || removed.price * (removed.quantity ?? 1);
     MOCK_CART.subtotal -= line;
     MOCK_CART.total -= line;
-    MOCK_CART.amountToBeCharged = MOCK_CART.total;
-    MOCK_CART.remainingBalance = MOCK_CART.total;
+    MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+    MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
     mockPublishEvent('cart', 'cart-created', { cart: MOCK_CART });
   }
 

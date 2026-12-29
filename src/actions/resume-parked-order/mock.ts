@@ -27,10 +27,12 @@ export const restoreMockCartFromOrder = (orderToResume: CFActiveOrder): void => 
       }) as any,
   );
 
+  MOCK_CART.nonRevenueItems = (orderToResume.nonRevenueItems ?? []).map((line) => ({ ...line }));
+  if (orderToResume.summary.payoutTotal) MOCK_CART.payoutTotal = orderToResume.summary.payoutTotal;
   MOCK_CART.subtotal = orderToResume.summary.subtotalAfterFees;
   MOCK_CART.total = orderToResume.summary.total;
-  MOCK_CART.amountToBeCharged = MOCK_CART.total;
-  MOCK_CART.remainingBalance = MOCK_CART.total;
+  MOCK_CART.amountToBeCharged = Math.max(0, MOCK_CART.total);
+  MOCK_CART.remainingBalance = Math.max(0, MOCK_CART.total);
 };
 
 export const mockResumeParkedOrder: ResumeParkedOrder = async (

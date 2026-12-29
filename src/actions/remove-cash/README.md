@@ -1,6 +1,6 @@
 # removeCash
 
-Records cash taken out of the drawer, such as a pay-out or a cash drop, in the cash ledger of the open register session.
+Records cash taken out of the drawer, such as a cash drop, in the cash ledger of the open register session.
 
 **Action label:** a control whose press calls `removeCash` carries `data-final-action="remove-cash"`.
 
@@ -35,7 +35,13 @@ It does not open the drawer. Call [openCashDrawer](../open-cash-drawer/README.md
 ```typescript
 import { command } from '@final-commerce/command-frame';
 
-const { balance } = await command.removeCash({ amount: 2000, note: 'Lottery payout' });
+const { balance } = await command.removeCash({ amount: 2000, note: 'Bank drop' });
+```
+
+For money given to a customer (a lottery prize, a bottle deposit), use [addCustomerPayout](../add-customer-payout/README.md) and [payOutCash](../pay-out-cash/README.md) instead: those are on the order and the receipt, and take the cash off the drawer themselves.
+
+```typescript
+
 ```
 
 ## Notes

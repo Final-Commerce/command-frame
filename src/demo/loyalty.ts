@@ -21,6 +21,7 @@ import type {
   CFLoyaltyRefusal,
   CFLoyaltyState,
 } from '../CommonTypes';
+import { isCustomerPayout } from '@final-commerce/common';
 import { MOCK_CART, MOCK_CUSTOMER_1, mockPublishEvent } from './database';
 
 /** Every mock check takes this code. */
@@ -265,9 +266,10 @@ function unusable(d: CFLoyaltyDiscount): string | null {
   return null;
 }
 
-/** What the customer spends, as the host measures a minimum: the subtotal without non-revenue items (a gift card load). */
+/** What the customer spends, as the host measures a minimum: the subtotal without non-revenue items (a gift card load). A payout is not in the subtotal. */
 const mockSaleSpend = (): number => {
   const nonRevenue = (MOCK_CART.nonRevenueItems ?? []).reduce((sum, item) => {
+    if (isCustomerPayout(item)) return sum;
     if (typeof item.amount === 'number') return sum + Math.round(item.amount);
     const parsed = parseFloat(String(item.amount));
     return Number.isFinite(parsed) ? sum + Math.round(parsed * 100) : sum;

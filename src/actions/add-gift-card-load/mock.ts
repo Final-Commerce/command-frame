@@ -1,5 +1,5 @@
 import { isSameGiftCardNumber } from '@final-commerce/common';
-import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS } from '../../demo/database';
+import { MOCK_CART, MOCK_GIFT_CARD_SETTINGS, mockSettleCartTotal } from '../../demo/database';
 import { findMockGiftCard, mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
 import type { AddGiftCardLoad, AddGiftCardLoadParams, AddGiftCardLoadResponse } from './types';
 
@@ -55,7 +55,6 @@ export const mockAddGiftCardLoad: AddGiftCardLoad = async (
   const externalId = `mock-gift-card-line-${Date.now()}`;
   const label = params?.label?.trim() || `Gift card ${cardNumber}`;
   lines.push({ externalId, amount, label, giftCardNumber: cardNumber } as (typeof lines)[number]);
-  MOCK_CART.total += amount;
-  MOCK_CART.amountToBeCharged = (MOCK_CART.amountToBeCharged ?? 0) + amount;
+  mockSettleCartTotal(MOCK_CART.total + amount);
   return { success: true, externalId, cardNumber, amount, label, timestamp: new Date().toISOString() };
 };
