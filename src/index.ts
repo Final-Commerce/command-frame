@@ -749,6 +749,7 @@ export type {
   GetShipmentsParams,
   GetShipmentsResponse,
   ShipmentView,
+  ShipmentOrderView,
   ShipmentParcelView,
   ShipmentsRefusal,
 } from './actions/get-shipments/types';

@@ -18,6 +18,18 @@ export interface ShipmentParcelView {
   weightG: number;
 }
 
+/** A shipment's order, as a "To ship" list shows it. */
+export interface ShipmentOrderView {
+  /** The order number the shopper and the store see, e.g. "ON-002-000017". */
+  receiptId: string;
+  /** When the order was placed, ISO 8601. */
+  createdAt: string;
+  /** The name given at checkout, else the name the parcel goes to. */
+  customerName: string;
+  /** Only the lines this shipment carries, with the quantity it carries. `attributes` is the variant ("Size: M"). */
+  lines: { name: string; sku?: string; attributes?: string; quantity: number }[];
+}
+
 export interface ShipmentView {
   shipmentId: string;
   orderId: string;
@@ -26,12 +38,16 @@ export interface ShipmentView {
   carrierLabel: string;
   /** The carrier's service code, e.g. "DOM.EP". Null when none was chosen. */
   service: string | null;
+  /** The carrier's own name for the service, e.g. "FedEx Economy". Null until a label is made. */
+  serviceName: string | null;
   status: ShipmentStatus | `${ShipmentStatus}`;
   /** Every parcel's tracking number that is known, in parcel order. */
   trackingNumbers: string[];
   parcels: ShipmentParcelView[];
   /** A label is bought and not voided: `getShipmentLabels` has something to print. */
   labelReady: boolean;
+  /** Only when asked with `withOrder: true`. Null when the order is gone. */
+  order?: ShipmentOrderView | null;
 }
 
 export interface GetShipmentsParams {
@@ -39,6 +55,13 @@ export interface GetShipmentsParams {
   status?: ShipmentStatus | `${ShipmentStatus}`;
   /** Only this order's shipments. */
   orderId?: string;
+  /**
+   * `false`: only parcels a carrier label is made for. `true`: only parcels the store sends itself
+   * (carrier `manual`). Left out: both.
+   */
+  manual?: boolean;
+  /** `true`: each shipment gains `order` (order number, date, customer, the lines it carries). */
+  withOrder?: boolean;
   /** The `nextCursor` of the previous page. */
   cursor?: string;
 }
