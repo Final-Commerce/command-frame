@@ -54,11 +54,20 @@ if (cartTotal < 0) await command.payOutCash();
 The call rejects and the cart is left as it was:
 
 - `INVALID_PAYOUT: …` — a parameter is missing or not as described above.
-- `PAYOUT_LIMIT_EXCEEDED: …` — the payouts on one order would be more than 600.00 in the order's currency.
+- `PAYOUT_ALREADY_PAID: …` — a payout with this `reference` is already on this order, or was paid out on an earlier one. The text names that order: show it to the cashier.
+
+## One ticket, one payout
+
+A `reference` is paid once in the whole company, whatever its capital letters or outer spaces and whatever the payout is called. It is checked when the line is added or edited and again when the order is paid, so any payment command can refuse with `PAYOUT_ALREADY_PAID` too. A parked, unpaid or voided order does not count: its payout was never handed over.
+
+The check reads the orders on this station. It works offline, but cannot see a payout made on another station that has not synced yet.
+
+Send a `reference` only when it is that payout's own number, such as a lottery ticket. Leave it out for a bottle return, or the next one with the same text is refused.
 
 ## Notes
 
 - Works offline.
+- There is no limit on the amount. A store that wants one checks it in its app before calling.
 - Reports show one line per name. Capital letters and extra spaces are ignored, but "Lotto" and "Lottery payout" are two names: prefer a shortcut with the name filled in.
 - A completed payout cannot be refunded: refunds cover only what the customer bought. A wrong payout is corrected with a new order.
 

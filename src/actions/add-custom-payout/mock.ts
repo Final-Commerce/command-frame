@@ -1,13 +1,32 @@
 import {
   CUSTOMER_PAYOUT_LABEL_MAX_LENGTH,
-  CUSTOMER_PAYOUT_MAX_PER_ORDER,
   CUSTOMER_PAYOUT_REFERENCE_MAX_LENGTH,
   customerPayoutAmount,
+  isCustomerPayout,
   NonRevenueItemType,
 } from '@final-commerce/common';
 import type { CFNonRevenueItem } from '../../CommonTypes';
-import { MOCK_CART, mockPublishEvent, mockSettleCartTotal } from '../../demo/database';
+import { MOCK_CART, MOCK_ORDERS, mockPublishEvent, mockSettleCartTotal } from '../../demo/database';
 import type { AddCustomPayout, AddCustomPayoutParams, AddCustomPayoutResponse } from './types';
+
+/** One ticket is paid once: refuses a reference already in the cart, or on an order that paid it. */
+function assertNotPaid(reference: string, existing?: CFNonRevenueItem): void {
+  const hasIt = (lines?: CFNonRevenueItem[]) =>
+    lines?.some(
+      (line) =>
+        isCustomerPayout(line) &&
+        line.externalId !== existing?.externalId &&
+        line.reference?.trim().toLowerCase() === reference.toLowerCase(),
+    );
+  const used = ['partially_paid', 'paid', 'partially_refunded', 'refunded'];
+  const order = MOCK_ORDERS.find((o) => used.includes(o.paymentState as string) && hasIt(o.nonRevenueItems));
+  if (order) {
+    throw new Error(`PAYOUT_ALREADY_PAID: ${reference} was already paid out on order ${order.receiptId || order._id}`);
+  }
+  if (hasIt(MOCK_CART.nonRevenueItems)) {
+    throw new Error(`PAYOUT_ALREADY_PAID: ${reference} is already on this order`);
+  }
+}
 
 /**
  * Puts a payout line on the mock cart, or changes `existing` in its own place. The same checks as the host, in the
@@ -35,14 +54,11 @@ export function mockSaveCustomPayout(
     throw new Error(`INVALID_PAYOUT: reference is at most ${CUSTOMER_PAYOUT_REFERENCE_MAX_LENGTH} characters`);
   }
 
+  if (reference) assertNotPaid(reference, existing);
+
   const amount = price * quantity;
   const before = customerPayoutAmount(existing);
   const payoutTotal = (MOCK_CART.payoutTotal ?? 0) - before + amount;
-  if (payoutTotal > CUSTOMER_PAYOUT_MAX_PER_ORDER * 100) {
-    throw new Error(
-      `PAYOUT_LIMIT_EXCEEDED: payouts on one order cannot be more than $${CUSTOMER_PAYOUT_MAX_PER_ORDER.toFixed(2)}`,
-    );
-  }
 
   const externalId = existing?.externalId ?? `mock-payout-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   const line: CFNonRevenueItem = {

@@ -3,6 +3,7 @@ import {
   applyMockPayment,
   MOCK_CART,
   MOCK_CASH_ENTRIES,
+  MOCK_ORDERS,
   mockCashBalance,
   mockRecordCashEntry,
   resetMockCart,
@@ -22,6 +23,7 @@ describe('custom payouts in the preview', () => {
   beforeEach(() => {
     resetMockCart();
     MOCK_CASH_ENTRIES.length = 0;
+    MOCK_ORDERS.length = 0;
   });
 
   it('comes off the bill, and the rest is paid as usual', async () => {
@@ -68,10 +70,19 @@ describe('custom payouts in the preview', () => {
     expect(MOCK_CART.total).toBe(-1500);
   });
 
-  it('allows 600.00 on one order and not a cent more', async () => {
-    await lottery(60000);
-    await expect(lottery(1)).rejects.toThrow('PAYOUT_LIMIT_EXCEEDED');
-    expect(MOCK_CART.payoutTotal).toBe(60000);
+  it('pays one ticket once: refused twice in the cart, and again after it was paid', async () => {
+    const { externalId } = await lottery(1500);
+    await expect(lottery(1500)).rejects.toThrow('PAYOUT_ALREADY_PAID: 0123 is already on this order');
+    await mockEditCustomPayout({ externalId, price: 1600 });
+    expect(MOCK_CART.payoutTotal).toBe(1600);
+    await mockPayOutCash();
+
+    await expect(lottery(1500)).rejects.toThrow(/PAYOUT_ALREADY_PAID: 0123 was already paid out on order /);
+    const other = await mockAddCustomPayout({ label: 'Lottery payout', price: 500, reference: '0124' });
+    await expect(mockEditCustomPayout({ externalId: other.externalId, reference: ' 0123 ' })).rejects.toThrow(
+      'PAYOUT_ALREADY_PAID',
+    );
+    expect(MOCK_CART.payoutTotal).toBe(500);
   });
 
   it('refuses a negative, fractional or missing amount, no name and a wrong quantity', async () => {
