@@ -68,8 +68,8 @@ export interface ShipmentView {
   /** A label is bought and not voided: `getShipmentLabels` has something to print. */
   labelReady: boolean;
   /**
-   * Set while the shipment needs someone, else null. No label can be made for it until it is
-   * cleared in the Hub: `getShipmentLabelPrice` and `createShipmentLabel` answer `refused`.
+   * Set while the shipment needs someone, else null. With `label_unknown` no label can be made
+   * until Final support clears it: `getShipmentLabelPrice` and `createShipmentLabel` answer `refused`.
    */
   attention: ShipmentAttentionView | null;
   /** Only when asked with `withOrder: true`. Null when the order is gone. */

@@ -8,7 +8,7 @@ export const mockCreateShipmentLabel: CreateShipmentLabel = async (
   console.log('[Mock] createShipmentLabel called', params);
   const shipment = MOCK_SHIPMENTS.find((candidate) => candidate.shipmentId === params.shipmentId);
   if (!shipment) return { success: false, reason: 'not_found' };
-  if (shipment.attention) {
+  if (shipment.attention?.reason === 'label_unknown') {
     return {
       success: false,
       reason: 'refused',

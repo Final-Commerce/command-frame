@@ -71,6 +71,7 @@ if (nextCursor) showMoreButton(() => renderClient.getShipments({ ...query, curso
 - `attention` is set while a shipment needs someone, with a `reason`: `label_unknown` (the carrier did
   not answer clearly, a label may exist, only Final support clears it), `address_rejected`,
   `void_failed`, `order_cancelled`, `delivery_problem`, `returning`, `tracking_stale`,
-  `handover_failed`. Show an unknown reason as "needs a look". No label can be made for a shipment
-  with a flag: offer no "Create label" on it, and list it apart with `attention: true`.
+  `handover_failed`. Show an unknown reason as "needs a look". With `label_unknown` no label can be
+  made: offer no "Create label" on it. List the flagged shipments apart with `attention: true`, and
+  the ones that wait for a label with `attention: false`.
 - No input gives what it always gave: every shipment of the store, without `order`.
