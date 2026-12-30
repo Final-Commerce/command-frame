@@ -13,6 +13,11 @@ export type GiftCardRefusalCode =
   | 'not-found'
   /** The card holds less than the amount asked for. `balance` says how much it holds. */
   | 'insufficient-balance'
+  /**
+   * `redeemGiftCard`: the order takes back a payout that was put on another card, and this payment would not leave
+   * enough to pay with that card. `reason` names it. See `reversePayout`.
+   */
+  | 'reversal-needs-gift-card'
   /** `redeemGiftCard`: the card was imported from a supplier's list and has not been sold yet. Sell it first. */
   | 'card-not-sold'
   /**

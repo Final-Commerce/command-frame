@@ -5,9 +5,17 @@
  * - `sale` / `refund`: a cash tender on an order, or cash handed back.
  * - `add` / `withdrawal`: cash put into or taken out of the drawer by staff.
  * - `customer-payout`: cash given to a customer (`payOutCash`), such as a lottery prize or a bottle deposit.
+ * - `payout-reversal`: such cash given back (`reversePayout`) on an order that sells nothing. Into the drawer.
  * - `cash-drawer-opened`: the drawer was opened with no money moving (amount 0).
  */
-export type CashEntryType = 'sale' | 'refund' | 'add' | 'withdrawal' | 'customer-payout' | 'cash-drawer-opened';
+export type CashEntryType =
+  | 'sale'
+  | 'refund'
+  | 'add'
+  | 'withdrawal'
+  | 'customer-payout'
+  | 'payout-reversal'
+  | 'cash-drawer-opened';
 
 export interface CashEntry {
   id: string;

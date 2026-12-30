@@ -16,9 +16,10 @@ describe('gift-card mocks', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     // A cart with one line and 30.00 due.
-    MOCK_CART.products = [{ id: 'line-1' } as (typeof MOCK_CART.products)[number]];
+    MOCK_CART.products = [{ id: 'line-1', price: 3000, quantity: 1 } as (typeof MOCK_CART.products)[number]];
     MOCK_CART.total = 3000;
     MOCK_CART.amountToBeCharged = 3000;
+    MOCK_CART.remainingBalance = 3000;
   });
 
   afterEach(() => {
@@ -383,9 +384,10 @@ describe('a card the shop locked', () => {
   const cart = { ...MOCK_CART, products: [...MOCK_CART.products], nonRevenueItems: [] };
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
-    MOCK_CART.products = [{ id: 'line-1' } as (typeof MOCK_CART.products)[number]];
+    MOCK_CART.products = [{ id: 'line-1', price: 3000, quantity: 1 } as (typeof MOCK_CART.products)[number]];
     MOCK_CART.total = 3000;
     MOCK_CART.amountToBeCharged = 3000;
+    MOCK_CART.remainingBalance = 3000;
   });
   afterEach(() => {
     Object.assign(MOCK_CART, cart);

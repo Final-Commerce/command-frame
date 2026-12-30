@@ -3,6 +3,7 @@ import {
   applyMockPayment,
   MOCK_CART,
   MOCK_CASH_ENTRIES,
+  MOCK_GIFT_CARDS,
   MOCK_ORDERS,
   mockCashBalance,
   mockRecordCashEntry,
@@ -10,8 +11,10 @@ import {
 } from '../../demo/database';
 import { mockAddCustomSale } from '../add-custom-sale/mock';
 import { mockAddCartDiscount } from '../add-cart-discount/mock';
+import { mockAddGiftCardLoad } from '../add-gift-card-load/mock';
 import { mockCashPayment } from '../cash-payment/mock';
 import { mockPayOutCash } from '../pay-out-cash/mock';
+import { mockRedeemGiftCard } from '../redeem-gift-card/mock';
 import { mockRemoveNonRevenueItem } from '../remove-non-revenue-item/mock';
 import { mockEditCustomPayout } from '../edit-custom-payout/mock';
 import { mockReversePayout } from '../reverse-payout/mock';
@@ -104,6 +107,28 @@ describe('custom payouts in the preview', () => {
 
     await expect(mockReversePayout(payout)).rejects.toThrow('PAYOUT_ALREADY_REVERSED');
     await expect(lottery(1500)).rejects.toThrow('PAYOUT_ALREADY_PAID');
+  });
+
+  it('takes a payout on a gift card back from that card only', async () => {
+    const card = MOCK_GIFT_CARDS.find((c) => c.status !== 'unsold' && !c.locked && c.balance >= 1500)!;
+    await lottery(1500);
+    await mockAddGiftCardLoad({ cardNumber: card.cardNumber, amount: 1500 });
+    const { order } = await mockCashPayment({ amount: 0 });
+    const onCard = [{ giftCardNumber: 'GC1000', amount: 1500 }];
+
+    const back = { orderId: order!._id, externalId: order!.nonRevenueItems![0].externalId };
+    expect(await mockReversePayout(back)).toMatchObject({ cartTotal: 1500, giftCards: onCard });
+    expect(MOCK_CART.nonRevenueItems![0]).toMatchObject({ reversedGiftCards: onCard });
+    await buy(500);
+    await expect(mockCashPayment({ amount: 501 })).rejects.toThrow('REVERSAL_NEEDS_GIFT_CARD: 15.00');
+    // The goods can be paid any way.
+    expect(await mockCashPayment({ amount: 500 })).toMatchObject({ saleFinalized: false, remainingBalance: 1500 });
+    expect(await mockRedeemGiftCard({ cardNumber: 'ANOTHER' })).toMatchObject({ code: 'reversal-needs-gift-card' });
+    expect(await mockRedeemGiftCard({ cardNumber: card.cardNumber })).toMatchObject({
+      success: true,
+      saleFinalized: true,
+      order: { summary: { total: 2000, payoutTotal: -1500 } },
+    });
   });
 
   it('refuses a negative, fractional or missing amount, no name and a wrong quantity', async () => {

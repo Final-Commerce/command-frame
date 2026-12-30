@@ -47,7 +47,14 @@ import {
   resolveUnit,
   toBase,
 } from '@final-commerce/common';
-import { BookingRatePeriod, BookingResourceKind, isCustomerPayout, ReservationStatus } from '@final-commerce/common';
+import {
+  BookingRatePeriod,
+  BookingResourceKind,
+  isCustomerPayout,
+  isSameGiftCardNumber,
+  ReservationStatus,
+  reversalGiftCardsDue,
+} from '@final-commerce/common';
 
 export * from './mocks';
 
@@ -1280,6 +1287,7 @@ export interface MockPaymentLeg {
   paymentType: string;
   processor: string;
   tip?: CFPaymentTip;
+  giftCardNumber?: string;
 }
 
 /** The legs paid so far on the open cart; cleared with the cart. */
@@ -1687,6 +1695,26 @@ export const assertValidMockTip = (command: string, tip: CFPaymentTip | null | u
 };
 
 /**
+ * MOCK ONLY: why this payment may not be taken, or null. A payout that was put on a gift card comes back from that
+ * card, so a payment must leave that much to pay unless it is made with it.
+ */
+export const mockReversalCardNotCovered = (amount: number, giftCardNumber?: string): string | null => {
+  const due = reversalGiftCardsDue(MOCK_CART.nonRevenueItems, {
+    total: MOCK_CART.total,
+    paymentMethods: MOCK_SPLIT_LEGS,
+  });
+  const after = due
+    .map((card) =>
+      isSameGiftCardNumber(card.giftCardNumber, giftCardNumber) ? { ...card, amount: card.amount - amount } : card,
+    )
+    .filter((card) => card.amount > 0);
+  const left = (MOCK_CART.remainingBalance ?? MOCK_CART.total) - amount;
+  if (!after.length || after.reduce((sum, card) => sum + card.amount, 0) <= left) return null;
+  const [card] = after;
+  return `${(card.amount / 100).toFixed(2)} of this order must be paid with gift card ${card.giftCardNumber}: the payout was put on it`;
+};
+
+/**
  * Apply a (possibly partial) payment of `amount` minor units to the active cart.
  * Decrements the remaining balance; when it reaches zero the sale completes
  * (creates the order, resets the cart, returns it). Otherwise the cart stays
@@ -1699,17 +1727,26 @@ export const applyMockPayment = (
   paymentType: string,
   processor: string = 'cash',
   tip?: CFPaymentTip,
+  giftCardNumber?: string,
 ): CFActiveOrder | null => {
   if (MOCK_CART.total < 0) {
     throw new Error('CASH_OWED_TO_CUSTOMER: this order owes the customer cash; use payOutCash');
   }
   const remainingBefore = MOCK_CART.remainingBalance ?? MOCK_CART.total;
   const charge = Math.min(Math.max(0, amount || remainingBefore), remainingBefore);
+  const reversalCard = mockReversalCardNotCovered(charge, giftCardNumber);
+  if (reversalCard) throw new Error(`REVERSAL_NEEDS_GIFT_CARD: ${reversalCard}`);
   const remainingAfter = Math.max(0, remainingBefore - charge);
 
   if (remainingAfter > 0) {
     // Partial payment — keep the cart open, queue the rest for the next tender.
-    MOCK_SPLIT_LEGS.push({ amount: charge, paymentType, processor, tip });
+    MOCK_SPLIT_LEGS.push({
+      amount: charge,
+      paymentType,
+      processor,
+      tip,
+      ...(giftCardNumber ? { giftCardNumber } : {}),
+    });
     MOCK_CART.remainingBalance = remainingAfter;
     MOCK_CART.amountToBeCharged = remainingAfter;
     mockPublishEvent('cart', 'partial-payment-applied', { charged: charge, remaining: remainingAfter });
