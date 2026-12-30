@@ -49,7 +49,11 @@ export interface GetShippingOptionsResponse {
   reason: ShippingNoOptionReason | `${ShippingNoOptionReason}` | null;
   /**
    * What to tell the customer: the store's "we don't ship here" message, or the
-   * default for the reason ("Sorry, we only ship within Canada."). Null when there are options.
+   * default for the reason ("Sorry, we only ship within Canada."). Usually null when there are options.
+   *
+   * With `reason` null it is not about where the store ships: something could not be loaded just
+   * now ("Shipping prices can't be loaded right now. Please try again in a moment."), and the
+   * options that are left still show. Show it and offer to ask again (call this command again).
    */
   message: string | null;
   timestamp: string;
