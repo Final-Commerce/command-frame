@@ -209,6 +209,19 @@ await command.switchUser({ mode: 'dialog' });
 await command.switchUser({ mode: 'role', roleIds: ['role-123'] });
 await command.switchUser({ mode: 'specific', userId: 'user-123' });
 
+// Shipments (till only): the list, then a label's price check, creation, files and void
+const { shipments } = await command.getShipments({
+  status: 'awaiting_label',
+  manual: false, // only parcels a carrier label is made for
+  attention: false, // leave out the ones that need someone first
+  withOrder: true,
+});
+const { price } = await command.getShipmentLabelPrice({ shipmentId: shipments[0].shipmentId });
+// price.packages: each parcel's box, size and weight; price.shopperPaid: what checkout charged
+await command.createShipmentLabel({ shipmentId: shipments[0].shipmentId });
+const { pictures } = await command.getShipmentLabels({ shipmentId: shipments[0].shipmentId, as: 'image' });
+await command.voidShipmentLabel({ shipmentId: shipments[0].shipmentId });
+
 // Integration Actions
 await command.triggerWebhook({
   webhookUrl: 'https://example.com/webhook',

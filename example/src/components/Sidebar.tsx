@@ -25,6 +25,7 @@ export type SectionId =
   | 'custom-tables'
   | 'secrets'
   | 'print'
+  | 'shipments'
   | 'receipts'
   | 'users'
   | 'roles'
@@ -67,6 +68,7 @@ const sections: Section[] = [
   { id: 'custom-tables', label: 'Custom Tables' },
   { id: 'secrets', label: 'Secrets' },
   { id: 'print', label: 'Print' },
+  { id: 'shipments', label: 'Shipments' },
   { id: 'receipts', label: 'Receipts' },
   { id: 'users', label: 'Users' },
   { id: 'roles', label: 'Roles' },

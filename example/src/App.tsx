@@ -23,6 +23,7 @@ import { CustomExtensions } from './components/sections/CustomExtensions';
 import { CustomTables } from './components/sections/CustomTables';
 import { SecretsSection } from './components/sections/SecretsSection';
 import { PrintSection } from './components/sections/PrintSection';
+import { ShipmentsSection } from './components/sections/ShipmentsSection';
 import { ReceiptsSection } from './components/sections/ReceiptsSection';
 import { UsersSection } from './components/sections/UsersSection';
 import { RolesSection } from './components/sections/RolesSection';
@@ -86,6 +87,8 @@ function App() {
         return <SecretsSection isInIframe={isInIframe} />;
       case 'print':
         return <PrintSection isInIframe={isInIframe} />;
+      case 'shipments':
+        return <ShipmentsSection isInIframe={isInIframe} />;
       case 'receipts':
         return <ReceiptsSection isInIframe={isInIframe} />;
       case 'users':
