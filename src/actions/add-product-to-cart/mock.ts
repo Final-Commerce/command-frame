@@ -12,7 +12,6 @@ import {
   mockBookableWindow,
   mockIsBookable,
 } from '../../demo/database';
-import { mockAddPayoutProduct } from './payout.mock';
 import { mockHoldBooking } from '../hold-booking/mock';
 import { mockCancelBooking } from '../cancel-booking/mock';
 import { stampWholeSaleTaxOverride } from '../set-tax-override/mock';
@@ -70,9 +69,6 @@ export const mockAddProductToCart: AddProductToCart = async (
       timestamp: new Date().toISOString(),
     };
   }
-
-  // A payout product (a lottery prize, a bottle return) makes a customer-payout line, never a product line.
-  if (product.payout) return mockAddPayoutProduct(product, variant, params, quantity);
 
   // Composites: the host's refusals with its texts, then the same line it builds (kaching `buildCompositeLine`).
   let compositeLine: MockCompositeLine | undefined;

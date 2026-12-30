@@ -79,7 +79,8 @@ The library provides a `command` namespace object containing all available comma
 - **[addCartFee](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-cart-fee/README.md)** - Add a fee to the entire cart
 - **[removeCartFee](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/remove-cart-fee/README.md)** - Remove a cart-level fee by index in `customFee`
 - **[addNonRevenueItem](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-non-revenue-item/README.md)** - Add a non-revenue line (e.g. gift card load); response and `getCurrentCart().nonRevenueItems` use `externalId` for the line id
-- **[addCustomerPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-customer-payout/README.md)** - Give the customer money on this order (lottery prize, bottle deposit): taken off the bill first
+- **[addCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-custom-payout/README.md)** - Give the customer money on this order (lottery prize, bottle return): the mirror of a custom sale, taken off the bill and never a sale
+- **[editCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-custom-payout/README.md)** - Change a payout line in the cart (name, amount for each, quantity, reference)
 - **[payOutCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/pay-out-cash/README.md)** - Complete an order whose payouts are worth more than its purchases, paying the difference in cash
 - **[clearCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clear-cart/README.md)** - Clear all items from the current cart
 - **[parkOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/park-order/README.md)** - Park (save) the current order for later retrieval
@@ -475,9 +476,13 @@ Removes a cart-level fee by zero-based index in `customFee`. Publishes a `cart-f
 
 Adds a non-revenue cart line (for example gift card liability). The host returns `externalId` as the unique line id; your extension reference is passed as param `id` and stored in line metadata as `refId`.
 
-### [addCustomerPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-customer-payout/README.md)
+### [addCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-custom-payout/README.md)
 
-Adds money given to the customer to the cart, such as a lottery prize or a bottle deposit: `category`, `label`, a positive `amount` in minor units, and optional `quantity` and `reference` (ticket number). It is not a sale and is never taxed. It comes off the cart total, which goes below 0 when the payout is worth more than the purchases. Take it off with `removeNonRevenueItem`. A payout the store set up as a product (`product.payout`) is added with `addProductToCart` instead, which makes the same line.
+Adds money given to the customer to the cart, such as a lottery prize or a bottle return: `label`, a positive `price` for each in minor units, and optional `quantity` and `reference` (ticket number). The mirror of `addCustomSale`: it is subtracted, never taxed and not a sale. When `cartTotal` ends below 0, finish with `payOutCash`.
+
+### [editCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-custom-payout/README.md)
+
+Changes a payout line in the cart by its `externalId`; only the fields you pass are changed. Take the line off with `removeNonRevenueItem`.
 
 ### [payOutCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/pay-out-cash/README.md)
 
@@ -1174,10 +1179,12 @@ import type {
   RemoveCashParams,
   RemoveCashResponse,
   RemoveCash,
-  AddCustomerPayoutParams,
-  AddCustomerPayoutResponse,
-  AddCustomerPayout,
-  CFCustomerPayoutCategory,
+  AddCustomPayoutParams,
+  AddCustomPayoutResponse,
+  AddCustomPayout,
+  EditCustomPayoutParams,
+  EditCustomPayoutResponse,
+  EditCustomPayout,
   PayOutCashParams,
   PayOutCashResponse,
   PayOutCash,

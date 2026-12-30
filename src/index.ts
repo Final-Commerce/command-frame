@@ -12,7 +12,8 @@ import { cancelBooking } from './actions/cancel-booking/action';
 import { addCustomSale } from './actions/add-custom-sale/action';
 import { editCustomSale } from './actions/edit-custom-sale/action';
 import { addNonRevenueItem } from './actions/add-non-revenue-item/action';
-import { addCustomerPayout } from './actions/add-customer-payout/action';
+import { addCustomPayout } from './actions/add-custom-payout/action';
+import { editCustomPayout } from './actions/edit-custom-payout/action';
 import { payOutCash } from './actions/pay-out-cash/action';
 import { getCustomers } from './actions/get-customers/action';
 import { assignCustomer } from './actions/assign-customer/action';
@@ -253,7 +254,8 @@ export const command = {
   addCustomSale,
   editCustomSale,
   addNonRevenueItem,
-  addCustomerPayout,
+  addCustomPayout,
+  editCustomPayout,
   payOutCash,
   getCustomers,
   assignCustomer,
@@ -526,11 +528,16 @@ export type {
 } from './actions/add-non-revenue-item/types';
 
 export type {
-  AddCustomerPayout,
-  AddCustomerPayoutParams,
-  AddCustomerPayoutResponse,
-  CFCustomerPayoutCategory,
-} from './actions/add-customer-payout/types';
+  AddCustomPayout,
+  AddCustomPayoutParams,
+  AddCustomPayoutResponse,
+} from './actions/add-custom-payout/types';
+
+export type {
+  EditCustomPayout,
+  EditCustomPayoutParams,
+  EditCustomPayoutResponse,
+} from './actions/edit-custom-payout/types';
 
 export type { PayOutCash, PayOutCashParams, PayOutCashResponse } from './actions/pay-out-cash/types';
 
@@ -704,7 +711,6 @@ export type {
 export type {
   AddProductToCart,
   AddProductToCartParams,
-  AddProductToCartPayout,
   AddProductToCartResponse,
 } from './actions/add-product-to-cart/types';
 

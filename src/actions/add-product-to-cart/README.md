@@ -61,10 +61,6 @@ An array of fee objects to apply to this specific cart item upon addition. See `
 
 A string or array of strings containing notes to attach to this cart item. If an array is passed, only the last entry is kept — each note overwrites the previous one, since the cart item stores a single note string rather than a list.
 
-#### `payout` (optional)
-
-For a payout product only: `{ amount?, reference? }`. See [Payout products](#payout-products-ft-345).
-
 ### Quantities and units
 
 A variant may be sold by measure — per kilogram, per litre, per metre — rather than by the piece.
@@ -114,7 +110,6 @@ interface AddProductToCartResponse {
   quantity: number;
   rows: ProdModifierBreakdown[]; // the modifiers the line was created with, display-ready
   modifiersTotal: number; // Σ rows[].amount — what the modifiers added to this line
-  payout?: AddProductToCartPayout; // set when the product was a payout — see "Payout products"
   timestamp: string;
 }
 ```
@@ -202,52 +197,6 @@ Refused while the order in this cart has any payment on it — a split leg, a pa
 ## Events
 
 Always publishes a `product-added` event on the `cart` topic with the newly added product. If the cart was empty before this call, also publishes a `cart-created` event on the `cart` topic with the updated cart.
-
-## Payout products (FT-345)
-
-A store sets up money it gives to customers — a lottery prize, a bottle return — as a product with `payout` set
-(Manage › Products › "This is a payout"). `getProducts` returns it with the other products. Show its price with a
-minus: `variants[0].price` is what the customer **gets** for each one.
-
-Adding one never makes a product line. The host makes a customer-payout line in `cart.nonRevenueItems`
-(`type: 'customer-payout'`, a **negative** `amount`, with `quantity`, `reference` and `productId`), exactly as
-[addCustomerPayout](../add-customer-payout/README.md) does, and the same rules follow: no tax, not a sale, off the bill
-first, and [payOutCash](../pay-out-cash/README.md) when the cart total ends below 0. Draw these lines in the cart from
-`cart.nonRevenueItems`; they are not in `cart.products`.
-
-| `product.payout` | What to send                                                                     |
-| :--------------- | :------------------------------------------------------------------------------- |
-| `{}`             | `variantId` and a whole `quantity`. Each one pays the variant's `price`.         |
-| `askAmount`      | `payout.amount`: what the customer gets, a positive whole number of minor units. |
-| `askReference`   | `payout.reference`: the ticket number, typed or scanned. At most 100 characters. |
-
-```typescript
-// 24 cans at the product's own price
-await command.addProductToCart({ variantId: bottleReturn.variants[0]._id, quantity: 24 });
-
-// A $10.00 lottery prize
-const added = await command.addProductToCart({
-  variantId: lottery.variants[0]._id,
-  payout: { amount: 1000, reference: ticketNumber },
-});
-if (added.payout && added.payout.cartTotal < 0) {
-  // the store owes the customer: offer payOutCash
-}
-```
-
-- **Asking the cashier.** Leave a required `payout.amount` or `payout.reference` out and a hosted flow's host asks for
-  it in its own pop-up, so a product grid that only sends `variantId` works unchanged. Where the host has no screen to
-  ask on — and in the preview — the add resolves `success: false` with a `reason` starting `PAYOUT_DETAILS_REQUIRED`.
-  A cashier who closes the pop-up gives `PAYOUT_CANCELLED`.
-- **One line per payout.** Adding the same fixed-price payout again (no reference) raises `quantity` on its line:
-  24 taps of Bottle return is one line of 24. A payout with a reference is always its own line.
-- **Changing or removing.** `response.payout.externalId` (also `internalId`) is the line's id. Take the line off with
-  [removeNonRevenueItem](../remove-non-revenue-item/README.md) and add it again with the new quantity;
-  `updateCartItemQuantity` and `removeProductFromCart` do not know it.
-- **Refused**, with `success: false` and a `reason`: `INVALID_PAYOUT: …` (a fractional quantity; `discounts`, `fees`,
-  `modifiers`, `composite` or `notes` sent; an amount that is not a positive whole number; a product with no price) and
-  `PAYOUT_LIMIT_EXCEEDED: …` (the payouts on one order would be more than 600.00 in the order's currency).
-- A payout product is never sold online: a storefront does not list it and refuses it.
 
 ## Composite products (FT-83)
 

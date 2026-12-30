@@ -153,7 +153,8 @@ import { mockAddEgiftCard } from '../../actions/add-egift-card/mock';
 import { mockGetGiftCardSettings } from '../../actions/get-gift-card-settings/mock';
 import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
 import { mockAddNonRevenueItem } from '../../actions/add-non-revenue-item/mock';
-import { mockAddCustomerPayout } from '../../actions/add-customer-payout/mock';
+import { mockAddCustomPayout } from '../../actions/add-custom-payout/mock';
+import { mockEditCustomPayout } from '../../actions/edit-custom-payout/mock';
 import { mockPayOutCash } from '../../actions/pay-out-cash/mock';
 import { mockRemoveNonRevenueItem } from '../../actions/remove-non-revenue-item/mock';
 import { mockGetFinalContext } from '../../actions/get-final-context/mock';
@@ -344,7 +345,8 @@ export const RENDER_MOCKS: RenderProviderActions = {
   getGiftCardSettings: mockGetGiftCardSettings,
   integrationPayment: mockIntegrationPayment,
   addNonRevenueItem: mockAddNonRevenueItem,
-  addCustomerPayout: mockAddCustomerPayout,
+  addCustomPayout: mockAddCustomPayout,
+  editCustomPayout: mockEditCustomPayout,
   payOutCash: mockPayOutCash,
   getFinalContext: mockGetFinalContext,
   print: mockPrint,

@@ -4,7 +4,7 @@ Completes an order whose payouts are worth more than its purchases, by giving th
 
 **Action label:** a control whose press calls `payOutCash` carries `data-final-action="pay-out-cash"`.
 
-Use it when the cart `total` is below 0 (see [addCustomerPayout](../add-customer-payout/README.md)). The POS works out the amount, applies the company's cash rounding, checks the drawer, takes the cash off it and completes the order. The flow does no arithmetic: tell the staff member to hand over `cashPaid`.
+Use it when the cart `total` is below 0 (see [addCustomPayout](../add-custom-payout/README.md)). The POS works out the amount, applies the company's cash rounding, checks the drawer, takes the cash off it and completes the order. The flow does no arithmetic: tell the staff member to hand over `cashPaid`.
 
 It does not open the drawer. Call [openCashDrawer](../open-cash-drawer/README.md) as well.
 

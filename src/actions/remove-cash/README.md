@@ -38,7 +38,7 @@ import { command } from '@final-commerce/command-frame';
 const { balance } = await command.removeCash({ amount: 2000, note: 'Bank drop' });
 ```
 
-For money given to a customer (a lottery prize, a bottle deposit), use [addCustomerPayout](../add-customer-payout/README.md) and [payOutCash](../pay-out-cash/README.md) instead: those are on the order and the receipt, and take the cash off the drawer themselves.
+For money given to a customer (a lottery prize, a bottle deposit), use [addCustomPayout](../add-custom-payout/README.md) and [payOutCash](../pay-out-cash/README.md) instead: those are on the order and the receipt, and take the cash off the drawer themselves.
 
 ```typescript
 
