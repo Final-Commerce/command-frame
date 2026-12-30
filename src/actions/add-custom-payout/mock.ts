@@ -2,21 +2,24 @@ import {
   CUSTOMER_PAYOUT_LABEL_MAX_LENGTH,
   CUSTOMER_PAYOUT_REFERENCE_MAX_LENGTH,
   customerPayoutAmount,
-  isCustomerPayout,
   NonRevenueItemType,
 } from '@final-commerce/common';
 import type { CFNonRevenueItem } from '../../CommonTypes';
 import { MOCK_CART, MOCK_ORDERS, mockPublishEvent, mockSettleCartTotal } from '../../demo/database';
+import { mockReversalOrder } from '../reverse-payout/mock';
 import type { AddCustomPayout, AddCustomPayoutParams, AddCustomPayoutResponse } from './types';
 
 /** One ticket is paid once: refuses a reference already in the cart, or on an order that paid it. */
 function assertNotPaid(reference: string, existing?: CFNonRevenueItem): void {
+  const takenBack = (payoutId: string) =>
+    MOCK_CART.nonRevenueItems?.some((line) => line.reversedPayoutId === payoutId) || mockReversalOrder(payoutId);
   const hasIt = (lines?: CFNonRevenueItem[]) =>
     lines?.some(
       (line) =>
-        isCustomerPayout(line) &&
+        customerPayoutAmount(line) > 0 &&
         line.externalId !== existing?.externalId &&
-        line.reference?.trim().toLowerCase() === reference.toLowerCase(),
+        line.reference?.trim().toLowerCase() === reference.toLowerCase() &&
+        !takenBack(line.externalId),
     );
   const used = ['partially_paid', 'paid', 'partially_refunded', 'refunded'];
   const order = MOCK_ORDERS.find((o) => used.includes(o.paymentState as string) && hasIt(o.nonRevenueItems));

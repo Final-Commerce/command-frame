@@ -9,7 +9,7 @@ export const mockEditCustomPayout: EditCustomPayout = async (
   console.log('[Mock] editCustomPayout called', params);
 
   const line = (MOCK_CART.nonRevenueItems ?? []).find(
-    (item) => isCustomerPayout(item) && item.externalId === params?.externalId,
+    (item) => isCustomerPayout(item) && !item.reversedPayoutId && item.externalId === params?.externalId,
   );
   if (!line) throw new Error(`INVALID_PAYOUT: payout '${params?.externalId ?? ''}' is not in the cart`);
 

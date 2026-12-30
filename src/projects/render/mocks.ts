@@ -151,6 +151,7 @@ import { mockIntegrationPayment } from '../../actions/integration-payment/mock';
 import { mockAddNonRevenueItem } from '../../actions/add-non-revenue-item/mock';
 import { mockAddCustomPayout } from '../../actions/add-custom-payout/mock';
 import { mockEditCustomPayout } from '../../actions/edit-custom-payout/mock';
+import { mockReversePayout } from '../../actions/reverse-payout/mock';
 import { mockPayOutCash } from '../../actions/pay-out-cash/mock';
 import { mockRemoveNonRevenueItem } from '../../actions/remove-non-revenue-item/mock';
 import { mockGetFinalContext } from '../../actions/get-final-context/mock';
@@ -339,6 +340,7 @@ export const RENDER_MOCKS: RenderProviderActions = {
   addNonRevenueItem: mockAddNonRevenueItem,
   addCustomPayout: mockAddCustomPayout,
   editCustomPayout: mockEditCustomPayout,
+  reversePayout: mockReversePayout,
   payOutCash: mockPayOutCash,
   getFinalContext: mockGetFinalContext,
   print: mockPrint,

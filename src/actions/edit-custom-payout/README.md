@@ -28,7 +28,7 @@ const { externalId } = await command.addCustomPayout({ label: 'Bottle return', p
 await command.editCustomPayout({ externalId, quantity: 25 });
 ```
 
-To take the line off, use [removeNonRevenueItem](../remove-non-revenue-item/README.md).
+A reversal ([reversePayout](../reverse-payout/README.md)) cannot be edited. To take a line off, use [removeNonRevenueItem](../remove-non-revenue-item/README.md).
 
 ## Errors
 

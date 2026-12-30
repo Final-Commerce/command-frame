@@ -46,7 +46,7 @@ import {
   resolveUnit,
   toBase,
 } from '@final-commerce/common';
-import { BookingRatePeriod, BookingResourceKind, ReservationStatus } from '@final-commerce/common';
+import { BookingRatePeriod, BookingResourceKind, isCustomerPayout, ReservationStatus } from '@final-commerce/common';
 
 export * from './mocks';
 
@@ -1538,8 +1538,8 @@ export const createOrderFromCart = (
       totalTaxes: 0,
       taxes: [],
       isTaxInclusive: false,
-      ...(MOCK_CART.payoutTotal
-        ? { payoutTotal: MOCK_CART.payoutTotal, totalBeforePayout: totalNum + MOCK_CART.payoutTotal }
+      ...(MOCK_CART.nonRevenueItems?.some(isCustomerPayout)
+        ? { payoutTotal: MOCK_CART.payoutTotal ?? 0, totalBeforePayout: totalNum + (MOCK_CART.payoutTotal ?? 0) }
         : {}),
     },
     cartDiscount: MOCK_CART.discount
