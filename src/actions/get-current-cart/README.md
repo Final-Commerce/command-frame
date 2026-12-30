@@ -54,7 +54,7 @@ The cart object (`ActiveCart`) includes:
 - `cartTotal`: Cart total (optional number)
 - `orderTotal`: Order total (optional number)
 - `nonRevenueItems`: Optional array of non-revenue lines (e.g. gift card load). Each line uses `externalId` as the stable line id; the extension reference from [`addNonRevenueItem`](../add-non-revenue-item/README.md) is typically in `metadata.refId`.
-- `payoutTotal`: Customer payouts in the cart (optional positive number, see [`addCustomerPayout`](../add-customer-payout/README.md)). Already taken off `total`. A `total` below 0 is cash owed to the customer: finish with [`payOutCash`](../pay-out-cash/README.md).
+- `payoutTotal`: Customer payouts in the cart (optional positive number, see [`addCustomPayout`](../add-custom-payout/README.md)). Already taken off `total`. A `total` below 0 is cash owed to the customer: finish with [`payOutCash`](../pay-out-cash/README.md).
 - `currency`: Optional `CurrencyCode` for amounts on the cart (ISO 4217)
 - `minorUnits`: Optional number of minor units (decimal places) for the cart currency
 

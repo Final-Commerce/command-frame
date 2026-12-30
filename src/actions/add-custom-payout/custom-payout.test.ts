@@ -12,13 +12,13 @@ import { mockAddCartDiscount } from '../add-cart-discount/mock';
 import { mockCashPayment } from '../cash-payment/mock';
 import { mockPayOutCash } from '../pay-out-cash/mock';
 import { mockRemoveNonRevenueItem } from '../remove-non-revenue-item/mock';
-import { mockAddCustomerPayout } from './mock';
+import { mockEditCustomPayout } from '../edit-custom-payout/mock';
+import { mockAddCustomPayout } from './mock';
 
-const lottery = (amount: number) =>
-  mockAddCustomerPayout({ category: 'lottery', label: 'Lottery payout', amount, reference: '0123' });
+const lottery = (price: number) => mockAddCustomPayout({ label: 'Lottery payout', price, reference: '0123' });
 const buy = (price: number) => mockAddCustomSale({ name: 'Snacks', price, quantity: 1 } as never);
 
-describe('customer payouts in the preview', () => {
+describe('custom payouts in the preview', () => {
   beforeEach(() => {
     resetMockCart();
     MOCK_CASH_ENTRIES.length = 0;
@@ -74,12 +74,34 @@ describe('customer payouts in the preview', () => {
     expect(MOCK_CART.payoutTotal).toBe(60000);
   });
 
-  it('refuses a negative, fractional or missing amount and an unknown category', async () => {
-    for (const amount of [-5, 0, 1.5, undefined as never])
-      await expect(lottery(amount)).rejects.toThrow('INVALID_PAYOUT');
-    await expect(mockAddCustomerPayout({ category: 'gift' as never, label: 'x', amount: 5 })).rejects.toThrow(
-      'INVALID_PAYOUT',
-    );
+  it('refuses a negative, fractional or missing amount, no name and a wrong quantity', async () => {
+    for (const price of [-5, 0, 1.5, undefined as never])
+      await expect(lottery(price)).rejects.toThrow('INVALID_PAYOUT');
+    await expect(mockAddCustomPayout({ label: ' ', price: 5 })).rejects.toThrow('INVALID_PAYOUT');
+    for (const quantity of [0, 1.5]) {
+      await expect(mockAddCustomPayout({ label: 'Bottle return', price: 10, quantity })).rejects.toThrow(
+        'INVALID_PAYOUT',
+      );
+    }
+    expect(MOCK_CART.nonRevenueItems ?? []).toHaveLength(0);
+  });
+
+  it('pays the amount for each one, and a changed quantity changes the line in its place', async () => {
+    const bottles = await mockAddCustomPayout({ label: 'Bottle return', price: 10, quantity: 24 });
+    expect(bottles).toMatchObject({ price: 10, quantity: 24, payoutTotal: 240, cartTotal: -240 });
+    await lottery(1000);
+
+    expect(await mockEditCustomPayout({ externalId: bottles.externalId, quantity: 30 })).toMatchObject({
+      label: 'Bottle return',
+      price: 10,
+      payoutTotal: 1300,
+      cartTotal: -1300,
+    });
+    expect(MOCK_CART.nonRevenueItems).toMatchObject([
+      { label: 'Bottle return', amount: -300, quantity: 30 },
+      { label: 'Lottery payout', amount: -1000, quantity: 1, reference: '0123' },
+    ]);
+    await expect(mockEditCustomPayout({ externalId: 'nope', quantity: 2 })).rejects.toThrow('INVALID_PAYOUT');
   });
 
   it('survives a cart discount and can be taken off again', async () => {

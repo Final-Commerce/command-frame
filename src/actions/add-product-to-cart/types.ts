@@ -60,39 +60,6 @@ export interface AddProductToCartParams {
   compositeSlot?: { startAt: string };
   /** Note or array of notes to add immediately. */
   notes?: string | string[];
-  /**
-   * For a PAYOUT product only (`CFProduct.payout` is set: a lottery prize, a bottle return). Such a product never
-   * becomes a product line: the host makes a customer-payout line in `cart.nonRevenueItems` (negative amount, no tax,
-   * not a sale) and the response carries `payout`. `quantity` must be a whole number; `discounts`, `fees`,
-   * `modifiers`, `composite` and `notes` are refused.
-   *
-   * - `amount`: REQUIRED when `product.payout.askAmount` — what the customer gets for each one, a POSITIVE whole
-   *   number of MINOR currency units. Ignored otherwise: the variant's `price` is paid for each one.
-   * - `reference`: REQUIRED when `product.payout.askReference` — the ticket number, at most 100 characters.
-   *
-   * Leave a required one out and a hosted flow's host asks the cashier in its own pop-up, so a product grid that
-   * only sends `variantId` still works. Where the host has no screen to ask on (and in the preview mock) the add
-   * comes back `success: false` with a `reason` that starts `PAYOUT_DETAILS_REQUIRED`; a cashier who closes the
-   * pop-up gives `PAYOUT_CANCELLED`.
-   */
-  payout?: { amount?: number; reference?: string };
-}
-
-/** The customer-payout line an `addProductToCart` of a payout product made, or added to. */
-export interface AddProductToCartPayout {
-  /** Cart line id: `cart.nonRevenueItems[].externalId`. Pass it to `removeNonRevenueItem` to take the payout off. */
-  externalId: string;
-  /** What the customer gets for each one: positive, minor units. */
-  unitAmount: number;
-  /** How many the line now holds. Adding the same fixed-price payout again raises this on the same line. */
-  quantity: number;
-  /** What the line gives the customer in all: positive, minor units. The cart line holds it as a negative. */
-  amount: number;
-  reference?: string;
-  /** All payouts now in the cart, positive, in minor units. */
-  payoutTotal: number;
-  /** The cart total now, in minor units. Below 0 = cash owed to the customer: finish with `payOutCash`. */
-  cartTotal: number;
 }
 
 export interface AddProductToCartResponse {
@@ -101,10 +68,7 @@ export interface AddProductToCartResponse {
   reason?: string;
   productId: string;
   variantId: string;
-  /**
-   * The unique identifier for the specific item instance added to the cart. For a payout product there is no product
-   * line: this is the payout line's `externalId` (see `payout`).
-   */
+  /** The unique identifier for the specific item instance added to the cart. */
   internalId: string;
   name: string;
   quantity: number;
@@ -112,8 +76,6 @@ export interface AddProductToCartResponse {
   rows: CFProdModifierBreakdown[];
   /** Sum of `rows[].amount` — what the modifiers added to this line, in minor units. */
   modifiersTotal: number;
-  /** Set when the product was a payout: the line is in `cart.nonRevenueItems`, not in `cart.products`. */
-  payout?: AddProductToCartPayout;
   timestamp: string;
 }
 

@@ -64,7 +64,8 @@ import type {
   AddEgiftCard,
   GetGiftCardSettings,
   AddNonRevenueItem,
-  AddCustomerPayout,
+  AddCustomPayout,
+  EditCustomPayout,
   PayOutCash,
   AddCustomerNote,
   RemoveCustomerNote,
@@ -328,7 +329,8 @@ export interface RenderProviderActions {
   applyLoyaltyReward: ApplyLoyaltyReward;
   removeLoyaltyReward: RemoveLoyaltyReward;
   addNonRevenueItem: AddNonRevenueItem;
-  addCustomerPayout: AddCustomerPayout;
+  addCustomPayout: AddCustomPayout;
+  editCustomPayout: EditCustomPayout;
   payOutCash: PayOutCash;
   addCustomerNote: AddCustomerNote;
   removeCustomerNote: RemoveCustomerNote;
