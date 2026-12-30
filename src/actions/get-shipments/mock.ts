@@ -8,7 +8,8 @@ export const mockGetShipments: GetShipments = async (params?: GetShipmentsParams
     (shipment) =>
       (!params?.status || shipment.status === params.status) &&
       (!params?.orderId || shipment.orderId === params.orderId) &&
-      (params?.manual === undefined || (shipment.carrier === 'manual') === params.manual),
+      (params?.manual === undefined || (shipment.carrier === 'manual') === params.manual) &&
+      (params?.attention === undefined || (shipment.attention !== null) === params.attention),
   );
   if (!params?.withOrder) return { success: true, shipments };
   return {

@@ -26,12 +26,24 @@ export interface ShipmentLabelService {
   serviceName: string | null;
 }
 
+/** One parcel as it is packed today, to show to whoever packs it. */
+export interface ShipmentPackageView {
+  /** The store's box by name. Null for an item that travels in its own packaging. */
+  box: string | null;
+  /** Outer size, millimetres. */
+  size: { lengthMm: number; widthMm: number; heightMm: number };
+  /** Total weight with the box, grams. */
+  weightG: number;
+}
+
 export interface ShipmentLabelPriceView extends ShipmentLabelService {
   /** Minor units of `currency`: what the shopper paid for shipping at checkout. Null when not recorded. */
   shopperPaid: number | null;
   currency: string;
   /** How many parcels, so how many labels. */
   parcels: number;
+  /** Each of those parcels: its box, size and weight. To read, not to change. */
+  packages: ShipmentPackageView[];
   /**
    * True when the service sold at checkout has no price today: the fields above are the service
    * offered in its place, and `createShipmentLabel` needs `confirmReplacement` naming it.

@@ -286,7 +286,7 @@ Retrieves a list of orders from the system with optional filtering, sorting, and
 
 ### [getShipments](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipments/README.md)
 
-The company's carrier shipments, newest first, a page at a time, filtered by `status`, `orderId` or `manual` (parcels the store sends itself, or only the others). Each says its carrier, service, status, tracking numbers, parcels and whether a label is ready to print; with `withOrder: true` also its order number, customer and the lines it carries. Read only; refusals (`offline`, `failed`) come back as `success: false`, never thrown. Till only: a published website refuses it.
+The company's carrier shipments, newest first, a page at a time, filtered by `status`, `orderId`, `manual` (parcels the store sends itself, or only the others) or `attention` (shipments that need someone, or only the others). Each says its carrier, service, status, tracking numbers, parcels, whether a label is ready to print and, when it needs someone, why (`attention`); with `withOrder: true` also its order number, customer and the lines it carries. Read only; refusals (`offline`, `failed`) come back as `success: false`, never thrown. Till only: a published website refuses it.
 
 ### [getShipmentLabels](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-labels/README.md)
 
@@ -294,7 +294,7 @@ Links to print a shipment's labels, one per parcel (`pdf` or `zpl`), plus the cu
 
 ### [getShipmentLabelPrice](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/get-shipment-label-price/README.md)
 
-What a shipment's label would be made with (carrier, service, parcels) and what the shopper paid for shipping at checkout. Read only. Says when the service sold at checkout has no price today and which one is offered in its place. What the label costs on the carrier account is never in the answer.
+What a shipment's label would be made with (carrier, service, parcels, and each parcel's box, size and weight) and what the shopper paid for shipping at checkout. Read only. Says when the service sold at checkout has no price today and which one is offered in its place. What the label costs on the carrier account is never in the answer.
 
 ### [createShipmentLabel](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/create-shipment-label/README.md)
 

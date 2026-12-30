@@ -749,6 +749,8 @@ export type {
   GetShipmentsParams,
   GetShipmentsResponse,
   ShipmentView,
+  ShipmentAttentionReason,
+  ShipmentAttentionView,
   ShipmentOrderView,
   ShipmentParcelView,
   ShipmentsRefusal,
@@ -768,6 +770,7 @@ export type {
   GetShipmentLabelPriceResponse,
   ShipmentLabelPriceView,
   ShipmentLabelRefusal,
+  ShipmentPackageView,
   ShipmentLabelService,
 } from './actions/get-shipment-label-price/types';
 export type {

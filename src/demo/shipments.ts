@@ -1,7 +1,23 @@
 import type { ShipmentOrderView, ShipmentView } from '../actions/get-shipments/types';
 
-/** The demo store's shipments, newest first: one waiting for a label, one with its label bought. */
+/** The demo store's shipments, newest first: one that needs someone, one waiting for a label, one with its label. */
 export const MOCK_SHIPMENTS: ShipmentView[] = [
+  {
+    shipmentId: 'shipment_3',
+    orderId: 'order_1003',
+    carrier: 'fedex',
+    carrierLabel: 'FedEx',
+    service: 'FEDEX_EXPRESS_SAVER',
+    serviceName: null,
+    status: 'awaiting_label',
+    trackingNumbers: [],
+    parcels: [],
+    labelReady: false,
+    attention: {
+      reason: 'label_unknown',
+      detail: 'FedEx did not answer clearly. A label may exist at FedEx.',
+    },
+  },
   {
     shipmentId: 'shipment_2',
     orderId: 'order_1002',
@@ -13,6 +29,7 @@ export const MOCK_SHIPMENTS: ShipmentView[] = [
     trackingNumbers: [],
     parcels: [{ parcel: 1, trackingNumber: null, weightG: 1200 }],
     labelReady: false,
+    attention: null,
   },
   {
     shipmentId: 'shipment_1',
@@ -28,11 +45,18 @@ export const MOCK_SHIPMENTS: ShipmentView[] = [
       { parcel: 2, trackingNumber: '7023210039414611', weightG: 650 },
     ],
     labelReady: true,
+    attention: null,
   },
 ];
 
 /** Each demo shipment's order, by shipment id: what `getShipments({ withOrder: true })` adds. */
 export const MOCK_SHIPMENT_ORDERS: Record<string, ShipmentOrderView> = {
+  shipment_3: {
+    receiptId: 'ON-001-001003',
+    createdAt: '2026-01-16T09:40:00.000Z',
+    customerName: 'Riley Chen',
+    lines: [{ name: 'Trail Socks', attributes: 'Size: L', quantity: 1 }],
+  },
   shipment_2: {
     receiptId: 'ON-001-001002',
     createdAt: '2026-01-15T16:20:00.000Z',
