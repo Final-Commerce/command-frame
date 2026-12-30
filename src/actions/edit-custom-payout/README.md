@@ -35,7 +35,7 @@ To take the line off, use [removeNonRevenueItem](../remove-non-revenue-item/READ
 The call rejects and the line is left as it was:
 
 - `INVALID_PAYOUT: …` — the line is not a payout in this cart, or a value is not as described above.
-- `PAYOUT_LIMIT_EXCEEDED: …` — the payouts on one order would be more than 600.00 in the order's currency.
+- `PAYOUT_ALREADY_PAID: …` — a payout with this `reference` is already on this order, or was paid out on an earlier one. The text names that order: show it to the cashier.
 
 ## Paid orders
 

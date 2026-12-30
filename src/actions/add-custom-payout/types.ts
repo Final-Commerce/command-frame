@@ -6,7 +6,7 @@ export interface AddCustomPayoutParams {
   price: number | string;
   /** Defaults to 1. Must be a positive integer. */
   quantity?: number;
-  /** The ticket number or another reference, typed or scanned. At most 100 characters. */
+  /** This payout's own number, such as a lottery ticket, typed or scanned: it is paid only once. At most 100 characters. */
   reference?: string;
 }
 

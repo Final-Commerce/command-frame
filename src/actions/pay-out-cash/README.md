@@ -41,6 +41,7 @@ await command.openCashDrawer();
 The call rejects, no cash is recorded and the cart is left as it was:
 
 - `NOTHING_TO_PAY_OUT: …` — the cart total is not below 0. Take a payment instead.
+- `PAYOUT_ALREADY_PAID: …` — a ticket number on this order was paid out on another one since it was added. Take that line off.
 - `NO_OPEN_SESSION: …` — the station has no open register session.
 - `NOT_ENOUGH_CASH: …` — the drawer should hold less than the rounded amount. Add cash with [addCash](../add-cash/README.md), or have the customer choose more items.
 
