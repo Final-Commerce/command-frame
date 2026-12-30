@@ -246,7 +246,6 @@ await command.tapToPayPayment({ amount: balanceDue });
 await command.terminalPayment({ amount: balanceDue, tip: { amount: 0 } }); // customer already declined
 // One card button for any station: the POS picks a connected Bluetooth reader, then the cloud terminal, then Tap to Pay
 const { reader } = await command.cardPayment({ amount: balanceDue });
-await command.vendaraPayment({ amount: balanceDue });
 await command.partialPayment({ amount: 2500, isPercent: false }); // minor units
 
 // Hosted payment link (Adyen): texts/emails a link for what is left on the cart's order, or part of it.
