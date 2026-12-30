@@ -30,7 +30,7 @@ A cart may hold only payouts, with nothing bought.
 | Field         | Type     | Description                                                                                                                                                                         |
 | :------------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `externalId`  | `string` | Cart line id. Pass it to [editCustomPayout](../edit-custom-payout/README.md) to change the line, or to [removeNonRevenueItem](../remove-non-revenue-item/README.md) to take it off. |
-| `payoutTotal` | `number` | All payouts now in the cart, positive, in minor units.                                                                                                                              |
+| `payoutTotal` | `number` | All payouts now in the cart less any [reversals](../reverse-payout/README.md), in minor units.                                                                                      |
 | `cartTotal`   | `number` | The cart total now, in minor units. Below 0 = cash owed to the customer.                                                                                                            |
 | `timestamp`   | `string` | ISO time of the action.                                                                                                                                                             |
 
@@ -58,7 +58,7 @@ The call rejects and the cart is left as it was:
 
 ## One ticket, one payout
 
-A `reference` is paid once in the whole company, whatever its capital letters or outer spaces and whatever the payout is called. It is checked when the line is added or edited and again when the order is paid, so any payment command can refuse with `PAYOUT_ALREADY_PAID` too. A parked, unpaid or voided order does not count: its payout was never handed over.
+A `reference` is paid once in the whole company, whatever its capital letters or outer spaces and whatever the payout is called. It is checked when the line is added or edited and again when the order is paid, so any payment command can refuse with `PAYOUT_ALREADY_PAID` too. A parked, unpaid or voided order does not count: its payout was never handed over. Nor does a payout the customer gave back with [reversePayout](../reverse-payout/README.md).
 
 The check reads the orders on this station. It works offline, but cannot see a payout made on another station that has not synced yet.
 
@@ -69,7 +69,7 @@ Send a `reference` only when it is that payout's own number, such as a lottery t
 - Works offline.
 - There is no limit on the amount. A store that wants one checks it in its app before calling.
 - Reports show one line per name. Capital letters and extra spaces are ignored, but "Lotto" and "Lottery payout" are two names: prefer a shortcut with the name filled in.
-- A completed payout cannot be refunded: refunds cover only what the customer bought. A wrong payout is corrected with a new order.
+- A completed payout cannot be refunded: refunds cover only what the customer bought. A wrong payout is taken back with [reversePayout](../reverse-payout/README.md).
 
 ## Paid orders
 

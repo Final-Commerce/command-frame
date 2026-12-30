@@ -19,7 +19,7 @@ export interface AddCustomPayoutResponse {
   price: number;
   quantity: number;
   reference?: string;
-  /** All payouts now in the cart, positive, in minor units. */
+  /** All payouts now in the cart less any reversals, in minor units. */
   payoutTotal: number;
   /** The cart total now, in minor units. Below 0 = cash owed to the customer: finish with `payOutCash`. */
   cartTotal: number;

@@ -81,6 +81,7 @@ The library provides a `command` namespace object containing all available comma
 - **[addNonRevenueItem](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-non-revenue-item/README.md)** - Add a non-revenue line (e.g. gift card load); response and `getCurrentCart().nonRevenueItems` use `externalId` for the line id
 - **[addCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/add-custom-payout/README.md)** - Give the customer money on this order (lottery prize, bottle return): the mirror of a custom sale, taken off the bill and never a sale
 - **[editCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-custom-payout/README.md)** - Change a payout line in the cart (name, amount for each, quantity, reference)
+- **[reversePayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/reverse-payout/README.md)** - Take back a payout made by mistake: the customer gives the money back on this order
 - **[payOutCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/pay-out-cash/README.md)** - Complete an order whose payouts are worth more than its purchases, paying the difference in cash
 - **[clearCart](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/clear-cart/README.md)** - Clear all items from the current cart
 - **[parkOrder](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/park-order/README.md)** - Park (save) the current order for later retrieval
@@ -483,6 +484,10 @@ Adds money given to the customer to the cart, such as a lottery prize or a bottl
 ### [editCustomPayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/edit-custom-payout/README.md)
 
 Changes a payout line in the cart by its `externalId`; only the fields you pass are changed. Take the line off with `removeNonRevenueItem`.
+
+### [reversePayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/reverse-payout/README.md)
+
+Takes back a payout from an earlier order (`orderId`, and the payout line's `externalId`): the whole amount is added to the cart, untaxed and not a sale, and the customer pays it like any other total. Add the right payout beside it to correct an amount. Once it is paid, the ticket number can be paid out again.
 
 ### [payOutCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/pay-out-cash/README.md)
 
@@ -1185,6 +1190,9 @@ import type {
   EditCustomPayoutParams,
   EditCustomPayoutResponse,
   EditCustomPayout,
+  ReversePayoutParams,
+  ReversePayoutResponse,
+  ReversePayout,
   PayOutCashParams,
   PayOutCashResponse,
   PayOutCash,

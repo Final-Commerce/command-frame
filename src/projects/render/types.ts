@@ -66,6 +66,7 @@ import type {
   AddNonRevenueItem,
   AddCustomPayout,
   EditCustomPayout,
+  ReversePayout,
   PayOutCash,
   AddCustomerNote,
   RemoveCustomerNote,
@@ -340,6 +341,7 @@ export interface RenderProviderActions {
   addNonRevenueItem: AddNonRevenueItem;
   addCustomPayout: AddCustomPayout;
   editCustomPayout: EditCustomPayout;
+  reversePayout: ReversePayout;
   payOutCash: PayOutCash;
   addCustomerNote: AddCustomerNote;
   removeCustomerNote: RemoveCustomerNote;

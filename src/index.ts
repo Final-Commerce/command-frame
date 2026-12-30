@@ -14,6 +14,7 @@ import { editCustomSale } from './actions/edit-custom-sale/action';
 import { addNonRevenueItem } from './actions/add-non-revenue-item/action';
 import { addCustomPayout } from './actions/add-custom-payout/action';
 import { editCustomPayout } from './actions/edit-custom-payout/action';
+import { reversePayout } from './actions/reverse-payout/action';
 import { payOutCash } from './actions/pay-out-cash/action';
 import { getCustomers } from './actions/get-customers/action';
 import { assignCustomer } from './actions/assign-customer/action';
@@ -256,6 +257,7 @@ export const command = {
   addNonRevenueItem,
   addCustomPayout,
   editCustomPayout,
+  reversePayout,
   payOutCash,
   getCustomers,
   assignCustomer,
@@ -538,6 +540,8 @@ export type {
   EditCustomPayoutParams,
   EditCustomPayoutResponse,
 } from './actions/edit-custom-payout/types';
+
+export type { ReversePayout, ReversePayoutParams, ReversePayoutResponse } from './actions/reverse-payout/types';
 
 export type { PayOutCash, PayOutCashParams, PayOutCashResponse } from './actions/pay-out-cash/types';
 

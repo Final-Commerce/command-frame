@@ -625,27 +625,27 @@ A note attached to a customer.
 
 The current cart state in the POS session.
 
-| Field               | Type                                                     | Required | Description                                                                                                             |
-| ------------------- | -------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `tax`               | `number`                                                 | No       | Total tax amount                                                                                                        |
-| `taxes`             | [`CFTax`](#cftax)`[]`                                    | No       | Per-rate tax breakdown (e.g. gst, hst)                                                                                  |
-| `total`             | `number`                                                 | Yes      | Cart total                                                                                                              |
-| `subtotal`          | `number`                                                 | Yes      | Subtotal before taxes and discounts                                                                                     |
-| `discount`          | [`CFDiscount`](#cfdiscount)                              | No       | Cart-level discount                                                                                                     |
-| `customFee`         | [`CFCustomFee`](#cfcustomfee)`[]`                        | No       | Cart-level custom fees                                                                                                  |
-| `products`          | [`CFActiveProduct`](#cfactiveproduct)`[]`                | Yes      | Products in the cart                                                                                                    |
-| `customSales`       | [`CFActiveCustomSales`](#cfactivecustomsales)`[]`        | No       | Custom sale items in the cart                                                                                           |
-| `remainingBalance`  | `number`                                                 | No       | Remaining balance for split payments                                                                                    |
-| `amountToBeCharged` | `number`                                                 | Yes      | Amount to be charged                                                                                                    |
-| `customer`          | `Partial<`[`CFCustomer`](#cfcustomer)` \| null> \| null` | No       | Customer assigned to the cart                                                                                           |
-| `orderNotes`        | `string`                                                 | No       | Order-level notes                                                                                                       |
-| `cartTotal`         | `number`                                                 | No       | Cart total (alternative calculation)                                                                                    |
-| `orderTotal`        | `number`                                                 | No       | Order total (alternative calculation)                                                                                   |
-| `orderId`           | `string`                                                 | No       | Associated order ID (for resumed orders)                                                                                |
-| `nonRevenueItems`   | [`CFNonRevenueItem`](#cfnonrevenueitem)`[]`              | No       | Gift card / liability lines included in cart total                                                                      |
-| `payoutTotal`       | `number`                                                 | No       | Customer payouts in the cart, positive. Already taken off `total`, which goes below 0 when cash is owed to the customer |
-| `currency`          | [`CurrencyCode`](#currencycode)                          | No       | Currency code for amounts on the cart                                                                                   |
-| `minorUnits`        | `number`                                                 | No       | Number of minor units (decimal places) for the cart's currency                                                          |
+| Field               | Type                                                     | Required | Description                                                                                                                      |
+| ------------------- | -------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `tax`               | `number`                                                 | No       | Total tax amount                                                                                                                 |
+| `taxes`             | [`CFTax`](#cftax)`[]`                                    | No       | Per-rate tax breakdown (e.g. gst, hst)                                                                                           |
+| `total`             | `number`                                                 | Yes      | Cart total                                                                                                                       |
+| `subtotal`          | `number`                                                 | Yes      | Subtotal before taxes and discounts                                                                                              |
+| `discount`          | [`CFDiscount`](#cfdiscount)                              | No       | Cart-level discount                                                                                                              |
+| `customFee`         | [`CFCustomFee`](#cfcustomfee)`[]`                        | No       | Cart-level custom fees                                                                                                           |
+| `products`          | [`CFActiveProduct`](#cfactiveproduct)`[]`                | Yes      | Products in the cart                                                                                                             |
+| `customSales`       | [`CFActiveCustomSales`](#cfactivecustomsales)`[]`        | No       | Custom sale items in the cart                                                                                                    |
+| `remainingBalance`  | `number`                                                 | No       | Remaining balance for split payments                                                                                             |
+| `amountToBeCharged` | `number`                                                 | Yes      | Amount to be charged                                                                                                             |
+| `customer`          | `Partial<`[`CFCustomer`](#cfcustomer)` \| null> \| null` | No       | Customer assigned to the cart                                                                                                    |
+| `orderNotes`        | `string`                                                 | No       | Order-level notes                                                                                                                |
+| `cartTotal`         | `number`                                                 | No       | Cart total (alternative calculation)                                                                                             |
+| `orderTotal`        | `number`                                                 | No       | Order total (alternative calculation)                                                                                            |
+| `orderId`           | `string`                                                 | No       | Associated order ID (for resumed orders)                                                                                         |
+| `nonRevenueItems`   | [`CFNonRevenueItem`](#cfnonrevenueitem)`[]`              | No       | Gift card / liability lines included in cart total                                                                               |
+| `payoutTotal`       | `number`                                                 | No       | Customer payouts in the cart less the reversals. Already taken off `total`, which goes below 0 when cash is owed to the customer |
+| `currency`          | [`CurrencyCode`](#currencycode)                          | No       | Currency code for amounts on the cart                                                                                            |
+| `minorUnits`        | `number`                                                 | No       | Number of minor units (decimal places) for the cart's currency                                                                   |
 
 ### CFActivePark
 
@@ -663,17 +663,19 @@ A parked order. Extends [`CFActiveCart`](#cfactivecart) with parking-specific fi
 
 Non-revenue cart line (e.g. gift card load). Aligns with the host `NonRevenueItem` shape.
 
-| Field        | Type                               | Required | Description                                                                        |
-| ------------ | ---------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `externalId` | `string`                           | Yes      | Unique line id generated by the host (persisted on orders).                        |
-| `amount`     | `number \| string`                 | Yes      | Line amount (major or minor units per host; same convention as cart totals).       |
-| `label`      | `string`                           | No       | Display label                                                                      |
-| `metadata`   | `Record<string, unknown>`          | No       | Often includes `refId` (extension reference from `addNonRevenueItem` params `id`). |
-| `applyTaxes` | `boolean`                          | No       | When true, line may be taxed                                                       |
-| `taxTableId` | `string`                           | No       | Tax table when taxing applies                                                      |
-| `type`       | `'gift-card' \| 'customer-payout'` | No       | `customer-payout`: money given to the customer, with a NEGATIVE `amount`           |
-| `reference`  | `string`                           | No       | Payout lines only: the ticket number or other reference                            |
-| `quantity`   | `number`                           | No       | Payout lines only: how many. `amount` is already the total                         |
+| Field              | Type                               | Required | Description                                                                                     |
+| ------------------ | ---------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `externalId`       | `string`                           | Yes      | Unique line id generated by the host (persisted on orders).                                     |
+| `amount`           | `number \| string`                 | Yes      | Line amount (major or minor units per host; same convention as cart totals).                    |
+| `label`            | `string`                           | No       | Display label                                                                                   |
+| `metadata`         | `Record<string, unknown>`          | No       | Often includes `refId` (extension reference from `addNonRevenueItem` params `id`).              |
+| `applyTaxes`       | `boolean`                          | No       | When true, line may be taxed                                                                    |
+| `taxTableId`       | `string`                           | No       | Tax table when taxing applies                                                                   |
+| `type`             | `'gift-card' \| 'customer-payout'` | No       | `customer-payout`: money given to the customer, with a NEGATIVE `amount`. Positive = given back |
+| `reference`        | `string`                           | No       | Payout lines only: the ticket number or other reference                                         |
+| `quantity`         | `number`                           | No       | Payout lines only: how many. `amount` is already the total                                      |
+| `reversedOrderId`  | `string`                           | No       | Payout reversals only: the order whose payout this line takes back                              |
+| `reversedPayoutId` | `string`                           | No       | Payout reversals only: the `externalId` of that payout line                                     |
 
 ### CFActiveProduct
 

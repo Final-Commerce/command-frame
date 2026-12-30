@@ -14,6 +14,7 @@ import { mockCashPayment } from '../cash-payment/mock';
 import { mockPayOutCash } from '../pay-out-cash/mock';
 import { mockRemoveNonRevenueItem } from '../remove-non-revenue-item/mock';
 import { mockEditCustomPayout } from '../edit-custom-payout/mock';
+import { mockReversePayout } from '../reverse-payout/mock';
 import { mockAddCustomPayout } from './mock';
 
 const lottery = (price: number) => mockAddCustomPayout({ label: 'Lottery payout', price, reference: '0123' });
@@ -83,6 +84,26 @@ describe('custom payouts in the preview', () => {
       'PAYOUT_ALREADY_PAID',
     );
     expect(MOCK_CART.payoutTotal).toBe(500);
+  });
+
+  it('takes a wrong payout back once, beside the right one on the same ticket', async () => {
+    await lottery(5000);
+    const { order } = await mockPayOutCash();
+    const payout = { orderId: order!._id, externalId: order!.nonRevenueItems![0].externalId };
+
+    await expect(mockReversePayout({ ...payout, externalId: 'nope' })).rejects.toThrow('INVALID_PAYOUT');
+    expect(await mockReversePayout(payout)).toMatchObject({ amount: 5000, payoutTotal: -5000, cartTotal: 5000 });
+    await expect(mockReversePayout(payout)).rejects.toThrow('PAYOUT_ALREADY_REVERSED');
+    const line = MOCK_CART.nonRevenueItems![0];
+    expect(line).toMatchObject({ label: 'Lottery payout', amount: 5000, reversedPayoutId: payout.externalId });
+    await expect(mockEditCustomPayout({ externalId: line.externalId, price: 1 })).rejects.toThrow('INVALID_PAYOUT');
+
+    expect(await lottery(1500)).toMatchObject({ payoutTotal: -3500, cartTotal: 3500 });
+    const paid = await mockCashPayment({ amount: 3500 });
+    expect(paid.order?.summary).toMatchObject({ total: 3500, payoutTotal: -3500, totalBeforePayout: 0 });
+
+    await expect(mockReversePayout(payout)).rejects.toThrow('PAYOUT_ALREADY_REVERSED');
+    await expect(lottery(1500)).rejects.toThrow('PAYOUT_ALREADY_PAID');
   });
 
   it('refuses a negative, fractional or missing amount, no name and a wrong quantity', async () => {
