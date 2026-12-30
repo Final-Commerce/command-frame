@@ -29,7 +29,7 @@ The ledger holds every cash movement of the session: cash sales, cash refunds, c
 
 interface CashEntry {
   id: string;
-  type: 'sale' | 'refund' | 'add' | 'withdrawal' | 'customer-payout' | 'cash-drawer-opened';
+  type: 'sale' | 'refund' | 'add' | 'withdrawal' | 'customer-payout' | 'payout-reversal' | 'cash-drawer-opened';
   amount: number;            // integer minor units, never negative; the direction is given by type
   balance: number;           // expected cash in the drawer right after this entry
   currency: string;

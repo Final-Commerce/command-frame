@@ -483,7 +483,7 @@ Changes a payout line in the cart by its `externalId`; only the fields you pass 
 
 ### [reversePayout](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/reverse-payout/README.md)
 
-Takes back a payout from an earlier order (`orderId`, and the payout line's `externalId`): the whole amount is added to the cart, untaxed and not a sale, and the customer pays it like any other total. Add the right payout beside it to correct an amount. Once it is paid, the ticket number can be paid out again.
+Takes back a payout from an earlier order (`orderId`, and the payout line's `externalId`): the whole amount is added to the cart, untaxed and not a sale, and the customer pays it like any other total. Add the right payout beside it to correct an amount. Once it is paid, the ticket number can be paid out again. It needs the refund permission, and a payout that was put on a gift card (`giftCards` in the answer) must be paid back with that card.
 
 ### [payOutCash](https://github.com/Final-Commerce/command-frame/blob/main/src/actions/pay-out-cash/README.md)
 

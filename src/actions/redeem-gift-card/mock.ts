@@ -1,6 +1,5 @@
-import { MOCK_CART } from '../../demo/database';
+import { applyMockPayment, MOCK_CART, mockPaymentOutcome, mockReversalCardNotCovered } from '../../demo/database';
 import { findMockGiftCard, mockGiftCardNumber, mockGiftCardRefusal } from '../get-gift-card/mock';
-import { mockRedeemPayment } from '../redeem-payment/mock';
 import type { RedeemGiftCard, RedeemGiftCardParams, RedeemGiftCardResponse } from './types';
 
 // Same order of checks and the same answers as the host, against the demo cards and cart.
@@ -30,6 +29,9 @@ export const mockRedeemGiftCard: RedeemGiftCard = async (
   if (amount > due)
     return mockGiftCardRefusal('invalid-amount', `The amount ${amount} exceeds the balance due ${due}.`);
 
+  const reversalCard = mockReversalCardNotCovered(amount, cardNumber);
+  if (reversalCard) return mockGiftCardRefusal('reversal-needs-gift-card', reversalCard);
+
   const card = findMockGiftCard(cardNumber);
   if (!card) return mockGiftCardRefusal('not-found', 'No gift card has that number.');
   if (card.status === 'unsold') return mockGiftCardRefusal('card-not-sold', 'This card has not been sold yet.');
@@ -42,20 +44,15 @@ export const mockRedeemGiftCard: RedeemGiftCard = async (
   }
 
   card.balance -= amount;
-  const payment = await mockRedeemPayment({
-    amount,
-    label: params?.label ?? 'Gift card',
-    checkoutFulfillmentTarget: params?.checkoutFulfillmentTarget,
-  });
+  const order = applyMockPayment(amount, 'redeem', 'giftCard', undefined, card.cardNumber);
   return {
     success: true,
     amount,
     card: { cardNumber: card.cardNumber, balance: card.balance },
     transactionId: `mock-gift-card-transaction-${Date.now()}`,
     offline: false,
-    order: payment.order,
-    saleFinalized: payment.saleFinalized,
-    remainingBalance: payment.remainingBalance,
+    order,
+    ...mockPaymentOutcome('redeemGiftCard', order),
     timestamp: new Date().toISOString(),
   };
 };

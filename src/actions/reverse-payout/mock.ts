@@ -1,4 +1,4 @@
-import { customerPayoutAmount, NonRevenueItemType } from '@final-commerce/common';
+import { customerPayoutAmount, NonRevenueItemType, payoutGiftCards } from '@final-commerce/common';
 import type { CFNonRevenueItem } from '../../CommonTypes';
 import { MOCK_CART, MOCK_ORDERS, mockPublishEvent, mockSettleCartTotal } from '../../demo/database';
 import type { ReversePayout, ReversePayoutParams, ReversePayoutResponse } from './types';
@@ -38,6 +38,7 @@ export const mockReversePayout: ReversePayout = async (
   }
 
   const amount = customerPayoutAmount(payout);
+  const giftCards = payoutGiftCards(order.nonRevenueItems, order.summary ?? {}, payoutId);
   const line: CFNonRevenueItem = {
     externalId: `mock-reversal-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
     type: NonRevenueItemType.CUSTOMER_PAYOUT,
@@ -48,6 +49,7 @@ export const mockReversePayout: ReversePayout = async (
     ...(payout.reference ? { reference: payout.reference } : {}),
     reversedOrderId: orderId,
     reversedPayoutId: payoutId,
+    ...(giftCards.length ? { reversedGiftCards: giftCards } : {}),
   };
   MOCK_CART.nonRevenueItems = [...lines, line];
   MOCK_CART.payoutTotal = (MOCK_CART.payoutTotal ?? 0) - amount;
@@ -61,6 +63,7 @@ export const mockReversePayout: ReversePayout = async (
     amount,
     quantity: line.quantity ?? 1,
     ...(line.reference ? { reference: line.reference } : {}),
+    ...(giftCards.length ? { giftCards } : {}),
     payoutTotal: MOCK_CART.payoutTotal,
     cartTotal: MOCK_CART.total,
     timestamp: new Date().toISOString(),
