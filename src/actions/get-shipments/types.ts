@@ -30,6 +30,27 @@ export interface ShipmentOrderView {
   lines: { name: string; sku?: string; attributes?: string; quantity: number }[];
 }
 
+/**
+ * Why a shipment needs someone before anything else is done with it. `label_unknown`: the carrier
+ * did not answer clearly, a label may exist, and only Final support clears it. More reasons may be
+ * added: show an unknown one as "needs a look".
+ */
+export type ShipmentAttentionReason =
+  | 'label_unknown'
+  | 'address_rejected'
+  | 'void_failed'
+  | 'order_cancelled'
+  | 'delivery_problem'
+  | 'returning'
+  | 'tracking_stale'
+  | 'handover_failed';
+
+export interface ShipmentAttentionView {
+  reason: ShipmentAttentionReason;
+  /** Hub's own sentence about what happened, when it has one. */
+  detail: string | null;
+}
+
 export interface ShipmentView {
   shipmentId: string;
   orderId: string;
@@ -46,6 +67,11 @@ export interface ShipmentView {
   parcels: ShipmentParcelView[];
   /** A label is bought and not voided: `getShipmentLabels` has something to print. */
   labelReady: boolean;
+  /**
+   * Set while the shipment needs someone, else null. No label can be made for it until it is
+   * cleared in the Hub: `getShipmentLabelPrice` and `createShipmentLabel` answer `refused`.
+   */
+  attention: ShipmentAttentionView | null;
   /** Only when asked with `withOrder: true`. Null when the order is gone. */
   order?: ShipmentOrderView | null;
 }
@@ -60,6 +86,11 @@ export interface GetShipmentsParams {
    * (carrier `manual`). Left out: both.
    */
   manual?: boolean;
+  /**
+   * `false`: only shipments that need no one. `true`: only those that need someone (`attention`
+   * is set). Left out: both.
+   */
+  attention?: boolean;
   /** `true`: each shipment gains `order` (order number, date, customer, the lines it carries). */
   withOrder?: boolean;
   /** The `nextCursor` of the previous page. */

@@ -62,22 +62,32 @@ describe('shipment actions on the wire', () => {
 describe('the shipment mocks behave like the host', () => {
   it('filters by status and order', async () => {
     const byStatus = await mockGetShipments({ status: 'awaiting_label' });
-    expect(byStatus.shipments.map((s) => s.shipmentId)).toEqual(['shipment_2']);
+    expect(byStatus.shipments.map((s) => s.shipmentId)).toEqual(['shipment_3', 'shipment_2']);
 
     const byOrder = await mockGetShipments({ orderId: 'order_1001' });
     expect(byOrder.shipments.map((s) => s.shipmentId)).toEqual(['shipment_1']);
   });
 
   it('leaves out or keeps only the parcels the store sends itself', async () => {
-    expect((await mockGetShipments({ manual: false })).shipments).toHaveLength(2);
+    expect((await mockGetShipments({ manual: false })).shipments).toHaveLength(3);
     expect((await mockGetShipments({ manual: true })).shipments).toEqual([]);
   });
 
+  it('leaves out or keeps only the shipments that need someone, and says why', async () => {
+    const waiting = await mockGetShipments({ status: 'awaiting_label', attention: false });
+    expect(waiting.shipments.map((s) => [s.shipmentId, s.attention])).toEqual([['shipment_2', null]]);
+
+    const flagged = await mockGetShipments({ attention: true });
+    expect(flagged.shipments.map((s) => [s.shipmentId, s.attention?.reason])).toEqual([
+      ['shipment_3', 'label_unknown'],
+    ]);
+  });
+
   it('adds the order only when asked', async () => {
-    const plain = await mockGetShipments({ status: 'awaiting_label' });
+    const plain = await mockGetShipments({ status: 'awaiting_label', attention: false });
     expect(plain.shipments[0]).not.toHaveProperty('order');
 
-    const withOrder = await mockGetShipments({ status: 'awaiting_label', withOrder: true });
+    const withOrder = await mockGetShipments({ status: 'awaiting_label', attention: false, withOrder: true });
     expect(withOrder.shipments[0].order).toMatchObject({ receiptId: 'ON-001-001002', customerName: 'Avery Stone' });
   });
 
@@ -113,7 +123,13 @@ describe('the shipment mocks behave like the host', () => {
   it('prices, makes and voids a label as the host would', async () => {
     expect(await mockGetShipmentLabelPrice({ shipmentId: 'shipment_2' })).toMatchObject({
       success: true,
-      price: { carrier: 'canada_post', parcels: 1, serviceChanged: false, sold: null },
+      price: {
+        carrier: 'canada_post',
+        parcels: 1,
+        packages: [{ box: 'Small box', size: { lengthMm: 300, widthMm: 200, heightMm: 100 }, weightG: 1200 }],
+        serviceChanged: false,
+        sold: null,
+      },
     });
     expect(await mockCreateShipmentLabel({ shipmentId: 'shipment_2' })).toMatchObject({
       success: true,
@@ -123,6 +139,16 @@ describe('the shipment mocks behave like the host', () => {
       success: true,
       shipment: { status: 'awaiting_label', labelReady: false, trackingNumbers: [] },
     });
+  });
+
+  it('refuses the price and the label of a shipment that needs someone, with the sentence to show', async () => {
+    const refused = {
+      success: false,
+      reason: 'refused',
+      message: expect.stringContaining('may already have been made'),
+    };
+    expect(await mockGetShipmentLabelPrice({ shipmentId: 'shipment_3' })).toEqual(refused);
+    expect(await mockCreateShipmentLabel({ shipmentId: 'shipment_3' })).toEqual(refused);
   });
 
   it('refuses a second label, a void with no label, and an unknown shipment, without throwing', async () => {

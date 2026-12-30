@@ -28,6 +28,9 @@ interface GetShipmentLabelPriceResponse {
     shopperPaid: number | null; // minor units of currency
     currency: string;
     parcels: number;
+    // Each parcel as packed today: the store's box by name (null = the item's own packaging),
+    // outer size in millimetres, weight in grams. To read, not to change.
+    packages: { box: string | null; size: { lengthMm: number; widthMm: number; heightMm: number }; weightG: number }[];
     serviceChanged: boolean;
     sold: { carrier: string; carrierLabel: string; service: string; serviceName: string | null } | null;
   };
@@ -43,6 +46,7 @@ const { success, price, message } = await renderClient.getShipmentLabelPrice({ s
 if (!success || !price) return showMessage(message ?? 'The label could not be checked.');
 
 showConfirm(`${price.carrierLabel} ${price.serviceName ?? price.service}, ${price.parcels} parcel(s)`);
+price.packages.forEach((p) => showLine(`${p.box ?? 'Own packaging'}, ${p.weightG / 1000} kg`));
 ```
 
 ## Notes
@@ -52,5 +56,7 @@ showConfirm(`${price.carrierLabel} ${price.serviceName ?? price.service}, ${pric
   sold; the other fields are the service offered in its place. Ask the person, then pass that carrier
   and service to `createShipmentLabel` as `confirmReplacement`.
 - `refused` covers what Hub will not make a label for, with its reason in `message`: a shipment that
-  already has a label, an address the carrier refuses, missing customs details, a label that would
-  cost more than the shopper paid.
+  already has a label, a shipment that needs someone first (`attention` on `getShipments`), an address
+  the carrier refuses, missing customs details, a label that would cost more than the shopper paid.
+- `packages` is how the parcels are packed today, so staff know which box to take. It cannot be
+  changed here: a wrong weight or size is corrected on the product or the box in the Hub.

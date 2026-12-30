@@ -8,6 +8,14 @@ export const mockGetShipmentLabelPrice: GetShipmentLabelPrice = async (
   console.log('[Mock] getShipmentLabelPrice called', params);
   const shipment = MOCK_SHIPMENTS.find((candidate) => candidate.shipmentId === params.shipmentId);
   if (!shipment) return { success: false, reason: 'not_found' };
+  if (shipment.attention) {
+    return {
+      success: false,
+      reason: 'refused',
+      message:
+        'A label may already have been made for this parcel. Final support is checking it with the carrier. No new label can be created until then.',
+    };
+  }
   if (shipment.labelReady) {
     return { success: false, reason: 'refused', message: 'This shipment already has a label.' };
   }
@@ -21,6 +29,11 @@ export const mockGetShipmentLabelPrice: GetShipmentLabelPrice = async (
       shopperPaid: 1499,
       currency: 'CAD',
       parcels: shipment.parcels.length,
+      packages: shipment.parcels.map((parcel) => ({
+        box: 'Small box',
+        size: { lengthMm: 300, widthMm: 200, heightMm: 100 },
+        weightG: parcel.weightG,
+      })),
       serviceChanged: false,
       sold: null,
     },
