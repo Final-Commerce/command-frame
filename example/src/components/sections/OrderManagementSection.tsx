@@ -1,41 +1,12 @@
 import { useState } from 'react';
 import { renderClient as command } from '@final-commerce/command-frame';
 import { CommandSection } from '../CommandSection';
-import { JsonViewer } from '../JsonViewer';
+import { CommandResult } from '../CommandResult';
+import { useCommandRunner } from '../useCommandRunner';
 import './Sections.css';
 
 interface OrderManagementSectionProps {
   isInIframe: boolean;
-}
-
-/** Loading flag + last response for one command button. */
-function useCommandRunner(isInIframe: boolean) {
-  const [loading, setLoading] = useState(false);
-  const [response, setResponse] = useState<string>('');
-
-  const run = async (call: () => Promise<unknown>) => {
-    if (!isInIframe) {
-      setResponse('Error: Not running in iframe');
-      return;
-    }
-    setLoading(true);
-    setResponse('');
-    try {
-      const result = await call();
-      setResponse(JSON.stringify(result, null, 2));
-    } catch (error) {
-      setResponse(`Error: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return { loading, response, setResponse, run };
-}
-
-function Result({ response }: { response: string }) {
-  if (!response) return null;
-  return <JsonViewer data={response} title={response.startsWith('Error') ? 'Error' : 'Success'} />;
 }
 
 /** Blank → undefined (target the live cart). */
@@ -94,7 +65,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {release.loading ? 'Releasing...' : 'Release From Cart'}
         </button>
-        <Result response={release.response} />
+        <CommandResult response={release.response} />
       </CommandSection>
 
       {/* Resume Order */}
@@ -122,7 +93,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {resume.loading ? 'Resuming...' : 'Resume Order'}
         </button>
-        <Result response={resume.response} />
+        <CommandResult response={resume.response} />
       </CommandSection>
 
       {/* Set Order Type */}
@@ -162,7 +133,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {setType.loading ? 'Saving...' : 'Set Order Type'}
         </button>
-        <Result response={setType.response} />
+        <CommandResult response={setType.response} />
       </CommandSection>
 
       {/* Set Order Metadata */}
@@ -207,7 +178,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {setMetadata.loading ? 'Saving...' : 'Set Order Metadata'}
         </button>
-        <Result response={setMetadata.response} />
+        <CommandResult response={setMetadata.response} />
       </CommandSection>
 
       {/* Assign Order User */}
@@ -262,7 +233,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {assign.loading ? 'Assigning...' : 'Assign Order User'}
         </button>
-        <Result response={assign.response} />
+        <CommandResult response={assign.response} />
       </CommandSection>
 
       {/* Record External Payment */}
@@ -309,7 +280,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {external.loading ? 'Recording...' : 'Record External Payment'}
         </button>
-        <Result response={external.response} />
+        <CommandResult response={external.response} />
       </CommandSection>
 
       {/* Get Order Statuses */}
@@ -325,7 +296,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {getStatuses.loading ? 'Loading...' : 'Get Order Statuses'}
         </button>
-        <Result response={getStatuses.response} />
+        <CommandResult response={getStatuses.response} />
       </CommandSection>
 
       {/* Set Order Status */}
@@ -366,7 +337,7 @@ export function OrderManagementSection({ isInIframe }: OrderManagementSectionPro
         >
           {setStatus.loading ? 'Saving...' : 'Set Order Status'}
         </button>
-        <Result response={setStatus.response} />
+        <CommandResult response={setStatus.response} />
       </CommandSection>
     </div>
   );
