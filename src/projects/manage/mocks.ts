@@ -40,6 +40,7 @@ import { mockGetMedia } from '../../actions/get-media/mock';
 import { mockUploadMedia } from '../../actions/upload-media/mock';
 import { mockGetTaxTables } from '../../actions/get-tax-tables/mock';
 import { mockGetBranding } from '../../actions/get-branding/mock';
+import { mockCancelSubscriptionWithRefund } from '../../actions/cancel-subscription-with-refund/mock';
 
 // Manage-specific mock for getFinalContext
 const mockGetFinalContextManage: GetFinalContext = async (): Promise<GetFinalContextResponse | null> => {
@@ -91,4 +92,5 @@ export const MANAGE_MOCKS: ManageProviderActions = {
   uploadMedia: mockUploadMedia,
   getTaxTables: mockGetTaxTables,
   getBranding: mockGetBranding,
+  cancelSubscriptionWithRefund: mockCancelSubscriptionWithRefund,
 };
