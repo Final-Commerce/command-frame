@@ -94,6 +94,7 @@ import { getShopperAccount } from './actions/get-shopper-account/action';
 import { getSubscriptionPlans } from './actions/get-subscription-plans/action';
 import { createSubscription } from './actions/create-subscription/action';
 import { resendSubscriptionPaymentLink } from './actions/resend-subscription-payment-link/action';
+import { cancelSubscriptionWithRefund } from './actions/cancel-subscription-with-refund/action';
 import { startSubscriptionCheckout } from './actions/start-subscription-checkout/action';
 import { requestShopperCode } from './actions/request-shopper-code/action';
 import { signInShopper } from './actions/sign-in-shopper/action';
@@ -333,6 +334,7 @@ export const command = {
   getSubscriptionPlans,
   createSubscription,
   resendSubscriptionPaymentLink,
+  cancelSubscriptionWithRefund,
   startSubscriptionCheckout,
   requestShopperCode,
   signInShopper,
@@ -994,6 +996,11 @@ export type {
   ResendSubscriptionPaymentLinkParams,
   ResendSubscriptionPaymentLinkResponse,
 } from './actions/resend-subscription-payment-link/types';
+export type {
+  CancelSubscriptionWithRefund,
+  CancelSubscriptionWithRefundParams,
+  CancelSubscriptionWithRefundResponse,
+} from './actions/cancel-subscription-with-refund/types';
 export type {
   StartSubscriptionCheckout,
   StartSubscriptionCheckoutParams,

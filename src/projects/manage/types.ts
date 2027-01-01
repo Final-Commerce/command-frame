@@ -34,6 +34,7 @@ import type {
   UploadMedia,
   GetTaxTables,
   GetBranding,
+  CancelSubscriptionWithRefund,
 } from '../../index';
 
 export interface ManageProviderActions {
@@ -85,4 +86,6 @@ export interface ManageProviderActions {
   getTaxTables?: GetTaxTables;
   /** Optional: theme tokens for iframe styling (e.g. Deerlake). */
   getBranding?: GetBranding;
+  /** Optional: end a subscription now and ask for the refund of its current period (e.g. Deerlake). */
+  cancelSubscriptionWithRefund?: CancelSubscriptionWithRefund;
 }
